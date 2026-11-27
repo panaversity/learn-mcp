@@ -1,6 +1,6 @@
 # Step 01: Hello World: a minimal remote MCP server
 
-Live `/mcp` URL: `https://learn-mcp-step-01.<my-subdomain>.workers.dev/mcp` _(replace this line with the real URL after `npm run deploy`)_
+Live `/mcp` URL: `https://learn-mcp-step-01.taha12ok-mcp.workers.dev/mcp`
 
 Date: 27 November 2026
 
@@ -67,6 +67,12 @@ npm run deploy
 ```
 
 Wrangler prints the URL. The MCP endpoint is that URL plus `/mcp`, for example `https://learn-mcp-step-01.<your-subdomain>.workers.dev/mcp`. Put the real URL at the top of this file.
+
+## Verified on 27 November 2026
+
+- **Local:** `npm run typecheck` clean, `npm test` 5/5 passing, and the MCP Inspector showed `TOOLS/LIST` returning **OK** against `http://localhost:8787/mcp`.
+- **Live:** a `tools/list` POST to the deployed `/mcp` URL returned **HTTP 200** with both tools, and `greet` with `{"name": "Ayesha"}` returned *"Hello Ayesha! Stockroom's sales assistant is connected and ready."*
+- **Clients:** connected in claude.ai (Settings → Connectors → custom connector, "Connected", tools `get_time` and `greet`) and in ChatGPT (Settings → Plugins → custom MCP server, added). Screenshots: `claude.png`, `chatgpt.png`.
 
 ## Connect the clients
 
