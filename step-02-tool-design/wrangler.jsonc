@@ -17,7 +17,7 @@
       // Placeholder that works for `npm run dev` and `npm test` (local storage).
       // Before you deploy, run `npx wrangler kv namespace create NOTES` and
       // paste the id it prints here.
-      "id": "00000000000000000000000000000000"
+      "id": "0ae05b5a3c7a49b087aeabe2d38d7d76"
     }
   ]
 }
