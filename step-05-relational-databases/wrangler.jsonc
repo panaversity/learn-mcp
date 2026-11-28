@@ -1,0 +1,38 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-05",
+  "main": "src/index.ts",
+  // Set to the day this step was created. No nodejs_compat flag:
+  // Node.js compatibility is on by default from 2026-08-04.
+  "compatibility_date": "2026-11-28",
+  "observability": {
+    "enabled": true
+  },
+  // Zod 4 ships both "zod" and "zod/v4" entry points. Wrangler's bundler would
+  // inline the library twice if both are used (Better Auth uses one, the MCP
+  // SDK the other) and its lazy class initialisation then runs out of order.
+  // One entry point, one copy.
+  "alias": {
+    "zod/v4": "zod"
+  },
+  // Public origin of this Worker. Better Auth uses it for cookies, redirects and
+  // the MCP resource identifier (${BETTER_AUTH_URL}/mcp). Change it if you
+  // deploy under another name; the secret never goes in this file.
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-05.taha12ok-mcp.workers.dev"
+  },
+  // No KV binding any more: the notes example is replaced by the sales data in
+  // Neon, which is where business data belongs (step 05's README).
+  //
+  // D1 is still here, for auth data only. Create this step's own database with:
+  //   npx wrangler d1 create learn-mcp-step-05-auth
+  // then paste the database_id Wrangler prints into the next line.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-05-auth",
+      "database_id": "REPLACE_WITH_YOUR_OWN_D1_ID",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
