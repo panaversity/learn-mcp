@@ -124,6 +124,11 @@ The MCP endpoint is the printed URL plus `/mcp`. Put the real URL at the top of 
 
 **ChatGPT.** Settings → **Plugins** → add a custom MCP server with the same URL. ChatGPT's connector UI focuses on tools: notes tools will work, and resources and prompts may not be shown at all. Record what you see in this file and use the Inspector for the resource and prompt screenshots, which the step's checklist allows.
 
+## How each client shows resources and prompts (28 Nov 2026)
+
+- **Claude (claude.ai):** `note://<id>` resources appear as attachable files from the connector; the `summarize_notes` prompt is picked from the prompt list in the composer. Both tested.
+- **ChatGPT (plugin "Stockroom step 03"):** tools work (`list_notes`, `get_note` called to build the summary). ChatGPT does not surface MCP resources or prompts yet, so the prompt and the resource read were tested in the MCP Inspector (`inspector.png`).
+
 ## Prompts to test
 
 1. "What notes do we have?" → `list_notes`, and each note's `note://` URI is offered.
