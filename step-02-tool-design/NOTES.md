@@ -1,6 +1,6 @@
 # Step 02: Designing good tools
 
-Live `/mcp` URL: `https://learn-mcp-step-02.taha12ok-mcp.workers.dev/mcp` _(`npm run deploy`)_
+Live `/mcp` URL: `https://learn-mcp-step-02.taha12ok-mcp.workers.dev/mcp`
 
 Date: 27 November 2026
 
