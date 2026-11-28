@@ -122,7 +122,9 @@ export async function signInPage(auth: Auth, request: Request): Promise<Response
       email: document.getElementById("email").value.trim(),
       password: document.getElementById("password").value,
     };
-    if (mode === "sign-up") body.name = document.getElementById("name").value.trim() || body.email;
+    // mode is the Better Auth path ("sign-in/email" or "sign-up/email"), so
+    // match its prefix: sign-up requires a name and sign-in must not send one.
+    if (mode.startsWith("sign-up")) body.name = document.getElementById("name").value.trim() || body.email;
     if (oauthQuery) body.oauth_query = oauthQuery;
 
     const response = await fetch("/api/auth/" + mode, {
