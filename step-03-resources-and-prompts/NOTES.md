@@ -101,13 +101,13 @@ Then `npx @modelcontextprotocol/inspector@latest`, transport **Streamable HTTP**
 
 ## Deploy it
 
-The KV namespace is the one from step 02. If you already bound a namespace in step 02, either reuse its id here or create a separate one for this Worker:
+`wrangler.jsonc` already points at the KV namespace created in step 02, so the notes saved there are visible from this Worker too. To give this step a namespace of its own instead:
 
 ```bash
 npx wrangler kv namespace create NOTES   # prints the namespace id
 ```
 
-Paste that id over the placeholder in `wrangler.jsonc` (`"id": "0000…"`), then:
+Paste that id over the one in `wrangler.jsonc`, then:
 
 ```bash
 npm run deploy

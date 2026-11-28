@@ -14,9 +14,9 @@
   "kv_namespaces": [
     {
       "binding": "NOTES",
-      // Placeholder that works for `npm run dev` and `npm test` (local storage).
-      // Before you deploy, run `npx wrangler kv namespace create NOTES` and
-      // paste the id it prints here.
+      // The namespace step 02 already created, so the notes saved there show up
+      // here too. Run `npx wrangler kv namespace create NOTES` and paste its id
+      // here instead if you want this step to have its own namespace.
       "id": "0ae05b5a3c7a49b087aeabe2d38d7d76"
     }
   ]
