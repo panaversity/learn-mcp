@@ -41,7 +41,7 @@
       // Create it once with: npx wrangler d1 create learn-mcp-step-04-auth
       // then paste the database_id Wrangler prints into the next line.
       "database_name": "learn-mcp-step-04-auth",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "ac78c079-5f06-480e-a23b-31b93833b7ad",
       "migrations_dir": "migrations"
     }
   ]
