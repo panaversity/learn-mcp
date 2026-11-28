@@ -1,6 +1,6 @@
 # Step 03: Resources and prompts
 
-Live `/mcp` URL: `https://learn-mcp-step-03.<my-subdomain>.workers.dev/mcp` _(replace this line with the real URL after `npm run deploy`)_
+Live `/mcp` URL: `https://learn-mcp-step-03.taha12ok-mcp.workers.dev/mcp` 
 
 Date: 28 November 2026
 
