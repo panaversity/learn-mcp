@@ -31,7 +31,7 @@
     {
       "binding": "DB",
       "database_name": "learn-mcp-step-05-auth",
-      "database_id": "REPLACE_WITH_YOUR_OWN_D1_ID",
+      "database_id": "e5b64487-464f-468a-a9b1-f5e260171da7",
       "migrations_dir": "migrations"
     }
   ]
