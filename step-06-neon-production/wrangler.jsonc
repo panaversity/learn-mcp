@@ -41,7 +41,7 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "00000000000000000000000000000000"
+      "id": "acf484cf39fd427da85f51bdc74b3da8"
     }
   ],
   // D1 is still here, for auth data only. Create this step's own database with:
