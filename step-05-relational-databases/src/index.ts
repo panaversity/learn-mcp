@@ -110,7 +110,7 @@ export function createStockroomServer({ auth, identity, db }: ServerOptions): Mc
           "public.customers, public.categories and public.products each describe one thing, keyed by (org_id, id): third normal form.",
           "public.orders records who bought when; it holds no customer details, only customer_id, so a customer's city is stored once.",
           "public.order_items is the order line, keyed by (org_id, order_id, line_no), and keeps unit_price as a copy on purpose: the price charged must not change when the catalogue price does.",
-          "staging.flat_sales is the original spreadsheet, kept for comparison: it repeats the customer and product facts on every row and puts two products in one cell for three orders.",
+          "staging.flat_sales is the original spreadsheet, kept for comparison: it repeats the customer and product facts on every row and puts two products in one cell on several orders.",
         ].join("\n");
 
         return {
@@ -268,7 +268,7 @@ export function createStockroomServer({ auth, identity, db }: ServerOptions): Mc
     {
       title: "Load the demo sales year into my company (admins only)",
       description:
-        "Copy the demo year of sales (5 customers, 10 products, 17 orders, plus the flat spreadsheet it arrived as) into the signed-in user's company. Use it once, when the user's company has no sales yet and they want to try the business questions or compare_designs. Running it twice changes nothing. Only company admins may call it.",
+        "Copy the demo year of sales (6 customers, 11 products, 26 orders, plus the flat spreadsheet it arrived as) into the signed-in user's company. Use it once, when the user's company has no sales yet and they want to try the business questions or compare_designs. Running it twice changes nothing. Only company admins may call it.",
       inputSchema: z.object({}),
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
     },

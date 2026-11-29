@@ -23,7 +23,7 @@ The spreadsheet (`staging.flat_sales`) repeats every fact on every order line:
 | O1004 | Lahore Mart | Lahore | Wireless Mouse, USB-C Hub | Electronics | 42.00 | 1 |
 | O1006 | Karachi Foods | Karachi, Sindh | USB-C Hub | Electronics | 42.00 | 3 |
 
-**1NF: one value per cell.** `O1004` puts two products in one `products` cell, so the single `unit_price` and `quantity` on that row cannot say which product they belong to. In the normalized design each product on an order is its own `order_items` row, keyed by `(org_id, order_id, line_no)`. That is why the spreadsheet's revenue (3593.00) and the normalized revenue (3660.50) differ: a two-product cell was charged once.
+**1NF: one value per cell.** `O1004` puts two products in one `products` cell, so the single `unit_price` and `quantity` on that row cannot say which product they belong to. In the normalized design each product on an order is its own `order_items` row, keyed by `(org_id, order_id, line_no)`. That is why the spreadsheet's revenue (2666.00) and the normalized revenue (3127.00) differ: a two-product cell was charged once.
 
 **2NF: every fact depends on the whole key.** An order line's key is `(org_id, order_id, line_no)`. The product's *name*, *category* and *list price* do not depend on the line — they depend on the product — so they move to `products` (and `categories`), and the line keeps only `product_id`, `quantity` and the `unit_price` charged. Nothing hangs off a part of the key.
 
@@ -81,7 +81,7 @@ Every primary key starts with `org_id`, and every foreign key carries `org_id` t
 
 - **`describe_schema`** reads `pg_catalog` (`pg_class`, `pg_attribute`, `pg_constraint`) and returns tables, columns, types and keys, plus a short explanation of the normal form each table is in.
 - **`answer_business_question`** offers ten named questions (`monthly_revenue`, `top_products`, `top_customers`, `revenue_by_category`, `average_order_value`, `orders_by_city`, `best_month`, `repeat_customers`, `slow_movers`, `revenue_by_quarter`). Each is a fixed, parameterized query with `$1 = org_id` (always from the verified token) and `$2 = limit` where ranking is involved.
-- **`compare_designs`** measures the same company's year twice — flat spreadsheet vs normalized tables — and reports the anomalies: 5 customers stored as 6 name-and-city spellings, 3 multi-product cells, 1 product with two prices, and the revenue gap.
+- **`compare_designs`** measures the same company's year twice — flat spreadsheet vs normalized tables — and reports the anomalies: 6 customers stored as 7 name-and-city spellings, 8 multi-product cells, 1 product with two prices, and the revenue gap.
 - **`seed_my_company_data`** copies the demo year (and the flat rows it came from) into the caller's company. Idempotent, admin-only.
 
 No tool ever accepts SQL, a table name, a company id or a user id. `npm run typecheck` and the test suite both assert that every company-scoped query filters on `org_id = $1`.
@@ -107,7 +107,7 @@ Then in Claude or ChatGPT: connect `https://learn-mcp-step-05.taha12ok-mcp.worke
 
 - `npx tsc --noEmit` — clean.
 - `npm test` — 18 tests: the 401 challenge and discovery documents, the D1 auth schema, per-user role checks, the fixed-SQL guarantees (every company query binds `$1`, no query built from parameters), the ten-question catalogue, the seed's direction (`$1` = caller, `$2` = demo), and the registered tool list.
-- The two Neon migrations and all ten questions were executed against a real Postgres engine (PGlite, Postgres compiled to WASM) before deploying: migrations apply cleanly in order, every question returns rows, `describe_schema` finds 33 columns and 17 constraints, the seed copies the demo year under a second company id, and a second seed run changes nothing.
+- The two Neon migrations and all ten questions were executed against this step's real Neon branch: migrations apply cleanly in order, every question returns rows (12 months, top products, top customers, categories, average order value, cities, best month, repeat customers, 2 slow movers, 4 quarters), `describe_schema` finds 35 columns and 18 constraints, and the seed copies the demo year under a second company id (26 orders, 34 lines) without error.
 - Manual client test: see `claude.png` and `chatgpt.png`.
 
 ## Prompts that work in both clients
