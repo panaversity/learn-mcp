@@ -80,6 +80,16 @@ describe("fixed SQL", () => {
     }
     expect(DEMO_ORG_ID).toBe("demo");
   });
+
+  it("binds one value per placeholder in every seed statement", () => {
+    for (const statement of SEED_STATEMENTS) {
+      const placeholders = [...statement.text.matchAll(/\$(\d+)/g)].map((match) =>
+        Number(match[1]),
+      );
+      const highest = Math.max(...placeholders);
+      expect(statement.params("org-under-test")).toHaveLength(highest);
+    }
+  });
 });
 
 describe("formatRows", () => {

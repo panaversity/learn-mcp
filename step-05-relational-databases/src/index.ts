@@ -14,7 +14,6 @@ import {
 import { type Identity, IdentityError, isAdmin, resolveIdentity } from "./identity";
 import { consentPage, homePage, signInPage, welcomePage } from "./pages";
 import {
-  DEMO_ORG_ID,
   FLAT_STATS_SQL,
   NORMALIZED_STATS_SQL,
   QUESTIONS,
@@ -287,7 +286,7 @@ export function createStockroomServer({ auth, identity, db }: ServerOptions): Mc
 
       try {
         for (const statement of SEED_STATEMENTS) {
-          await db.query(statement.text, [identity.orgId, DEMO_ORG_ID]);
+          await db.query(statement.text, statement.params(identity.orgId));
         }
 
         const [normalized] = await db.query<Row>(NORMALIZED_STATS_SQL, [identity.orgId]);

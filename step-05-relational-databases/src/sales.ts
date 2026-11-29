@@ -251,13 +251,17 @@ export const NORMALIZED_STATS_SQL = `select
  * The demo company's rows, copied into the signed-in user's company so they
  * have something to ask about. `$1` is the caller's company, `$2` the demo one.
  * `on conflict do nothing` makes a second run harmless.
+ *
+ * Each statement builds its own parameter list: Postgres rejects a bind message
+ * with more values than the statement has placeholders, so a statement that only
+ * touches the caller's rows must not also be handed the demo company's id.
  */
-export const SEED_STATEMENTS: { text: string; params: unknown[] }[] = [
+export const SEED_STATEMENTS: { text: string; params: (orgId: string) => unknown[] }[] = [
   {
     // Clear the company's own copy first, so running this twice cannot double
     // the spreadsheet rows (the flat table has no key to conflict on).
     text: `delete from staging.flat_sales where org_id = $1`,
-    params: [],
+    params: (orgId) => [orgId],
   },
   {
     text: `insert into staging.flat_sales
@@ -265,37 +269,37 @@ export const SEED_STATEMENTS: { text: string; params: unknown[] }[] = [
            select $1, order_id, order_date, customer_name, customer_email, customer_city, products, category, unit_price, quantity
              from staging.flat_sales where org_id = $2
            on conflict do nothing`,
-    params: [],
+    params: (orgId) => [orgId, DEMO_ORG_ID],
   },
   {
     text: `insert into public.customers (org_id, customer_id, name, email, city)
            select $1, customer_id, name, email, city from public.customers where org_id = $2
            on conflict do nothing`,
-    params: [],
+    params: (orgId) => [orgId, DEMO_ORG_ID],
   },
   {
     text: `insert into public.categories (org_id, category_id, name)
            select $1, category_id, name from public.categories where org_id = $2
            on conflict do nothing`,
-    params: [],
+    params: (orgId) => [orgId, DEMO_ORG_ID],
   },
   {
     text: `insert into public.products (org_id, product_id, name, category_id, list_price)
            select $1, product_id, name, category_id, list_price from public.products where org_id = $2
            on conflict do nothing`,
-    params: [],
+    params: (orgId) => [orgId, DEMO_ORG_ID],
   },
   {
     text: `insert into public.orders (org_id, order_id, order_date, customer_id)
            select $1, order_id, order_date, customer_id from public.orders where org_id = $2
            on conflict do nothing`,
-    params: [],
+    params: (orgId) => [orgId, DEMO_ORG_ID],
   },
   {
     text: `insert into public.order_items (org_id, order_id, line_no, product_id, quantity, unit_price)
            select $1, order_id, line_no, product_id, quantity, unit_price from public.order_items where org_id = $2
            on conflict do nothing`,
-    params: [],
+    params: (orgId) => [orgId, DEMO_ORG_ID],
   },
 ];
 
