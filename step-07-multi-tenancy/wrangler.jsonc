@@ -1,58 +1,61 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "learn-mcp-step-07",
-  "main": "src/index.ts",
-  // Set to the day this step was created. No nodejs_compat flag:
-  // Node.js compatibility is on by default from 2026-08-04.
-  "compatibility_date": "2026-11-29",
-  "observability": {
-    "enabled": true
-  },
-  // Zod 4 ships both "zod" and "zod/v4" entry points. Wrangler's bundler would
-  // inline the library twice if both are used (Better Auth uses one, the MCP
-  // SDK the other) and its lazy class initialisation then runs out of order.
-  // One entry point, one copy.
-  "alias": {
-    "zod/v4": "zod"
-  },
-  // Public origin of this Worker. Better Auth uses it for cookies, redirects and
-  // the MCP resource identifier (${BETTER_AUTH_URL}/mcp). Change it if you
-  // deploy under another name; the secret never goes in this file.
-  "vars": {
-    "BETTER_AUTH_URL": "https://learn-mcp-step-07.taha12ok-mcp.workers.dev"
-  },
-  // Hyperdrive pools and warms Postgres connections for the Worker, so many
-  // short tool calls do not use up Neon's connections.
-  //
-  // Create it with (use this step's PRODUCTION Neon branch, pooled string):
-  //   npx wrangler hyperdrive create stockroom-step-06 --connection-string="postgresql://..."
-  // and paste the id Wrangler prints into `id` below.
-  //
-  // For local development, put the dev branch in .dev.vars as
-  //   CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE="postgresql://..."
-  // so the string never lands in this committed file.
-  //
-  // Query caching is off on purpose: a cached result is keyed by the SQL, not by
-  // the company set for the transaction, so a cache could hand one company
-  // another company's rows. Hyperdrive's pooling still helps; only its cache is
-  // disabled (book lesson 19.9). Caching belongs to the Hyperdrive config, not
-  // to this file, so turn it off once with:
-  //   npx wrangler hyperdrive update <id> --caching-disabled
-  "hyperdrive": [
-    {
-      "binding": "HYPERDRIVE",
-      "id": "acf484cf39fd427da85f51bdc74b3da8"
-    }
-  ],
-  // D1 is still here, for auth data only. Create this step's own database with:
-  //   npx wrangler d1 create learn-mcp-step-06-auth
-  // then paste the database_id Wrangler prints into the next line.
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "learn-mcp-step-07-auth",
-      "database_id": "e5b64487-464f-468a-a9b1-f5e260171da7",
-      "migrations_dir": "migrations"
-    }
-  ]
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "learn-mcp-step-07",
+	"main": "src/index.ts",
+	// Set to the day this step was created. No nodejs_compat flag:
+	// Node.js compatibility is on by default from 2026-08-04.
+	"compatibility_date": "2026-11-29",
+	"observability": {
+		"enabled": true
+	},
+	// Zod 4 ships both "zod" and "zod/v4" entry points. Wrangler's bundler would
+	// inline the library twice if both are used (Better Auth uses one, the MCP
+	// SDK the other) and its lazy class initialisation then runs out of order.
+	// One entry point, one copy.
+	"alias": {
+		"zod/v4": "zod"
+	},
+	// Public origin of this Worker. Better Auth uses it for cookies, redirects and
+	// the MCP resource identifier (${BETTER_AUTH_URL}/mcp). Change it if you
+	// deploy under another name; the secret never goes in this file.
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-07.taha12ok-mcp.workers.dev"
+	},
+	// Hyperdrive pools and warms Postgres connections for the Worker, so many
+	// short tool calls do not use up Neon's connections.
+	//
+	// Create it with (use this step's PRODUCTION Neon branch, pooled string):
+	//   npx wrangler hyperdrive create stockroom-step-06 --connection-string="postgresql://..."
+	// and paste the id Wrangler prints into `id` below.
+	//
+	// For local development, put the dev branch in .dev.vars as
+	//   CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE="postgresql://..."
+	// so the string never lands in this committed file.
+	//
+	// Query caching is off on purpose: a cached result is keyed by the SQL, not by
+	// the company set for the transaction, so a cache could hand one company
+	// another company's rows. Hyperdrive's pooling still helps; only its cache is
+	// disabled (book lesson 19.9). Caching belongs to the Hyperdrive config, not
+	// to this file, so turn it off once with:
+	//   npx wrangler hyperdrive update <id> --caching-disabled
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "9877f54f1e574543933333f26ffc60f5"
+		}
+	],
+	// D1 is still here, for auth data only. Create this step's own database with:
+	//   npx wrangler d1 create learn-mcp-step-06-auth
+	// then paste the database_id Wrangler prints into the next line.
+	"d1_databases": [
+  {
+    "binding": "DB",
+    "database_name": "learn-mcp-step-07-auth",
+    "database_id": "a06cd93c-89cb-46c5-b195-d77fd4924697",
+    "migrations_dir": "migrations"
+  }
+],
+"kv_namespaces": [
+  { "binding": "SETTINGS", "id": "01c0f005f8a04f5090d8762d4606d3df" }
+]
 }
