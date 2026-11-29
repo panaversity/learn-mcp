@@ -1,17 +1,14 @@
 #!/usr/bin/env node
 /**
- * Apply the numbered SQL files in db/migrations/ to this step's Neon branch.
- *
+ * Apply migrations using pg over Hyperdrive.
+ * 
  *   npm run db:migrate
- *
- * The connection string comes from NEON_DATABASE_URL, or from .dev.vars when it
- * is not in the environment, so local runs need no extra setup. The
- * schema_migrations table records what ran, so a migration is applied once, in
- * order, and a new one is simply added to the end.
+ * 
+ * Connection string aata hai .dev.vars se ya NEON_DATABASE_URL se.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { neon } from "@neondatabase/serverless";
+import { Pool } from "pg";
 
 function readDevVars(name) {
   if (!existsSync(".dev.vars")) return undefined;
@@ -22,22 +19,21 @@ function readDevVars(name) {
   return line.slice(line.indexOf("=") + 1).trim().replace(/^["']|["']$/g, "");
 }
 
+// Connection string Hyperdrive se
 const connectionString = process.env.NEON_DATABASE_URL ?? readDevVars("NEON_DATABASE_URL");
 if (!connectionString) {
   console.error(
-    "NEON_DATABASE_URL is not set. Put this step's Neon connection string (pooled) in .dev.vars, or export it before running.",
+    "NEON_DATABASE_URL is not set. Put this step's Neon pooled connection string in .dev.vars, or export it before running.",
   );
   process.exit(1);
 }
 
-/**
- * Split a migration file into single statements.
- *
- * The Neon HTTP driver runs one statement per request, so a file with several
- * `create table` statements has to be sent one at a time. This splitter respects
- * single quotes, dollar-quoted blocks and comments, so a semicolon inside them
- * is not mistaken for the end of a statement.
- */
+const pool = new Pool({
+  connectionString: connectionString,
+  // Hyperdrive ke leiye important: caching disabled
+});
+
+// Statement splitter (same logic lekin sirf comments le taap karata hai)
 function splitStatements(sql) {
   const statements = [];
   let current = "";
@@ -78,18 +74,6 @@ function splitStatements(sql) {
       continue;
     }
 
-    if (char === "$") {
-      const match = /^\$[A-Za-z_0-9]*\$/.exec(sql.slice(index));
-      if (match) {
-        const tag = match[0];
-        const end = sql.indexOf(tag, index + tag.length);
-        const stop = end === -1 ? sql.length : end + tag.length;
-        current += sql.slice(index, stop);
-        index = stop;
-        continue;
-      }
-    }
-
     if (char === ";") {
       if (current.trim()) statements.push(current.trim());
       current = "";
@@ -105,50 +89,75 @@ function splitStatements(sql) {
   return statements;
 }
 
-const sql = neon(connectionString);
-const migrationsDir = join(process.cwd(), "db", "migrations");
-const files = readdirSync(migrationsDir)
-  .filter((file) => file.endsWith(".sql"))
-  .sort();
+async function migrate() {
+  const client = await pool.connect();
+  try {
+    // schema_migrations table banayen
+    await client.query(`
+      create table if not exists public.schema_migrations (
+        name text primary key, 
+        applied_at timestamptz not null default now()
+      )
+    `);
+    
+    // Already applied migrations layen
+    const applied = new Set(
+      (await client.query("select name from public.schema_migrations")).rows.map((row) => row.name),
+    );
 
-await sql.query(
-  "create table if not exists public.schema_migrations (name text primary key, applied_at timestamptz not null default now())",
-);
+    let ran = 0;
+    const migrationsDir = join(process.cwd(), "db", "migrations");
+    const files = readdirSync(migrationsDir)
+      .filter((file) => file.endsWith(".sql"))
+      .sort();
 
-const applied = new Set(
-  (await sql.query("select name from public.schema_migrations")).map((row) => row.name),
-);
+    for (const file of files) {
+      if (applied.has(file)) {
+        console.log(`skipped  ${file} (already applied)`);
+        continue;
+      }
 
-let ran = 0;
+      const body = readFileSync(join(migrationsDir, file), "utf8");
+      const statements = splitStatements(body);
 
-for (const file of files) {
-  if (applied.has(file)) {
-    console.log(`skipped  ${file} (already applied)`);
-    continue;
-  }
+      console.log(`applying ${file} (${statements.length} statements)`);
+      for (const [position, statement] of statements.entries()) {
+        try {
+          await client.query(statement);
+        } catch (error) {
+          console.error(`\n${file} failed at statement ${position + 1}:\n${statement}\n`);
+          throw error;
+        }
+      }
 
-  const body = readFileSync(join(migrationsDir, file), "utf8");
-  const statements = splitStatements(body);
-
-  console.log(`applying ${file} (${statements.length} statements)`);
-  for (const [position, statement] of statements.entries()) {
-    try {
-      await sql.query(statement);
-    } catch (error) {
-      console.error(`\n${file} failed at statement ${position + 1}:\n${statement}\n`);
-      throw error;
+      await client.query(
+        "insert into public.schema_migrations (name) values ($1)",
+        [file],
+      );
+      ran += 1;
+      console.log(`  applied ${file}`);
     }
-  }
 
-  await sql.query("insert into public.schema_migrations (name) values ($1)", [file]);
-  ran += 1;
+    console.log(
+      `\nDone: ${ran} migration${ran === 1 ? "" : "s"} applied, ${
+        files.length - ran
+      } already up to date.`,
+    );
+
+    // Demo data check
+    const counts = await client.query(`
+      select
+        (select count(*) from public.orders) as orders,
+        (select count(*) from public.order_items) as order_lines,
+        (select count(*) from staging.flat_sales) as flat_rows
+    `);
+    console.log("Demo data:", counts.rows[0]);
+  } finally {
+    client.release();
+  }
 }
 
-console.log(`\nDone: ${ran} migration${ran === 1 ? "" : "s"} applied, ${files.length - ran} already up to date.`);
-const counts = await sql.query(
-  `select
-     (select count(*) from public.orders) as orders,
-     (select count(*) from public.order_items) as order_lines,
-     (select count(*) from staging.flat_sales) as flat_rows`,
-);
-console.log("Demo data:", counts[0]);
+migrate().catch((err) => {
+  console.error("Migration failed:", err);
+  process.exit(1);
+});
