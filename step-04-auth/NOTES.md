@@ -35,3 +35,4 @@ Date: 28 November 2026
 - `npm test` — 13 tests: the 401 challenge and discovery documents, the D1 schema (all 15 tables), per-user KV isolation, and the role check (member refused, admin and owner allowed).
 - Full flow by hand against `wrangler dev` with local D1: dynamic client registration → `/oauth2/authorize` → sign-in → company page (company created) → consent → token exchange → `tools/list` (5 tools) → `create_note`/`list_notes` under the new user's company → `list_company_members` returning the owner.
 - Deployed: `wrangler d1 create` → `npm run db:migrate` → `wrangler secret put BETTER_AUTH_SECRET` → `npm run deploy`, then connected from Claude and ChatGPT (see `claude.png` and `chatgpt.png`).
+- Screen Recording For Defence video : https://drive.google.com/file/d/1TopVlFL3kC4UeMvLjjMCiNtMwtO5ifsd/view?usp=sharing
