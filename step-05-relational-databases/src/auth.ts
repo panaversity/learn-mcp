@@ -18,10 +18,6 @@ export type Auth = ReturnType<typeof createAuth>;
  */
 export type AuthEnv = Env & { BETTER_AUTH_SECRET?: string };
 
-// Bindings are constant for the life of a Worker instance, so caching the
-// instance is safe and keeps the signing keys and the JWKS cache in memory.
-const instances = new WeakMap<object, Map<string, Auth>>();
-
 export class AuthSetupError extends Error {}
 
 function createAuth(env: AuthEnv, baseURL: string) {
@@ -44,20 +40,15 @@ function createAuth(env: AuthEnv, baseURL: string) {
  * BETTER_AUTH_URL wins when it is set, so a deployment behind a custom domain
  * can name itself. Otherwise the URL the request arrived on is used, which is
  * already the right answer on workers.dev.
+ *
+ * Built per request on purpose. Better Auth creates its context lazily (a
+ * promise on `auth.$context`) the first time it is used, and Workers refuse to
+ * settle a promise from a request that has already ended: caching the instance
+ * makes the second request await the first request's promise and fail with
+ * "cross-request promise resolution". Building it per request is cheap; the
+ * bindings are already there.
  */
 export function getAuth(env: AuthEnv, requestURL: string): Auth {
   const origin = (env.BETTER_AUTH_URL ?? new URL(requestURL).origin).replace(/\/$/, "");
-
-  let perEnv = instances.get(env);
-  if (!perEnv) {
-    perEnv = new Map();
-    instances.set(env, perEnv);
-  }
-
-  const cached = perEnv.get(origin);
-  if (cached) return cached;
-
-  const auth = createAuth(env, origin);
-  perEnv.set(origin, auth);
-  return auth;
+  return createAuth(env, origin);
 }
