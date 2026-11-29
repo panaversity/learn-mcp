@@ -10,6 +10,11 @@ export default defineConfig({
   test: {
     // Each test file runs in its own Worker with its own empty D1 database.
     setupFiles: ["./test/setup.ts"],
+    // The Worker builds a fresh Better Auth instance for every request (see
+    // src/auth.ts), and its first init in a test Worker costs several seconds
+    // under workerd (local D1 plus the signing key). Four test files run in
+    // parallel, so the default 5 seconds is far too short.
+    testTimeout: 60_000,
   },
   plugins: [
     cloudflareTest({
