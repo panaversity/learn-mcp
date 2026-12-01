@@ -1,0 +1,1345 @@
+import { McpServer } from "@modelcontextprotocol/server";
+import { createMcpHandler } from "agents/mcp/server";
+import { requireMcpAuth } from "@better-auth/mcp";
+import { z } from "zod";
+import { AuthSetupError, type Auth, getAuth } from "./auth";
+import {
+  type AppEnv,
+  type Database,
+  DatabaseSetupError,
+  type Row,
+  type TenantSession,
+  databaseErrorText,
+  getDatabase,
+} from "./db";
+import { type EmbedderEnv, EmbeddingError, embedTexts } from "./embed";
+import { type Identity, IdentityError, isAdmin, resolveIdentity } from "./identity";
+import {
+  CUSTOMER_EXISTS_SQL,
+  INSERT_ORDER_LINE_SQL,
+  INSERT_ORDER_SQL,
+  NEW_ORDER_ID_SQL,
+  ORDER_TOTALS_SQL,
+  SUMMARY_GROUPINGS,
+  type SummaryGrouping,
+  decodeCursor,
+  encodeCursor,
+  listCustomersQuery,
+  listOrdersQuery,
+  listProductsQuery,
+  salesSummaryQuery,
+} from "./orders";
+import { consentPage, homePage, signInPage, welcomePage } from "./pages";
+import { splitIntoPassages } from "./passages";
+import {
+  POLICY_TIERS,
+  type PolicyTier,
+  policyDocuments,
+  productDescriptions,
+  productEmbeddingText,
+} from "./policies";
+import {
+  FLAT_STATS_SQL,
+  NORMALIZED_STATS_SQL,
+  QUESTIONS,
+  QUESTION_NAMES,
+  SCHEMA_COLUMNS_SQL,
+  SCHEMA_KEYS_SQL,
+  SEED_STATEMENTS,
+  type QuestionName,
+  questionQuery,
+} from "./sales";
+import {
+  COUNT_POLICY_PASSAGES_SQL,
+  DELETE_POLICY_PASSAGES_SQL,
+  INSERT_POLICY_PASSAGE_SQL,
+  MAX_PASSAGES,
+  PRODUCTS_FOR_EMBEDDING_SQL,
+  SEARCH_POLICY_SQL,
+  SEARCH_PRODUCTS_SQL,
+  SET_PRODUCT_DESCRIPTION_SQL,
+  SIMILARITY_THRESHOLD,
+  UPSERT_POLICY_DOCUMENT_SQL,
+  toVectorLiteral,
+} from "./search";
+import { WIDGET_URIS, registerWidgetResources } from "./widgets";
+
+/**
+ * Step 06: the sales assistant, production-ready.
+ *
+ * Step 05 proved the schema. This step makes the data access fit for paying
+ * customers:
+ *
+ * - every query goes through Cloudflare Hyperdrive to Neon (db.ts);
+ * - every tool runs inside `forTenant`, one transaction with the caller's
+ *   company set, so row-level security in the database enforces the same
+ *   boundary the tool code does;
+ * - list tools page with a cursor and summary tools cap their rows, so no
+ *   answer overflows the model's context;
+ * - `create_order` validates its input and writes the order and its lines in
+ *   one transaction, priced from the catalogue.
+ *
+ * No tool accepts SQL, a company id or a user id.
+ *
+ * Step 09 adds the screens. Three tools also declare a `ui://` resource, and
+ * those resources serve React pages the host renders in a sandboxed iframe. The
+ * text content stays as it was, so a host without MCP Apps support loses
+ * nothing: the widget is an addition, never a replacement.
+ */
+
+type ServerOptions = {
+  auth: Auth;
+  identity: Identity;
+  db: Database;
+  /** The AI binding, for embeddings. Absent in unit tests, which use the test embedder. */
+  env?: EmbedderEnv;
+};
+
+const MAX_MEMBERS = 100;
+const MAX_FIND_ROWS = 10;
+/** The order form is a picker, not a report: enough rows to choose from, no more. */
+const MAX_FORM_CUSTOMERS = 100;
+const MAX_FORM_PRODUCTS = 100;
+/** One document is one policy, not a handbook: cap it so an upload stays cheap. */
+const MAX_DOCUMENT_RULES = 50;
+const MAX_DOCUMENT_CHARS = 20_000;
+const DEFAULT_LIMIT = 10;
+const MAX_ORDER_PAGE = 50;
+const DEFAULT_ORDER_PAGE = 20;
+const DEFAULT_SUMMARY_ROWS = 12;
+
+/** The caller's input, not the database, is wrong. Reported, never thrown out. */
+class ToolInputError extends Error {}
+
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+const formatValue = (value: unknown): string => {
+  if (value === null || value === undefined) return "—";
+  if (typeof value === "number") return String(value);
+  return String(value);
+};
+
+/** A small markdown table, so the model can quote real numbers, not a summary. */
+export function formatRows(rows: Row[]): string {
+  if (rows.length === 0) return "No rows matched.";
+
+  const columns = Object.keys(rows[0]!);
+  const header = `| ${columns.join(" | ")} |`;
+  const divider = `| ${columns.map(() => "---").join(" | ")} |`;
+  const body = rows.map(
+    (row) => `| ${columns.map((column) => formatValue(row[column])).join(" | ")} |`,
+  );
+
+  return [header, divider, ...body].join("\n");
+}
+
+export function createStockroomServer({ auth, identity, db, env = {} }: ServerOptions): McpServer {
+  const server = new McpServer({
+    name: "stockroom-sales-assistant",
+    version: "9.0.0",
+  });
+
+  // An embeddings failure is the caller's problem to report, not a database one.
+  const failureText = (error: unknown): string =>
+    error instanceof EmbeddingError ? error.message : databaseErrorText(error);
+
+  /**
+   * Run a tool inside the caller's company transaction. The company always comes
+   * from the verified token, so no tool can name a company of its own choosing.
+   */
+  const asTenant = <T>(work: (session: TenantSession) => Promise<T>) =>
+    db.forTenant(identity.orgId, work);
+
+  // ---------------------------------------------------------------------------
+  // Tools
+  // ---------------------------------------------------------------------------
+
+  server.registerTool(
+    "describe_schema",
+    {
+      title: "Describe the sales schema",
+      description:
+        "Return every table, column, type and key of Stockroom's sales database, plus how the tables are protected. Use it first when the user asks how the data is organized, why the schema looks like this, or what they can ask about. It reads the live database, not a hard-coded list.",
+      inputSchema: z.object({}),
+      annotations: { readOnlyHint: true },
+    },
+    async () => {
+      try {
+        const { columns, keys } = await asTenant(async ({ query }) => ({
+          columns: await query<Row>(SCHEMA_COLUMNS_SQL),
+          keys: await query<Row>(SCHEMA_KEYS_SQL),
+        }));
+
+        const byTable = new Map<string, string[]>();
+        for (const column of columns) {
+          const table = `${column.schema}.${column.table_name}`;
+          const line = `  ${column.column_name} ${column.data_type}${column.not_null === true ? " not null" : ""}`;
+          byTable.set(table, [...(byTable.get(table) ?? []), line]);
+        }
+
+        const tableLines = [...byTable].map(
+          ([table, lines]) => `${table}\n${lines.join("\n")}`,
+        );
+
+        const keyLines = keys.map(
+          (key) => `  ${key.table_name}: ${key.definition}`,
+        );
+
+        const explanation = [
+          "public.customers, public.categories and public.products each describe one thing, keyed by (org_id, id): third normal form.",
+          "public.orders records who bought when; it holds no customer details, only customer_id, so a customer's city is stored once.",
+          "public.order_items is the order line, keyed by (org_id, order_id, line_no), and keeps unit_price as a copy on purpose: the price charged must not change when the catalogue price does.",
+          "staging.flat_sales is the original spreadsheet, kept for comparison: it repeats the customer and product facts on every row and puts two products in one cell on several orders.",
+          "Every business table has row-level security forced on it, with USING and WITH CHECK on current_setting('app.tenant_id', true): a query sees only the current company's rows, and a write for any other company is refused. With no company set, a query sees nothing.",
+          "The demo schema is a read-only sample year, identical for every company, that seed_my_company_data copies into your own company.",
+        ].join("\n");
+
+        return {
+          content: [
+            {
+              type: "text",
+              text: `Sales schema for ${identity.orgName}:\n\n${tableLines.join("\n\n")}\n\nKeys and checks:\n${keyLines.join("\n")}\n\nHow it is protected:\n${explanation}`,
+            },
+          ],
+          structuredContent: {
+            company: identity.orgName,
+            tables: [...byTable].map(([table, lines]) => ({
+              table,
+              columns: lines.map((line) => line.trim()),
+            })),
+            keys: keys.map((key) => ({
+              table: key.table_name,
+              kind: key.kind,
+              definition: key.definition,
+            })),
+            protection: "row-level security forced on every business table, company set per transaction",
+            explanation,
+          },
+        };
+      } catch (error) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: databaseErrorText(error) }],
+        };
+      }
+    },
+  );
+
+  server.registerTool(
+    "list_orders",
+    {
+      title: "List orders, newest first",
+      description:
+        "Page through this company's orders, newest first, one row per order with its customer, line count, units and total. Filter by date range (YYYY-MM-DD), customer or product. Results are capped: pass the returned next_cursor back as cursor to get the next page, and stop when has_more is false. Use it when the user wants to browse or find orders rather than see totals. The result is also drawn as an interactive orders table in the chat, which hosts that support MCP Apps show instead of the text.",
+      inputSchema: z.object({
+        from: z.string().regex(DATE_PATTERN).optional().describe("Earliest order date, inclusive: YYYY-MM-DD."),
+        to: z.string().regex(DATE_PATTERN).optional().describe("Latest order date, inclusive: YYYY-MM-DD."),
+        customer_id: z
+          .string()
+          .min(1)
+          .max(80)
+          .optional()
+          .describe("Only this customer's orders. Get ids from list_customers."),
+        product_id: z
+          .string()
+          .min(1)
+          .max(80)
+          .optional()
+          .describe("Only orders that contain this product. Get ids from list_products."),
+        limit: z
+          .number()
+          .int()
+          .min(1)
+          .max(MAX_ORDER_PAGE)
+          .optional()
+          .describe(`Orders per page (default ${DEFAULT_ORDER_PAGE}, max ${MAX_ORDER_PAGE}).`),
+        cursor: z
+          .string()
+          .max(200)
+          .optional()
+          .describe("The next_cursor from the previous call. Leave it out for the first page."),
+      }),
+      annotations: { readOnlyHint: true },
+      // Step 09: the same result also renders as a table. A host without MCP
+      // Apps support ignores this and shows the text content instead.
+      _meta: { ui: { resourceUri: WIDGET_URIS.orders } },
+    },
+    async ({ from, to, customer_id, product_id, limit, cursor }) => {
+      const pageSize = limit ?? DEFAULT_ORDER_PAGE;
+
+      let decoded = null;
+      if (cursor) {
+        decoded = decodeCursor(cursor);
+        if (!decoded) {
+          return {
+            isError: true,
+            content: [
+              {
+                type: "text",
+                text: "That cursor was not issued by this server. Call list_orders again without a cursor to start from the newest order.",
+              },
+            ],
+          };
+        }
+      }
+
+      const { text, params } = listOrdersQuery(identity.orgId, {
+        from,
+        to,
+        customerId: customer_id,
+        productId: product_id,
+        cursor: decoded ?? undefined,
+        limit: pageSize,
+      });
+
+      try {
+        const fetched = await asTenant(({ query }) => query<Row>(text, params));
+
+        const hasMore = fetched.length > pageSize;
+        const rows = hasMore ? fetched.slice(0, pageSize) : fetched;
+        const last = rows.at(-1);
+        const nextCursor =
+          hasMore && last
+            ? encodeCursor({ orderDate: String(last.order_date), orderId: String(last.order_id) })
+            : null;
+
+        const filters = [
+          from ? `from ${from}` : null,
+          to ? `to ${to}` : null,
+          customer_id ? `customer ${customer_id}` : null,
+          product_id ? `product ${product_id}` : null,
+        ].filter(Boolean);
+
+        const heading = `Orders for ${identity.orgName}${filters.length ? ` (${filters.join(", ")})` : ""}, newest first:`;
+
+        return {
+          content: [
+            {
+              type: "text",
+              text: `${heading}\n\n${formatRows(rows)}\n\n${rows.length} order${rows.length === 1 ? "" : "s"} on this page. ${
+                hasMore
+                  ? `More pages exist: call list_orders again with cursor "${nextCursor}".`
+                  : "That is the last page."
+              }`,
+            },
+          ],
+          structuredContent: {
+            company: identity.orgName,
+            filters: { from, to, customer_id, product_id },
+            pageSize,
+            rowCount: rows.length,
+            has_more: hasMore,
+            next_cursor: nextCursor,
+            rows,
+          },
+        };
+      } catch (error) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: databaseErrorText(error) }],
+        };
+      }
+    },
+  );
+
+  server.registerTool(
+    "list_customers",
+    {
+      title: "List customers",
+      description:
+        "List this company's customers with their id, city and order count, alphabetically. Use it to find the customer_id that create_order needs, or when the user asks who their customers are.",
+      inputSchema: z.object({
+        limit: z.number().int().min(1).max(100).optional().describe("How many customers to return (default 25)."),
+      }),
+      annotations: { readOnlyHint: true },
+    },
+    async ({ limit }) => {
+      const { text, params } = listCustomersQuery(identity.orgId, limit ?? 25);
+
+      try {
+        const rows = await asTenant(({ query }) => query<Row>(text, params));
+        return {
+          content: [
+            {
+              type: "text",
+              text: `Customers of ${identity.orgName}:\n\n${formatRows(rows)}`,
+            },
+          ],
+          structuredContent: { company: identity.orgName, rowCount: rows.length, rows },
+        };
+      } catch (error) {
+        return { isError: true, content: [{ type: "text", text: databaseErrorText(error) }] };
+      }
+    },
+  );
+
+  server.registerTool(
+    "list_products",
+    {
+      title: "List products and prices",
+      description:
+        "List this company's catalogue with each product's id, category and current list price, alphabetically. Use it to find the product_id that create_order needs, or to answer what the company sells and at what price.",
+      inputSchema: z.object({
+        limit: z.number().int().min(1).max(100).optional().describe("How many products to return (default 50)."),
+      }),
+      annotations: { readOnlyHint: true },
+    },
+    async ({ limit }) => {
+      const { text, params } = listProductsQuery(identity.orgId, limit ?? 50);
+
+      try {
+        const rows = await asTenant(({ query }) => query<Row>(text, params));
+        return {
+          content: [
+            {
+              type: "text",
+              text: `Catalogue of ${identity.orgName}:\n\n${formatRows(rows)}`,
+            },
+          ],
+          structuredContent: { company: identity.orgName, rowCount: rows.length, rows },
+        };
+      } catch (error) {
+        return { isError: true, content: [{ type: "text", text: databaseErrorText(error) }] };
+      }
+    },
+  );
+
+  server.registerTool(
+    "get_sales_summary",
+    {
+      title: "Summarize sales",
+      description:
+        "Totals for this company, grouped by month (every month, for a trend), by product or by customer (the top rows by revenue). Optionally limited to a date range. Use it for 'how are we doing', 'which products earn most' or 'who are our best customers'; use answer_business_question for the narrower questions it already covers. The result is also drawn as a bar chart in the chat, which hosts that support MCP Apps show instead of the text.",
+      inputSchema: z.object({
+        group_by: z
+          .enum(SUMMARY_GROUPINGS as unknown as [SummaryGrouping, ...SummaryGrouping[]])
+          .describe("month: revenue per month; product: top products; customer: top customers."),
+        from: z.string().regex(DATE_PATTERN).optional().describe("Earliest order date, inclusive: YYYY-MM-DD."),
+        to: z.string().regex(DATE_PATTERN).optional().describe("Latest order date, inclusive: YYYY-MM-DD."),
+        limit: z
+          .number()
+          .int()
+          .min(1)
+          .max(25)
+          .optional()
+          .describe(`Rows to return for product and customer totals (default ${DEFAULT_SUMMARY_ROWS}). Ignored for month.`),
+      }),
+      annotations: { readOnlyHint: true },
+      // Step 09: the chart paints the same rows the text describes.
+      _meta: { ui: { resourceUri: WIDGET_URIS.chart } },
+    },
+    async ({ group_by, from, to, limit }) => {
+      const { text, params } = salesSummaryQuery(identity.orgId, group_by, {
+        from,
+        to,
+        limit: limit ?? DEFAULT_SUMMARY_ROWS,
+      });
+
+      try {
+        const rows = await asTenant(({ query }) => query<Row>(text, params));
+        const total = rows.reduce((sum, row) => sum + Number(row.revenue ?? 0), 0);
+
+        return {
+          content: [
+            {
+              type: "text",
+              text: `Sales for ${identity.orgName} by ${group_by}${from || to ? ` (${from ?? "start"} to ${to ?? "today"})` : ""}:\n\n${formatRows(rows)}\n\nRevenue across these rows: ${Math.round(total * 100) / 100}.`,
+            },
+          ],
+          structuredContent: {
+            company: identity.orgName,
+            group_by,
+            from,
+            to,
+            rowCount: rows.length,
+            revenue: Math.round(total * 100) / 100,
+            rows,
+          },
+        };
+      } catch (error) {
+        return { isError: true, content: [{ type: "text", text: databaseErrorText(error) }] };
+      }
+    },
+  );
+
+  // Step 09: the form's data, in one read-only call. The model opens a screen;
+  // the screen calls create_order itself when a person presses Save, so the
+  // write still runs with that person's token and company (see widgets/order-form.tsx).
+  server.registerTool(
+    "open_order_form",
+    {
+      title: "Open an interactive new-order form",
+      description:
+        "Open an order form in the chat, filled with this company's customers and catalogue, so a person can pick a customer, add products and quantities and save the order themselves. Use it when the user wants to place an order and would rather choose from a list than name ids, or when several products could fit. It saves nothing by itself; the form calls create_order when the person presses Save order.",
+      inputSchema: z.object({}),
+      annotations: { readOnlyHint: true },
+      _meta: { ui: { resourceUri: WIDGET_URIS.orderForm } },
+    },
+    async () => {
+      const customers = listCustomersQuery(identity.orgId, MAX_FORM_CUSTOMERS);
+      const products = listProductsQuery(identity.orgId, MAX_FORM_PRODUCTS);
+
+      try {
+        const { customerRows, productRows } = await asTenant(async ({ query }) => ({
+          customerRows: await query<Row>(customers.text, customers.params),
+          productRows: await query<Row>(products.text, products.params),
+        }));
+
+        return {
+          content: [
+            {
+              type: "text",
+              text: `Opening an order form for ${identity.orgName} with ${customerRows.length} customer${customerRows.length === 1 ? "" : "s"} and ${productRows.length} product${productRows.length === 1 ? "" : "s"}. Nothing is saved until the person presses Save order, and the form calls create_order for that.`,
+            },
+          ],
+          structuredContent: {
+            company: identity.orgName,
+            customers: customerRows.map((row) => ({
+              customer_id: row.customer_id,
+              name: row.name,
+              city: row.city,
+              orders: row.orders,
+            })),
+            products: productRows.map((row) => ({
+              product_id: row.product_id,
+              product: row.product,
+              category: row.category,
+              list_price: row.list_price,
+            })),
+          },
+        };
+      } catch (error) {
+        return { isError: true, content: [{ type: "text", text: databaseErrorText(error) }] };
+      }
+    },
+  );
+
+  server.registerTool(
+    "create_order",
+    {
+      title: "Create an order",
+      description:
+        "Record a new order for this company: one customer and one or more products with quantities, written in a single transaction. Prices come from the catalogue, never from the request, and the order id is generated by the database. Get customer_id from list_customers and product_id from list_products; do not guess them. If the customer or a product does not exist, nothing is saved and the error lists what to do next.",
+      inputSchema: z.object({
+        customer_id: z.string().min(1).max(80).describe("The customer who placed the order, from list_customers."),
+        order_date: z
+          .string()
+          .regex(DATE_PATTERN)
+          .optional()
+          .describe("Order date as YYYY-MM-DD. Defaults to today."),
+        items: z
+          .array(
+            z.object({
+              product_id: z.string().min(1).max(80).describe("A product id from list_products."),
+              quantity: z.number().int().min(1).max(1000).describe("How many units, 1 to 1000."),
+            }),
+          )
+          .min(1)
+          .max(20)
+          .describe("One entry per product on the order. Each product may appear once."),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+    },
+    async ({ customer_id, order_date, items }) => {
+      const productIds = items.map((item) => item.product_id);
+      if (new Set(productIds).size !== productIds.length) {
+        return {
+          isError: true,
+          content: [
+            {
+              type: "text",
+              text: "Each product may appear only once per order. Combine the quantities into a single line.",
+            },
+          ],
+        };
+      }
+
+      try {
+        const created = await db.forTenant(identity.orgId, async ({ query }) => {
+          const customer = await query<Row>(CUSTOMER_EXISTS_SQL, [identity.orgId, customer_id]);
+          if (customer.length === 0) {
+            // The same message whether the customer never existed or belongs to
+            // another company: a tool must not confirm that a row exists
+            // elsewhere (book lesson 19.10).
+            throw new ToolInputError(
+              `No customer with id "${customer_id}" in ${identity.orgName}. Call list_customers to get a valid customer_id; nothing was saved.`,
+            );
+          }
+
+          const [generated] = await query<Row>(NEW_ORDER_ID_SQL);
+          const orderId = String(generated?.order_id ?? "");
+          if (!orderId) throw new Error("The database did not return an order id.");
+
+          const [order] = await query<Row>(INSERT_ORDER_SQL, [
+            identity.orgId,
+            orderId,
+            order_date ?? null,
+            customer_id,
+          ]);
+
+          const lines: Row[] = [];
+          for (const [lineNo, item] of items.entries()) {
+            const inserted = await query<Row>(INSERT_ORDER_LINE_SQL, [
+              identity.orgId,
+              orderId,
+              lineNo,
+              item.quantity,
+              item.product_id,
+            ]);
+
+            if (inserted.length === 0) {
+              throw new ToolInputError(
+                `No product with id "${item.product_id}" in ${identity.orgName}. Call list_products to get a valid product_id; the whole order was rolled back and nothing was saved.`,
+              );
+            }
+            lines.push(inserted[0]!);
+          }
+
+          const [totals] = await query<Row>(ORDER_TOTALS_SQL, [identity.orgId, orderId]);
+          return { order, customer: customer[0]!, lines, totals };
+        });
+
+        const table = formatRows(
+          created.lines.map((line) => ({
+            product_id: line.product_id,
+            quantity: line.quantity,
+            unit_price: line.unit_price,
+          })),
+        );
+
+        return {
+          content: [
+            {
+              type: "text",
+              text: `Saved order ${created.order?.order_id} for ${created.customer.name} (${identity.orgName}) on ${created.order?.order_date}:\n\n${table}\n\n${created.totals?.lines} line${created.totals?.lines === 1 ? "" : "s"}, ${created.totals?.units} unit${created.totals?.units === 1 ? "" : "s"}, total ${created.totals?.total}. The order and its lines were written in one transaction, priced from the catalogue.`,
+            },
+          ],
+          structuredContent: {
+            company: identity.orgName,
+            order_id: created.order?.order_id,
+            order_date: created.order?.order_date,
+            customer: created.customer,
+            lines: created.lines,
+            totals: created.totals,
+          },
+        };
+      } catch (error) {
+        if (error instanceof ToolInputError) {
+          return { isError: true, content: [{ type: "text", text: error.message }] };
+        }
+        return { isError: true, content: [{ type: "text", text: databaseErrorText(error) }] };
+      }
+    },
+  );
+
+  server.registerTool(
+    "answer_business_question",
+    {
+      title: "Answer a sales question",
+      description:
+        "Answer one of ten named sales questions for the signed-in user's company, from the normalized tables. Pick the question that matches what the user asked; if none fits, say so instead of guessing. Every answer is a fixed, reviewed query with this company as a parameter, so the numbers are exact and no SQL is generated.",
+      inputSchema: z.object({
+        question: z
+          .enum(QUESTION_NAMES as [QuestionName, ...QuestionName[]])
+          .describe(
+            [
+              "monthly_revenue: revenue per month (trend over time)",
+              "top_products: best products by revenue and units",
+              "top_customers: best customers by revenue and order count",
+              "revenue_by_category: revenue per product category",
+              "average_order_value: one average order value, with order count",
+              "orders_by_city: orders, revenue and customers per city",
+              "best_month: the single highest-revenue month",
+              "repeat_customers: customers with more than one order",
+              "slow_movers: catalogue products that were never sold",
+              "revenue_by_quarter: revenue per calendar quarter",
+            ].join("; "),
+          ),
+        limit: z
+          .number()
+          .int()
+          .min(1)
+          .max(25)
+          .optional()
+          .describe(
+            `How many rows to return for the ranked questions (default ${DEFAULT_LIMIT}). Ignored by questions that return one row per month, quarter or city.`,
+          ),
+      }),
+      annotations: { readOnlyHint: true },
+    },
+    async ({ question, limit }) => {
+      const { text, params } = questionQuery(question, identity.orgId, limit ?? DEFAULT_LIMIT);
+
+      try {
+        const rows = await asTenant(({ query }) => query<Row>(text, params));
+
+        return {
+          content: [
+            {
+              type: "text",
+              text: `${question.replaceAll("_", " ")} for ${identity.orgName}:\n\n${formatRows(rows)}`,
+            },
+          ],
+          structuredContent: {
+            question,
+            company: identity.orgName,
+            rowCount: rows.length,
+            rows,
+            answer: QUESTIONS[question].description,
+          },
+        };
+      } catch (error) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: databaseErrorText(error) }],
+        };
+      }
+    },
+  );
+
+  server.registerTool(
+    "compare_designs",
+    {
+      title: "Compare the spreadsheet with the normalized design",
+      description:
+        "Measure the same year of sales twice: once from the flat spreadsheet (staging.flat_sales) and once from the normalized tables. Returns both sets of counts and revenue plus the anomalies the flat design causes: one customer stored with two cities, one product with two prices, and orders with two products in one cell. Use it when the user asks why normalization matters, or why the old spreadsheet gave a customer two addresses.",
+      inputSchema: z.object({}),
+      annotations: { readOnlyHint: true },
+    },
+    async () => {
+      try {
+        const { flat, normalized } = await asTenant(async ({ query }) => ({
+          flat: (await query<Row>(FLAT_STATS_SQL, [identity.orgId]))[0],
+          normalized: (await query<Row>(NORMALIZED_STATS_SQL, [identity.orgId]))[0],
+        }));
+
+        if (!flat || !normalized) {
+          return {
+            isError: true,
+            content: [{ type: "text", text: "The database returned no rows for this company." }],
+          };
+        }
+
+        const flatCustomerSpellings = Number(flat.customer_spellings ?? 0);
+        const flatCustomerNames = Number(flat.customer_names ?? 0);
+        const multiProductCells = Number(flat.multi_product_cells ?? 0);
+        const mixedPrices = Number(flat.products_with_two_prices ?? 0);
+
+        const anomalies = [
+          `The spreadsheet stores ${flatCustomerNames} customers under ${flatCustomerSpellings} name-and-city spellings, so grouping by the spreadsheet splits one customer in two. The normalized tables have ${normalized.customers} rows and one city per customer.`,
+          `${multiProductCells} order lines put two products in one cell, so the price and quantity on that row cannot say which product they belong to. Those are ${multiProductCells} rows the spreadsheet cannot split without a human.`,
+          `${mixedPrices} product${mixedPrices === 1 ? " has" : "s have"} more than one price in the spreadsheet, because the catalogue price was copied onto each order line. The normalized tables keep one list price per product and the price charged on the order line.`,
+          `Spreadsheet revenue: ${flat.revenue}. Normalized revenue: ${normalized.revenue}. They differ because a two-product cell was charged once, at one product's price.`,
+        ].join("\n");
+
+        return {
+          content: [
+            {
+              type: "text",
+              text: `Same sales, two designs (${identity.orgName}):\n\nFlat spreadsheet:\n${formatRows([flat])}\n\nNormalized tables:\n${formatRows([normalized])}\n\nWhat the flat design gets wrong:\n${anomalies}`,
+            },
+          ],
+          structuredContent: { company: identity.orgName, flat, normalized, anomalies },
+        };
+      } catch (error) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: databaseErrorText(error) }],
+        };
+      }
+    },
+  );
+
+  // The sample year lives in the read-only `demo` schema, outside row-level
+  // security, and is copied into the caller's own company. Only the caller's
+  // org_id is written, so the WITH CHECK policies pass. Admin-only.
+  server.registerTool(
+    "seed_my_company_data",
+    {
+      title: "Load the demo sales year into my company (admins only)",
+      description:
+        "Copy the sample year of sales (6 customers, 11 products, 26 orders, plus the flat spreadsheet it arrived as) from the read-only demo schema into the signed-in user's company. Use it once, when the user's company has no sales yet and they want something to page through or ask about. Running it twice changes nothing. Only company admins may call it.",
+      inputSchema: z.object({}),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+    },
+    async () => {
+      if (!isAdmin(identity)) {
+        return {
+          isError: true,
+          content: [
+            {
+              type: "text",
+              text: `Forbidden: seed_my_company_data is for company admins, and you are ${identity.role === "member" ? "a member" : `a ${identity.role}`} of ${identity.orgName}. Ask an admin of your company to run it.`,
+            },
+          ],
+        };
+      }
+
+      try {
+        const normalized = await db.forTenant(identity.orgId, async ({ query }) => {
+          for (const statement of SEED_STATEMENTS) {
+            await query(statement.text, statement.params(identity.orgId));
+          }
+          const [row] = await query<Row>(NORMALIZED_STATS_SQL, [identity.orgId]);
+          return row;
+        });
+
+        return {
+          content: [
+            {
+              type: "text",
+              text: `${identity.orgName} now has ${normalized?.customers} customers, ${normalized?.products} products, ${normalized?.orders} orders and ${normalized?.order_lines} order lines. Try list_orders, get_sales_summary with group_by "month", or compare_designs.`,
+            },
+          ],
+          structuredContent: { company: identity.orgName, ...normalized },
+        };
+      } catch (error) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: databaseErrorText(error) }],
+        };
+      }
+    },
+  );
+
+  // Kept from step 04: the role check in action.
+  server.registerTool(
+    "list_company_members",
+    {
+      title: "List company members (admins only)",
+      description:
+        "List the people in the signed-in user's company and their roles. Only company admins may call it; members get a permission error. Use it when an admin asks who else has access.",
+      inputSchema: z.object({}),
+      annotations: { readOnlyHint: true },
+    },
+    async () => {
+      if (!isAdmin(identity)) {
+        return {
+          isError: true,
+          content: [
+            {
+              type: "text",
+              text: `Forbidden: list_company_members is for company admins, and you are ${identity.role === "member" ? "a member" : `a ${identity.role}`} of ${identity.orgName}. Ask an admin of your company to run it.`,
+            },
+          ],
+        };
+      }
+
+      const ctx = await auth.$context;
+      const members = (await ctx.adapter.findMany({
+        model: "member",
+        where: [{ field: "organizationId", value: identity.orgId }],
+        limit: MAX_MEMBERS,
+      })) as { userId: string; role: string }[];
+
+      const rows = await Promise.all(
+        members.map(async (member) => {
+          const user = (await ctx.adapter.findOne({
+            model: "user",
+            where: [{ field: "id", value: member.userId }],
+          })) as { name: string; email: string } | null;
+
+          return {
+            name: user?.name ?? "(removed user)",
+            email: user?.email ?? "",
+            role: member.role,
+          };
+        }),
+      );
+
+      return {
+        content: [
+          {
+            type: "text",
+            text: `${identity.orgName} has ${rows.length} member${rows.length === 1 ? "" : "s"}: ${rows
+              .map((row) => `${row.name} (${row.role})`)
+              .join(", ")}.`,
+          },
+        ],
+        structuredContent: { company: identity.orgName, members: rows },
+      };
+    },
+  );
+
+  // ---------------------------------------------------------------------------
+  // Step 08: search by meaning
+  // ---------------------------------------------------------------------------
+
+  server.registerTool(
+    "search_sales_policy",
+    {
+      title: "Search this company's sales policies",
+      description:
+        "Answer questions about this company's own written rules (discounts, returns, credit terms) by searching the policy passages by meaning, not by matching the words. Each result gives the document, the rule number and the similarity, so you can cite exactly where the answer came from. When the result says abstained: true, the policies do not cover the question: say that plainly and suggest asking a manager, and do not answer from general knowledge.",
+      inputSchema: z.object({
+        question: z
+          .string()
+          .min(3)
+          .max(500)
+          .describe("The user's question in their own words, for example 'can I give 15% off to a new customer?'"),
+      }),
+      annotations: { readOnlyHint: true },
+    },
+    async ({ question }) => {
+      try {
+        const [embedding] = await embedTexts(env, [question]);
+        const rows = await asTenant(({ query }) =>
+          query<Row>(SEARCH_POLICY_SQL, [
+            identity.orgId,
+            toVectorLiteral(embedding!),
+            MAX_PASSAGES,
+          ]),
+        );
+
+        const best = rows.length > 0 ? Number(rows[0]!.similarity) : 0;
+        const cited = rows.filter((row) => Number(row.similarity) >= SIMILARITY_THRESHOLD);
+
+        if (cited.length === 0) {
+          // No passage is close enough. Offering the closest wrong rule is how a
+          // model gives a confident wrong answer, so say nothing instead.
+          return {
+            content: [
+              {
+                type: "text",
+                text: `The policies of ${identity.orgName} do not cover that question (closest passage similarity ${best.toFixed(2)}, below the ${SIMILARITY_THRESHOLD} threshold). Tell the user the written policies do not answer it and that they should check with a manager. Do not answer from general knowledge.`,
+              },
+            ],
+            structuredContent: {
+              company: identity.orgName,
+              question,
+              abstained: true,
+              best_similarity: best,
+              threshold: SIMILARITY_THRESHOLD,
+              passages: [],
+            },
+          };
+        }
+
+        const table = formatRows(
+          cited.map((row) => ({
+            document: row.title,
+            rule: row.line_no,
+            similarity: row.similarity,
+            text: row.content,
+          })),
+        );
+
+        return {
+          content: [
+            {
+              type: "text",
+              text: `Policy passages for ${identity.orgName} that answer "${question}":\n\n${table}\n\nCite the document and rule number for anything you use, and quote the rule rather than paraphrasing it. If these do not settle the question, say the policies do not cover it.`,
+            },
+          ],
+          structuredContent: {
+            company: identity.orgName,
+            question,
+            abstained: false,
+            threshold: SIMILARITY_THRESHOLD,
+            passages: cited.map((row) => ({
+              document_id: row.document_id,
+              document: row.title,
+              line: row.line_no,
+              similarity: row.similarity,
+              text: row.content,
+            })),
+          },
+        };
+      } catch (error) {
+        return { isError: true, content: [{ type: "text", text: failureText(error) }] };
+      }
+    },
+  );
+
+  server.registerTool(
+    "find_products",
+    {
+      title: "Find products by what they are for",
+      description:
+        "Find products in this company's catalogue from a description of what the customer needs, even when they do not know the product name: 'something to keep a room warm in winter' finds the heater. Ranks by meaning over the product descriptions. Use list_products when the user wants the whole catalogue or a price list.",
+      inputSchema: z.object({
+        query: z
+          .string()
+          .min(2)
+          .max(300)
+          .describe("What the customer is looking for, in their own words."),
+        limit: z
+          .number()
+          .int()
+          .min(1)
+          .max(MAX_FIND_ROWS)
+          .optional()
+          .describe("How many products to return (default 5)."),
+      }),
+      annotations: { readOnlyHint: true },
+    },
+    async ({ query, limit }) => {
+      try {
+        const [embedding] = await embedTexts(env, [query]);
+        const rows = await asTenant(({ query: run }) =>
+          run<Row>(SEARCH_PRODUCTS_SQL, [
+            identity.orgId,
+            toVectorLiteral(embedding!),
+            limit ?? 5,
+          ]),
+        );
+
+        const matched = rows.filter((row) => Number(row.similarity) >= SIMILARITY_THRESHOLD);
+
+        if (matched.length === 0) {
+          return {
+            content: [
+              {
+                type: "text",
+                text: `Nothing in the catalogue of ${identity.orgName} matches "${query}" closely enough.${
+                  rows.length === 0
+                    ? " No product descriptions have been embedded yet: an admin can run load_demo_policies to embed them."
+                    : " Say the catalogue does not seem to have it rather than guessing."
+                }`,
+              },
+            ],
+            structuredContent: {
+              company: identity.orgName,
+              query,
+              abstained: true,
+              threshold: SIMILARITY_THRESHOLD,
+              products: [],
+            },
+          };
+        }
+
+        const table = formatRows(
+          matched.map((row) => ({
+            product: row.product,
+            category: row.category,
+            price: row.list_price,
+            similarity: row.similarity,
+            description: row.description,
+          })),
+        );
+
+        return {
+          content: [
+            {
+              type: "text",
+              text: `Products of ${identity.orgName} that match "${query}":\n\n${table}\n\nPrices are the current list price. Quote the product name when you answer.`,
+            },
+          ],
+          structuredContent: {
+            company: identity.orgName,
+            query,
+            abstained: false,
+            threshold: SIMILARITY_THRESHOLD,
+            products: matched.map((row) => ({
+              product_id: row.product_id,
+              product: row.product,
+              category: row.category,
+              list_price: row.list_price,
+              similarity: row.similarity,
+              description: row.description,
+            })),
+          },
+        };
+      } catch (error) {
+        return { isError: true, content: [{ type: "text", text: failureText(error) }] };
+      }
+    },
+  );
+
+  server.registerTool(
+    "add_policy_document",
+    {
+      title: "Add or replace a policy document (admins only)",
+      description:
+        "Store a policy document for this company: one rule per line, each starting with a number or a dash. The document is split into one passage per rule, each passage is embedded with the same model the search uses, and the previous version of that document is replaced in one transaction. Admin only. Reuse the same document_id to publish a new version.",
+      inputSchema: z.object({
+        document_id: z
+          .string()
+          .min(2)
+          .max(40)
+          .regex(/^[a-z0-9][a-z0-9-]*$/)
+          .describe("Short stable id for the document, lower case, for example 'discounts'."),
+        title: z.string().min(2).max(120).describe("The title people will see in a citation."),
+        content: z
+          .string()
+          .min(10)
+          .max(MAX_DOCUMENT_CHARS)
+          .describe("The document text, one rule per line, each line starting with '1.' or '-'."),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+    },
+    async ({ document_id, title, content }) => {
+      if (!isAdmin(identity)) {
+        return {
+          isError: true,
+          content: [
+            {
+              type: "text",
+              text: `Forbidden: add_policy_document is for company admins, and you are ${identity.role === "member" ? "a member" : `a ${identity.role}`} of ${identity.orgName}. Ask an admin of your company to add it.`,
+            },
+          ],
+        };
+      }
+
+      const passages = splitIntoPassages(content);
+      if (passages.length === 0) {
+        return {
+          isError: true,
+          content: [
+            { type: "text", text: "That document has no rules in it, so nothing was saved." },
+          ],
+        };
+      }
+      if (passages.length > MAX_DOCUMENT_RULES) {
+        return {
+          isError: true,
+          content: [
+            {
+              type: "text",
+              text: `That document has ${passages.length} rules, and the limit is ${MAX_DOCUMENT_RULES}. Split it into several documents; nothing was saved.`,
+            },
+          ],
+        };
+      }
+
+      try {
+        // Embed first, outside the transaction: a slow model call must not hold a
+        // row lock, and a failure here saves nothing at all.
+        const embeddings = await embedTexts(env, passages.map((passage) => passage.content));
+
+        const counts = await db.forTenant(identity.orgId, async ({ query }) => {
+          await query(UPSERT_POLICY_DOCUMENT_SQL, [identity.orgId, document_id, title]);
+          // Replace, never append: the new version is the whole document.
+          await query(DELETE_POLICY_PASSAGES_SQL, [identity.orgId, document_id]);
+
+          for (const [index, passage] of passages.entries()) {
+            await query(INSERT_POLICY_PASSAGE_SQL, [
+              identity.orgId,
+              document_id,
+              passage.line,
+              passage.content,
+              toVectorLiteral(embeddings[index]!),
+            ]);
+          }
+
+          const [row] = await query<Row>(COUNT_POLICY_PASSAGES_SQL, [identity.orgId]);
+          return row;
+        });
+
+        return {
+          content: [
+            {
+              type: "text",
+              text: `Saved "${title}" for ${identity.orgName} as ${passages.length} passage${passages.length === 1 ? "" : "s"}, each one embedded. ${identity.orgName} now has ${counts?.documents} document${counts?.documents === 1 ? "" : "s"} and ${counts?.passages} passages. The previous version of this document was replaced in one transaction.`,
+            },
+          ],
+          structuredContent: {
+            company: identity.orgName,
+            document_id,
+            title,
+            passages: passages.length,
+            ...counts,
+          },
+        };
+      } catch (error) {
+        return { isError: true, content: [{ type: "text", text: failureText(error) }] };
+      }
+    },
+  );
+
+  server.registerTool(
+    "load_demo_policies",
+    {
+      title: "Load the sample policies and embed the catalogue (admins only)",
+      description:
+        "Load this company's sample sales policies (discounts, returns, credit terms) and embed the catalogue descriptions, so search_sales_policy and find_products have something to search. The 'standard' tier allows 10% on a first order and the 'enterprise' tier 5%, which is how two companies get different answers to the same question. Running it again replaces the sample documents. Admin only.",
+      inputSchema: z.object({
+        tier: z
+          .enum(POLICY_TIERS)
+          .optional()
+          .describe("standard (default) or enterprise, which has the lower discount limit."),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+    },
+    async ({ tier }) => {
+      if (!isAdmin(identity)) {
+        return {
+          isError: true,
+          content: [
+            {
+              type: "text",
+              text: `Forbidden: load_demo_policies is for company admins, and you are ${identity.role === "member" ? "a member" : `a ${identity.role}`} of ${identity.orgName}. Ask an admin of your company to run it.`,
+            },
+          ],
+        };
+      }
+
+      const chosen: PolicyTier = tier ?? "standard";
+      const documents = policyDocuments(chosen).map((document) => ({
+        ...document,
+        passages: splitIntoPassages(document.content),
+      }));
+
+      try {
+        const catalogue = await asTenant(({ query }) =>
+          query<Row>(PRODUCTS_FOR_EMBEDDING_SQL, [identity.orgId]),
+        );
+
+        const descriptions = productDescriptions();
+        const described = catalogue
+          .map((product) => {
+            const known = descriptions.find((entry) => entry.name === product.name);
+            return known
+              ? {
+                  product_id: String(product.product_id),
+                  text: productEmbeddingText(known.name, known.description),
+                  description: known.description,
+                }
+              : null;
+          })
+          .filter((entry): entry is { product_id: string; text: string; description: string } =>
+            entry !== null,
+          );
+
+        const passageEmbeddings = await embedTexts(
+          env,
+          documents.flatMap((document) => document.passages.map((passage) => passage.content)),
+        );
+        const productEmbeddings = await embedTexts(
+          env,
+          described.map((entry) => entry.text),
+        );
+
+        const counts = await db.forTenant(identity.orgId, async ({ query }) => {
+          let cursor = 0;
+          for (const document of documents) {
+            await query(UPSERT_POLICY_DOCUMENT_SQL, [
+              identity.orgId,
+              document.document_id,
+              document.title,
+            ]);
+            await query(DELETE_POLICY_PASSAGES_SQL, [identity.orgId, document.document_id]);
+
+            for (const passage of document.passages) {
+              await query(INSERT_POLICY_PASSAGE_SQL, [
+                identity.orgId,
+                document.document_id,
+                passage.line,
+                passage.content,
+                toVectorLiteral(passageEmbeddings[cursor++]!),
+              ]);
+            }
+          }
+
+          for (const [index, entry] of described.entries()) {
+            await query(SET_PRODUCT_DESCRIPTION_SQL, [
+              identity.orgId,
+              entry.product_id,
+              entry.description,
+              toVectorLiteral(productEmbeddings[index]!),
+            ]);
+          }
+
+          const [row] = await query<Row>(COUNT_POLICY_PASSAGES_SQL, [identity.orgId]);
+          return row;
+        });
+
+        return {
+          content: [
+            {
+              type: "text",
+              text: `Loaded the ${chosen} policy set for ${identity.orgName}: ${counts?.documents} documents, ${counts?.passages} passages, and ${described.length} product description${described.length === 1 ? "" : "s"} embedded (discount limit ${chosen === "standard" ? "10%" : "5%"}). Try search_sales_policy with "can I give a new customer a discount?" or find_products with "something to keep a room warm".`,
+            },
+          ],
+          structuredContent: {
+            company: identity.orgName,
+            tier: chosen,
+            documents: counts?.documents,
+            passages: counts?.passages,
+            products_embedded: described.length,
+          },
+        };
+      } catch (error) {
+        return { isError: true, content: [{ type: "text", text: failureText(error) }] };
+      }
+    },
+  );
+
+  // Step 09: the screens themselves. Tools point at these URIs; the pages are
+  // served as ui:// resources with the MCP Apps mime type.
+  registerWidgetResources(server);
+
+  return server;
+}
+
+const jsonRpcError = (status: number, message: string): Response =>
+  Response.json(
+    { jsonrpc: "2.0", id: null, error: { code: -32001, message } },
+    { status, headers: { "cache-control": "no-store" } },
+  );
+
+export default {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext) {
+    const url = new URL(request.url);
+
+    let auth: Auth;
+    try {
+      auth = getAuth(env as AppEnv, url.origin);
+    } catch (error) {
+      if (error instanceof AuthSetupError) return jsonRpcError(500, error.message);
+      throw error;
+    }
+
+    // The MCP endpoint: a valid token is required before anything else runs.
+    if (url.pathname === "/mcp") {
+      const baseURL = (env.BETTER_AUTH_URL ?? url.origin).replace(/\/$/, "");
+
+      return requireMcpAuth(
+        auth,
+        async (mcpRequest: Request, claims: Record<string, unknown>) => {
+          let identity: Identity;
+          try {
+            identity = await resolveIdentity(auth, claims);
+          } catch (error) {
+            if (error instanceof IdentityError) return jsonRpcError(403, error.message);
+            throw error;
+          }
+
+          let db: Database;
+          try {
+            db = getDatabase(env as AppEnv);
+          } catch (error) {
+            if (error instanceof DatabaseSetupError) {
+              return jsonRpcError(500, error.message);
+            }
+            throw error;
+          }
+
+          // Built per request, because the tools act for this caller. The
+          // server is stateless, so nothing is lost by not sharing one.
+          // The bindings go to the tools too: the AI binding is how a question and
+          // a passage become comparable numbers.
+          const handler = createMcpHandler(() =>
+            createStockroomServer({ auth, identity, db, env: env as unknown as EmbedderEnv }),
+          );
+
+          return handler(mcpRequest, env, ctx);
+        },
+        { resource: `${baseURL}/mcp` },
+      )(request);
+    }
+
+    // Everything Better Auth serves: sign-in, the OAuth endpoints, the JWKS and
+    // the discovery documents MCP clients read.
+    if (url.pathname.startsWith("/api/auth") || url.pathname.startsWith("/.well-known/")) {
+      return auth.handler(request);
+    }
+
+    if (url.pathname === "/sign-in") return signInPage(auth, request);
+    if (url.pathname === "/consent") return consentPage(auth, request);
+    if (url.pathname === "/welcome") return welcomePage(auth, request);
+    if (url.pathname === "/") return homePage();
+
+    return new Response("Not found", { status: 404 });
+  },
+} satisfies ExportedHandler<Env>;
