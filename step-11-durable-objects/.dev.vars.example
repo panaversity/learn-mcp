@@ -1,0 +1,22 @@
+# Local development only. Copy this file to .dev.vars (never committed) and
+# fill it in. Deployed Workers get the same names from `wrangler secret put`
+# (the secrets) and from `vars` in wrangler.jsonc (the URL).
+BETTER_AUTH_SECRET="generate one with: openssl rand -base64 32"
+BETTER_AUTH_URL="http://localhost:8787"
+
+# The Neon branch for THIS step. `npm run db:migrate` and `npm run db:verify-rls`
+# read this value, so they can create tables and rows. It must be the branch you
+# enabled pgvector on (migration 0004 does that, as the branch's owner role).
+NEON_DATABASE_URL="postgresql://user:password@ep-xxx-pooler.region.aws.neon.tech/neondb?sslmode=require"
+
+# `wrangler dev` reads the Hyperdrive binding from this variable instead of from
+# wrangler.jsonc, so the connection string stays out of the repo. Point it at
+# this step's DEV branch (pooled): the same string as above is fine locally.
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE="postgresql://user:password@ep-xxx-pooler.region.aws.neon.tech/neondb?sslmode=require"
+
+# Only `npm run embed` needs these, and only if you prefer the command line to
+# the load_demo_policies tool (which embeds through the Worker's AI binding).
+# Create a token at Cloudflare dashboard -> My Profile -> API Tokens, with the
+# "Workers AI" read permission. Never commit the real values.
+CLOUDFLARE_ACCOUNT_ID="your-account-id"
+CLOUDFLARE_API_TOKEN="your-workers-ai-token"
