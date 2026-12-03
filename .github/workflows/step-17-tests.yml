@@ -1,0 +1,46 @@
+name: step-17 tests
+
+# Scoped to this one step's folder, matching the course's own rule that
+# each step is self-contained with its own package.json - a later step
+# (18+) that needs CI gets its own workflow file the same way, rather
+# than one workflow trying to build every step at once.
+on:
+  push:
+    paths:
+      - "step-17-testing-and-observability/**"
+      - ".github/workflows/step-17-tests.yml"
+  pull_request:
+    paths:
+      - "step-17-testing-and-observability/**"
+      - ".github/workflows/step-17-tests.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-17-testing-and-observability
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: step-17-testing-and-observability/package-lock.json
+      - run: npm ci
+      # @cloudflare/vitest-plugin reads the Hyperdrive local connection
+      # string from real process.env (confirmed in vitest.config.ts's
+      # own comment), so these can be set directly as step env here -
+      # no .dev.vars file needed in CI. Add this step's own Neon
+      # branch credentials as repository secrets (Settings > Secrets
+      # and variables > Actions) for this to actually run the
+      # database-backed tests rather than fail on "no local hyperdrive
+      # connection string" - see this step's NOTES.md.
+      - run: npm test
+        env:
+          BETTER_AUTH_SECRET: ${{ secrets.STEP17_BETTER_AUTH_SECRET }}
+          REQUEST_STATE_HMAC_KEY: ${{ secrets.STEP17_REQUEST_STATE_HMAC_KEY }}
+          DATABASE_URL: ${{ secrets.STEP17_DATABASE_URL }}
+          TENANT_DATABASE_URLS: ${{ secrets.STEP17_TENANT_DATABASE_URLS }}
+          CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE: ${{ secrets.STEP17_HYPERDRIVE_SHARED }}
+          CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE: ${{ secrets.STEP17_HYPERDRIVE_ENTERPRISE }}

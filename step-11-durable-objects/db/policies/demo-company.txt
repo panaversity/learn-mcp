@@ -1,0 +1,6 @@
+Discounts: sales reps may offer up to 10% off list price on orders over $500, without manager approval.
+Discounts: any discount above 10% requires written approval from a sales manager before the order is placed.
+Returns: unopened items may be returned within 30 days of delivery for a full refund.
+Returns: opened items are not eligible for return unless the customer reports a manufacturing defect.
+Credit terms: new customers are billed on delivery; no credit terms are extended until three completed orders.
+Credit terms: returning customers with three or more completed orders may request net-30 payment terms.

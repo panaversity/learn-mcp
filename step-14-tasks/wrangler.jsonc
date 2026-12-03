@@ -1,0 +1,141 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-14",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-25",
+  // agents/mcp/server uses AsyncLocalStorage, which Workers only exposes under nodejs_compat.
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  },
+  // UserState: one Durable Object per signed-in user (named
+  // "org:<orgId>:user:<userId>", from the verified tenant context -
+  // see src/user-state.ts's getUserStateStub, never from a tool
+  // argument), holding a draft order and a write-tool rate limit.
+  // new_sqlite_classes because this is a fresh class with no prior
+  // migration tag - SQLite-backed storage is the current default for
+  // new Durable Object classes.
+  "durable_objects": {
+    "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState"] }],
+  // Embeds passages and search questions with @cf/baai/bge-m3 (see
+  // src/embed.ts). Workers AI has a daily free allowance; beyond it,
+  // embedding is billed per token (see the official pricing page linked
+  // in this step's README). Works the same in `wrangler dev` and
+  // production - no separate API key or endpoint to configure.
+  "ai": {
+    "binding": "AI"
+  },
+  // Better Auth's own data (users, sessions, OAuth clients). Deliberately
+  // the SAME D1 database step 4 (and step 5) use, not a fresh one: auth
+  // isn't part of what this step changes (that's Neon, below), and this
+  // step doesn't touch the auth schema. Sign in with the same account you
+  // used in steps 4 and 5. IMPORTANT (learned the hard way in step 5):
+  // sharing this database means BETTER_AUTH_SECRET must be set to the
+  // EXACT SAME value on every Worker that shares it, not just a freshly
+  // generated one - Better Auth's jwt() plugin stores its signing key
+  // encrypted in this database under whichever secret created it, and a
+  // different secret can't decrypt it. Use the same value you set for
+  // learn-mcp-step-04, learn-mcp-step-05, learn-mcp-step-06, learn-mcp-step-07,
+  // learn-mcp-step-08, learn-mcp-step-09, learn-mcp-step-10, learn-mcp-step-11,
+  // learn-mcp-step-12 and learn-mcp-step-13.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "6a254ac6-9677-439b-afec-0d4afcd2bcb8"
+    }
+  ],
+  // The exact URL this Worker is reachable at - tokens are bound to
+  // `${MCP_BASE_URL}/mcp` (RFC 8707), so this must match precisely. Update
+  // it to the real https://learn-mcp-step-14.<subdomain>.workers.dev before
+  // deploying; localhost is only correct for `wrangler dev`.
+  "vars": {
+    "MCP_BASE_URL": "https://learn-mcp-step-14.maryamfaizan-mcp.workers.dev"
+  },
+  // Hyperdrive pools and speeds up the connection to Neon from Workers.
+  // HYPERDRIVE is the SHARED-tier binding: every company on the shared
+  // tier reaches the step-14 branch through this one, with row-level
+  // security (from step 6) as the actual isolation boundary between
+  // them. Created with `wrangler hyperdrive create learn-mcp-step-14
+  // --connection-string="<direct, non-pooled Neon connection string for
+  // the least-privilege learn_mcp_connector role, on the step-14
+  // branch>" --caching-disabled`. Query caching stays off for the same
+  // reason as step 6: a cache that doesn't know about the per-request
+  // tenant setting could hand one company another's cached rows (book
+  // lesson 19.9). Neither id below is a secret - the actual Neon
+  // credentials live only on Cloudflare's side, configured once via the
+  // commands that created them.
+  // HYPERDRIVE_ENTERPRISE reaches the dedicated-tier database
+  // (enterprise_acme, same step-14 branch, same learn_mcp_connector role,
+  // different database name - see TENANCY.md). Created with `wrangler
+  // hyperdrive create learn-mcp-step-14-enterprise --connection-string="<direct,
+  // non-pooled connection string for learn_mcp_connector against
+  // enterprise_acme>" --caching-disabled`.
+  "hyperdrive": [
+    { "binding": "HYPERDRIVE", "id": "d907bac9c9d84e03abe8d7cf4f316950" },
+    { "binding": "HYPERDRIVE_ENTERPRISE", "id": "846a6c0aa79c4e99aa55db75ef3d15ef" }
+  ],
+  // Caches get_company_settings reads per company (tenantKey(ctx, "settings")),
+  // cleared on every update_company_settings write - never the other way
+  // round, so a stale read is at worst a few minutes old, never wrong after
+  // a write. Created with `wrangler kv namespace create
+  // learn-mcp-step-14-settings`. Not a secret.
+  "kv_namespaces": [{ "binding": "SETTINGS_CACHE", "id": "3270fb4ceedb4f9a9950ba8a72ab7b8e" }],
+  // Bulk order imports (src/imports.ts, bulk_import_orders/queue()):
+  // the tool is the producer, this same Worker's queue() handler is
+  // the consumer. Queue names are account-wide, so they're prefixed
+  // per step like the Hyperdrive configs and KV namespace above, to
+  // avoid colliding with a future step's own queue of the same short
+  // name. max_retries + dead_letter_queue mean a message that keeps
+  // throwing (a real/transient failure, not a bad row - see
+  // src/index.ts's queue() handler) is retried a few times, then moved
+  // aside instead of retried forever or silently dropped. Created with:
+  // `wrangler queues create learn-mcp-step-14-order-imports` and
+  // `wrangler queues create learn-mcp-step-14-order-imports-dlq`.
+  "queues": {
+    "producers": [{ "queue": "learn-mcp-step-14-order-imports", "binding": "ORDER_IMPORTS" }],
+    "consumers": [
+      {
+        "queue": "learn-mcp-step-14-order-imports",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 3,
+        "dead_letter_queue": "learn-mcp-step-14-order-imports-dlq"
+      }
+    ]
+  },
+  // generate_sales_report (src/reports.ts): one Workflow instance per
+  // start_sales_report call, computing a year's sales summary in
+  // durable steps and pausing (step.waitForEvent) for approve_report.
+  // Unlike Hyperdrive/KV/queues, a Workflow's class is code, not an
+  // external resource with an id to create first - it just needs
+  // binding here and exporting from src/index.ts (Wrangler finds
+  // classes the same way it finds the UserState Durable Object).
+  "workflows": [
+    {
+      "name": "learn-mcp-step-14-generate-sales-report",
+      "binding": "GENERATE_SALES_REPORT",
+      "class_name": "GenerateSalesReportWorkflow"
+    }
+  ],
+  // BETTER_AUTH_SECRET is NOT listed here - "vars" is committed to git.
+  // It's a secret: set it locally in .dev.vars and in production with
+  // `wrangler secret put BETTER_AUTH_SECRET` (see src/auth.ts). For
+  // local `wrangler dev`, Hyperdrive is bypassed in favor of a direct
+  // connection to the step-14-dev branch, set with the
+  // CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE variable in
+  // .dev.vars (Cloudflare's documented local-dev override for a
+  // Hyperdrive binding - never the production connection string).
+  // @modelcontextprotocol/server imports zod via the "zod/v4" subpath,
+  // while better-auth's packages import plain "zod" - both resolve to the
+  // same underlying file, but as two different wrapper modules, which
+  // esbuild bundles as two separate copies of zod's internals. That's the
+  // confirmed cause of a "ZodLazy is not a constructor" crash at Worker
+  // startup (reproduced by isolating the Better Auth plugin stack alone,
+  // which builds fine - the crash only appears once @modelcontextprotocol/
+  // server's "zod/v4" import is in the same bundle too). Aliasing collapses
+  // both specifiers onto the exact same module.
+  "alias": { "zod/v4": "zod" }
+}

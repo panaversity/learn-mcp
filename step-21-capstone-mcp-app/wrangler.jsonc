@@ -1,0 +1,126 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-21",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-25",
+  // agents/mcp/server uses AsyncLocalStorage, which Workers only exposes under nodejs_compat.
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  },
+  // UserState: one Durable Object per signed-in user (named
+  // "org:<orgId>:user:<userId>" - see src/user-state.ts's
+  // getUserStateStub, never from a tool argument), holding a draft
+  // purchase order and a write-tool rate limit.
+  // CompanyUsage: one Durable Object per COMPANY, not per user (named
+  // "org:<orgId>" - src/company-usage.ts), counting every tool call
+  // toward that company's monthly plan limit.
+  "durable_objects": {
+    "bindings": [
+      { "name": "USER_STATE", "class_name": "UserState" },
+      { "name": "COMPANY_USAGE", "class_name": "CompanyUsage" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["UserState"] },
+    { "tag": "v2", "new_sqlite_classes": ["CompanyUsage"] }
+  ],
+  // Embeds product descriptions and supplier-terms passages with
+  // @cf/baai/bge-m3 (see src/embed.ts). Workers AI has a daily free
+  // allowance; beyond it, embedding is billed per token.
+  "ai": {
+    "binding": "AI"
+  },
+  // Stockroom is a NEW product for a new client, not an extension of
+  // the sales server - this step's own build script explicitly asks
+  // for a fresh D1 database here, not the one every earlier step
+  // (04-20) shares, since auth for a different product shouldn't
+  // share a signing key with it. Created with
+  // `wrangler d1 create learn-mcp-step-21-auth`.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-21-auth",
+      "database_id": "d482918e-6612-48ef-a70e-32528430b0fe"
+    }
+  ],
+  // The exact URL this Worker is reachable at - tokens are bound to
+  // `${MCP_BASE_URL}/mcp` (RFC 8707), so this must match precisely.
+  // Update it to the real https://learn-mcp-step-21.<subdomain>.workers.dev
+  // before deploying; localhost is only correct for `wrangler dev`.
+  // One Worker, no staging/production split, same reasoning as steps
+  // 19-20: this step's own script doesn't ask for environments, and
+  // the account's Hyperdrive slots stay tight.
+  "vars": {
+    "MCP_BASE_URL": "https://learn-mcp-step-21.maryamfaizan-mcp.workers.dev",
+    "STRIPE_PRICE_PRO": "price_1UiDb6Ka78lF9bV5N4wajDjm",
+    "STRIPE_PRICE_TEAM": "price_1UiDb7Ka78lF9bV5lRjEhQwZ"
+  },
+  // Hyperdrive pools and speeds up the connection to Neon from Workers.
+  // HYPERDRIVE is the SHARED-tier binding: every company on the shared
+  // tier reaches the step-21 Neon project/branch through this one,
+  // with row-level security (0004_row_level_security.sql) as the
+  // actual isolation boundary between them. Created with
+  // `wrangler hyperdrive create learn-mcp-step-21 --connection-string="<direct,
+  // non-pooled connection string for the least-privilege connector
+  // role>" --caching-disabled`. Query caching stays off for the same
+  // reason as the sales server's own step 6: a cache that doesn't know
+  // about the per-request tenant setting could hand one company
+  // another's cached rows.
+  // HYPERDRIVE_ENTERPRISE reaches the one dedicated-tier company's own
+  // database (see TENANCY.md) - created the same way, pointed at that
+  // database instead.
+  "hyperdrive": [
+    { "binding": "HYPERDRIVE", "id": "cf78ed20e9b14f99bf45b81d22d57e8a" },
+    { "binding": "HYPERDRIVE_ENTERPRISE", "id": "04e5232a63ff4e6db0124d5ec84b9e9f" }
+  ],
+  // Caches get_company_settings reads per company (tenantKey(ctx, "settings")),
+  // cleared on every update_company_settings write. Created with
+  // `wrangler kv namespace create learn-mcp-step-21-settings`.
+  "kv_namespaces": [{ "binding": "SETTINGS_CACHE", "id": "c74f11a7f67243e290e244d13710e388" }],
+  // Bulk stock-count imports (src/imports.ts,
+  // bulk_import_stock_count/queue()): the tool is the producer, this
+  // same Worker's queue() handler is the consumer. max_retries +
+  // dead_letter_queue mean a message that keeps throwing (a real/
+  // transient failure, not a bad row) is retried a few times, then
+  // moved aside instead of retried forever or silently dropped.
+  // Created with `wrangler queues create learn-mcp-step-21-stock-imports`
+  // and `wrangler queues create learn-mcp-step-21-stock-imports-dlq`.
+  "queues": {
+    "producers": [{ "queue": "learn-mcp-step-21-stock-imports", "binding": "STOCK_IMPORTS" }],
+    "consumers": [
+      {
+        "queue": "learn-mcp-step-21-stock-imports",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 3,
+        "dead_letter_queue": "learn-mcp-step-21-stock-imports-dlq"
+      }
+    ]
+  },
+  // BETTER_AUTH_SECRET, REQUEST_STATE_HMAC_KEY, STRIPE_SECRET_KEY and
+  // STRIPE_WEBHOOK_SECRET are NOT listed here - "vars" is committed to
+  // git. All four are secrets: set locally in .dev.vars and in
+  // production with `wrangler secret put <NAME>` (see src/auth.ts,
+  // src/confirm.ts and src/stripe.ts). BETTER_AUTH_SECRET can be a
+  // fresh value here - unlike every step from 04 through 20, this
+  // step's D1 database is its own, not shared with any earlier step,
+  // so there's no existing signing key to stay compatible with.
+  // STRIPE_SECRET_KEY is the test-mode secret key (sk_test_...) from
+  // the Stripe dashboard; STRIPE_WEBHOOK_SECRET is the signing secret
+  // (whsec_...) Stripe shows you when you add the /stripe/webhook
+  // endpoint - never the live-mode versions of either. REQUEST_STATE_HMAC_KEY
+  // seals the requestState every destructive tool's confirmation step
+  // mints (createRequestStateCodec, src/confirm.ts) - generate it with
+  // `openssl rand -base64 32`. For local `wrangler dev`, Hyperdrive is
+  // bypassed in favor of a direct connection to the step-21 Neon
+  // project/branch, set with the
+  // CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE variable
+  // in .dev.vars.
+  // @modelcontextprotocol/server imports zod via the "zod/v4" subpath,
+  // while better-auth's packages import plain "zod" - both resolve to
+  // the same underlying file, but as two different wrapper modules,
+  // which esbuild bundles as two separate copies of zod's internals.
+  // Aliasing collapses both specifiers onto the exact same module.
+  "alias": { "zod/v4": "zod" }
+}

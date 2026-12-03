@@ -1,0 +1,15 @@
+[
+  { "orgId": "demo-company", "question": "Can I return damaged stock to Acme Supply Co?", "expected": { "document": "demo-company", "line": 1 } },
+  { "orgId": "demo-company", "question": "What is the minimum order quantity for Acme Supply Co?", "expected": { "document": "demo-company", "line": 2 } },
+  { "orgId": "demo-company", "question": "How many days do we have to pay Acme Supply Co's invoice?", "expected": { "document": "demo-company", "line": 3 } },
+  { "orgId": "demo-company", "question": "What is Acme Supply Co's standard lead time?", "expected": { "document": "demo-company", "line": 4 } },
+  { "orgId": "demo-company", "question": "Is there a surcharge for a rush order from Acme Supply Co?", "expected": { "document": "demo-company", "line": 5 } },
+  { "orgId": "demo-company", "question": "Can we return a custom made-to-order item to Acme Supply Co?", "expected": { "document": "demo-company", "line": 6 } },
+  { "orgId": "demo-company", "question": "Is there a discount for paying Acme Supply Co early?", "expected": { "document": "demo-company", "line": 7 } },
+  { "orgId": "demo-company", "question": "What's the weather like today?", "expected": "abstain" },
+  { "orgId": "demo-company-b", "question": "What is Northbridge Distributors' return window?", "expected": { "document": "demo-company-b", "line": 1 } },
+  { "orgId": "demo-company-b", "question": "Does Northbridge Distributors have a minimum order quantity?", "expected": { "document": "demo-company-b", "line": 2 } },
+  { "orgId": "demo-company-b", "question": "When is Northbridge Distributors' invoice due?", "expected": { "document": "demo-company-b", "line": 3 } },
+  { "orgId": "demo-company-b", "question": "Will Northbridge Distributors match a competitor's price?", "expected": { "document": "demo-company-b", "line": 6 } },
+  { "orgId": "demo-company-b", "question": "What's a good recipe for banana bread?", "expected": "abstain" }
+]

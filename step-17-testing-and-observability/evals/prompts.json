@@ -1,0 +1,170 @@
+[
+  {
+    "id": 1,
+    "prompt": "Who's on my team right now, and what's their role?",
+    "expectedTool": "list_company_members"
+  },
+  {
+    "id": 2,
+    "prompt": "Which companies am I a member of, and which one is this chat acting as?",
+    "expectedTool": "list_my_companies"
+  },
+  {
+    "id": 3,
+    "prompt": "What currency and fiscal year are we set up with right now?",
+    "expectedTool": "get_company_settings"
+  },
+  {
+    "id": 4,
+    "prompt": "Switch our currency to EUR and move the fiscal year start to April 1st.",
+    "expectedTool": "update_company_settings"
+  },
+  {
+    "id": 5,
+    "prompt": "Replace our sales playbook with this: Always confirm shipping address before closing a deal. Never discount more than 15 percent without manager approval.",
+    "expectedTool": "update_company_playbook"
+  },
+  {
+    "id": 6,
+    "prompt": "Add derek.chen@example.com to the company as a regular member.",
+    "expectedTool": "invite_member"
+  },
+  {
+    "id": 7,
+    "prompt": "derek.chen@example.com left the company, please remove his access.",
+    "expectedTool": "remove_member"
+  },
+  {
+    "id": 8,
+    "prompt": "What tables does this database have, and how are orders related to customers and products?",
+    "expectedTool": "describe_schema"
+  },
+  {
+    "id": 9,
+    "prompt": "What was our revenue last month?",
+    "expectedTool": "answer_business_question"
+  },
+  {
+    "id": 10,
+    "prompt": "Who are our top 5 customers by total spend?",
+    "expectedTool": "answer_business_question"
+  },
+  {
+    "id": 11,
+    "prompt": "Which products sell the most by quantity, not revenue?",
+    "expectedTool": "answer_business_question"
+  },
+  {
+    "id": 12,
+    "prompt": "What's our average order value been running at?",
+    "expectedTool": "answer_business_question"
+  },
+  {
+    "id": 13,
+    "prompt": "Explain why a flat spreadsheet design gives a wrong answer for monthly revenue compared to the normalized tables - show me both results side by side.",
+    "expectedTool": "compare_designs"
+  },
+  {
+    "id": 14,
+    "prompt": "Create a new order for Acme Corp: 3 units of Widget A, dated today.",
+    "expectedTool": "create_order"
+  },
+  {
+    "id": 15,
+    "prompt": "I'm putting together an order for Acme Corp - start me a draft with 2 Widget B units, I'll add more in a minute.",
+    "expectedTool": "add_to_draft"
+  },
+  {
+    "id": 16,
+    "prompt": "What does my current draft order look like so far?",
+    "expectedTool": "view_draft"
+  },
+  {
+    "id": 17,
+    "prompt": "Never mind, scrap the draft order I was building.",
+    "expectedTool": "clear_draft"
+  },
+  {
+    "id": 18,
+    "prompt": "That draft order looks right now - go ahead and save it as a real order.",
+    "expectedTool": "submit_draft"
+  },
+  {
+    "id": 19,
+    "prompt": "I have a CSV of 40 orders from last week's trade show to load in: orderDate,customerName,productName,quantity\\n2026-01-10,Acme Corp,Widget A,5\\n2026-01-11,Globex,Widget B,2",
+    "expectedTool": "bulk_import_orders"
+  },
+  {
+    "id": 20,
+    "prompt": "Did that bulk import I kicked off earlier finish? The import id is 7f2c1a90-....",
+    "expectedTool": "get_import_status"
+  },
+  {
+    "id": 21,
+    "prompt": "Generate a sales report for 2026 so I can review it before it goes out.",
+    "expectedTool": "start_sales_report"
+  },
+  {
+    "id": 22,
+    "prompt": "Has my 2026 sales report finished computing yet? The run id is abc-123.",
+    "expectedTool": "get_report_status"
+  },
+  {
+    "id": 23,
+    "prompt": "That 2026 sales report looks good, approve it so it gets published. Run id abc-123.",
+    "expectedTool": "approve_report"
+  },
+  {
+    "id": 24,
+    "prompt": "I want to be notified about new orders and when we cross our monthly sales threshold - subscribe me to both.",
+    "expectedTool": "subscribe_events"
+  },
+  {
+    "id": 25,
+    "prompt": "What's happened in the last hour or so - any new orders or threshold alerts?",
+    "expectedTool": "list_recent_events"
+  },
+  {
+    "id": 26,
+    "prompt": "What does our sales policy say about discounting?",
+    "expectedTool": "search_sales_policy"
+  },
+  {
+    "id": 27,
+    "prompt": "I can't remember the exact product name but it's something like \"widget\" - what do we actually have in the catalog?",
+    "expectedTool": "find_products"
+  },
+  {
+    "id": 28,
+    "prompt": "Here's our updated return policy document to replace the old one, one rule per line: Returns accepted within 30 days. Store credit only after 30 days. No returns on clearance items.",
+    "expectedTool": "add_policy_document"
+  },
+  {
+    "id": 29,
+    "prompt": "Show me our recent orders in a table, newest first.",
+    "expectedTool": "list_orders",
+    "expectedWidget": "ui://widgets/orders-table.html"
+  },
+  {
+    "id": 30,
+    "prompt": "Give me a bar chart of our sales broken down by product this year.",
+    "expectedTool": "get_sales_summary",
+    "expectedWidget": "ui://widgets/sales-chart.html"
+  },
+  {
+    "id": 31,
+    "prompt": "I need to place an order for a customer - pop open the order form so I can fill it in myself.",
+    "expectedTool": "new_order_form",
+    "expectedWidget": "ui://widgets/order-form.html"
+  },
+  {
+    "id": 32,
+    "prompt": "What's the capital of France?",
+    "expectedTool": null
+  },
+  {
+    "id": 33,
+    "prompt": "Can you just explain what row-level security means in Postgres, in general terms?",
+    "expectedTool": null
+  }
+]

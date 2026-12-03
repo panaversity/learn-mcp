@@ -1,0 +1,62 @@
+[
+  {
+    "orgId": "demo-company",
+    "question": "Can I offer a 10% discount on an order over $500 without getting manager sign-off?",
+    "expected": { "document": "Sales Policy", "line": 1 }
+  },
+  {
+    "orgId": "demo-company",
+    "question": "What if I want to give a customer a bigger discount, like 15%?",
+    "expected": { "document": "Sales Policy", "line": 2 }
+  },
+  {
+    "orgId": "demo-company",
+    "question": "Can a customer return an unopened item a week after delivery?",
+    "expected": { "document": "Sales Policy", "line": 3 }
+  },
+  {
+    "orgId": "demo-company",
+    "question": "Can a customer return something they already opened just because they changed their mind?",
+    "expected": { "document": "Sales Policy", "line": 4 }
+  },
+  {
+    "orgId": "demo-company",
+    "question": "Can a repeat customer with three or more orders get net-30 payment terms?",
+    "expected": { "document": "Sales Policy", "line": 6 }
+  },
+  {
+    "orgId": "demo-company",
+    "question": "Do we offer same-day delivery on any orders?",
+    "expected": "abstain"
+  },
+  {
+    "orgId": "demo-company-b",
+    "question": "Can I offer a 20% discount on a $1,000 order without approval?",
+    "expected": { "document": "Sales Policy", "line": 1 }
+  },
+  {
+    "orgId": "demo-company-b",
+    "question": "What about offering 25% off, do I need written approval for that?",
+    "expected": { "document": "Sales Policy", "line": 2 }
+  },
+  {
+    "orgId": "demo-company-b",
+    "question": "How long do customers have to return an unopened product for a refund?",
+    "expected": { "document": "Sales Policy", "line": 3 }
+  },
+  {
+    "orgId": "demo-company-b",
+    "question": "Can someone return an opened item if it turns out to be defective?",
+    "expected": { "document": "Sales Policy", "line": 4 }
+  },
+  {
+    "orgId": "demo-company-b",
+    "question": "Can a brand-new customer get payment terms on their very first order?",
+    "expected": { "document": "Sales Policy", "line": 5 }
+  },
+  {
+    "orgId": "demo-company-b",
+    "question": "Do we price-match our competitors?",
+    "expected": "abstain"
+  }
+]

@@ -1,0 +1,7 @@
+Damaged stock may be returned to Acme Supply Co within 14 days of delivery for a full refund.
+Acme Supply Co requires a minimum order of 50 units per SKU on standard terms.
+Payment to Acme Supply Co is due within 30 days of invoice, net 30.
+Acme Supply Co's standard lead time is 7 business days from order confirmation.
+Rush orders from Acme Supply Co incur a 15 percent surcharge and ship within 2 business days.
+Acme Supply Co does not accept returns on custom or made-to-order items.
+A 2 percent early payment discount applies if Acme Supply Co's invoice is paid within 10 days.

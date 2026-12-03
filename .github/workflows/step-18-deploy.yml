@@ -1,0 +1,127 @@
+name: step-18 deploy
+
+# Scoped to this one step's folder, matching step-17-tests.yml's own
+# rule: each step is self-contained, so each gets its own workflow
+# file rather than one pipeline trying to build every step at once.
+on:
+  push:
+    paths:
+      - "step-18-deploy-and-test/**"
+      - ".github/workflows/step-18-deploy.yml"
+  pull_request:
+    paths:
+      - "step-18-deploy-and-test/**"
+      - ".github/workflows/step-18-deploy.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      # Same pattern as step-17-tests.yml: @cloudflare/vitest-plugin
+      # reads the Hyperdrive local connection string from real
+      # process.env, so no .dev.vars file is needed in CI. Add this
+      # step's own base-branch (not staging/production - see
+      # NOTES.md) Neon credentials as repository secrets for this to
+      # exercise the database-backed tests.
+      - run: npm test
+        env:
+          BETTER_AUTH_SECRET: ${{ secrets.STEP18_BETTER_AUTH_SECRET }}
+          REQUEST_STATE_HMAC_KEY: ${{ secrets.STEP18_REQUEST_STATE_HMAC_KEY }}
+          DATABASE_URL: ${{ secrets.STEP18_DATABASE_URL }}
+          TENANT_DATABASE_URLS: ${{ secrets.STEP18_TENANT_DATABASE_URLS }}
+          CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE: ${{ secrets.STEP18_HYPERDRIVE_SHARED }}
+          CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE: ${{ secrets.STEP18_HYPERDRIVE_ENTERPRISE }}
+
+  # Only on a real push to main (never a pull request, which has no
+  # write access to secrets in this repo's default settings anyway) -
+  # deploys the already-tested code to the real staging Worker.
+  deploy-staging:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - run: npm run build:widgets
+      - run: npx wrangler deploy --env staging
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+  # The automated eval set from step 17, run against the just-deployed
+  # staging server with a real Anthropic API key. EVAL_MIN_PASS_RATE
+  # is the actual release gate this step's own build prompt asks for
+  # ("block the release if the pass rate drops") - a failing eval run
+  # fails this job, which fails deploy-production's `needs:` dependency
+  # below, so production is never even offered for approval.
+  eval-staging:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - run: npm run evals
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MCP_BASE_URL: https://learn-mcp-step-18-staging.maryamfaizan-mcp.workers.dev
+          EVAL_MIN_PASS_RATE: "0.9"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-results
+          path: step-18-deploy-and-test/evals/results.md
+
+  # Requires a GitHub Environment named "production" with required
+  # reviewers configured (Settings > Environments > production > add
+  # required reviewers) - that one-time setup is a repo setting this
+  # session cannot make for you, so it's documented in NOTES.md
+  # instead. Without it, this job still waits for manual approval
+  # (GitHub's default for a protected environment with no reviewers
+  # configured is to deploy immediately, so the protection rule itself
+  # is what has to be added, not just this environment: line, for a
+  # real manual gate).
+  deploy-production:
+    needs: eval-staging
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: production
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - run: npm run build:widgets
+      - run: npx wrangler deploy --env production
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

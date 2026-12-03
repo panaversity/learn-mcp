@@ -1,0 +1,122 @@
+[
+  {
+    "id": 1,
+    "prompt": "Can you show me the orders we've booked this quarter?",
+    "expectedTool": "list_orders",
+    "expectedWidget": "ui://widgets/table.html"
+  },
+  {
+    "id": 2,
+    "prompt": "Break revenue down by product for me.",
+    "expectedTool": "get_sales_summary",
+    "expectedWidget": "ui://widgets/chart.html"
+  },
+  {
+    "id": 3,
+    "prompt": "Give me a quick snapshot of how the business is doing right now.",
+    "expectedTool": "get_dashboard_overview",
+    "expectedWidget": "ui://widgets/kpi-card.html"
+  },
+  {
+    "id": 4,
+    "prompt": "I need to place a new order but I don't have the details typed out yet - can you open a form for me?",
+    "expectedTool": "new_order_form",
+    "expectedWidget": "ui://widgets/form.html"
+  },
+  {
+    "id": 5,
+    "prompt": "Do a full monthly sales review for me - trend, highs and lows, the works.",
+    "expectedTool": "get_sales_summary",
+    "expectedWidget": "ui://widgets/chart.html"
+  },
+  {
+    "id": 6,
+    "prompt": "I have a CSV of 40 new orders to bring in - here's the data: orderDate,customerName,productName,quantity\n2026-11-01,Acme Corp,Widget,3",
+    "expectedTool": "bulk_import_orders",
+    "expectedWidget": null
+  },
+  {
+    "id": 7,
+    "prompt": "What's the status on import imp_abc123?",
+    "expectedTool": "get_import_status",
+    "expectedWidget": "ui://widgets/report.html"
+  },
+  {
+    "id": 8,
+    "prompt": "Kick off the sales report for 2026.",
+    "expectedTool": "start_sales_report",
+    "expectedWidget": null
+  },
+  {
+    "id": 9,
+    "prompt": "How's report run run_xyz789 coming along?",
+    "expectedTool": "get_report_status",
+    "expectedWidget": "ui://widgets/report.html"
+  },
+  {
+    "id": 10,
+    "prompt": "Go ahead and approve report run_xyz789, it looks good.",
+    "expectedTool": "approve_report",
+    "expectedWidget": "ui://widgets/report.html"
+  },
+  {
+    "id": 11,
+    "prompt": "Who's on my team and what are their roles?",
+    "expectedTool": "list_company_members",
+    "expectedWidget": "ui://widgets/table.html"
+  },
+  {
+    "id": 12,
+    "prompt": "What's happened recently - any new orders or alerts I should know about?",
+    "expectedTool": "list_recent_events",
+    "expectedWidget": "ui://widgets/table.html"
+  },
+  {
+    "id": 13,
+    "prompt": "What does our policy say about returns on international orders?",
+    "expectedTool": "search_sales_policy",
+    "expectedWidget": null
+  },
+  {
+    "id": 14,
+    "prompt": "Create an order for Priya Nair, 2 units of the Widget, dated today.",
+    "expectedTool": "create_order",
+    "expectedWidget": null
+  },
+  {
+    "id": 15,
+    "prompt": "Who are our best customers by revenue?",
+    "expectedTool": "answer_business_question",
+    "expectedWidget": null
+  },
+  {
+    "id": 16,
+    "prompt": "Do we carry anything with 'cable' in the name?",
+    "expectedTool": "find_products",
+    "expectedWidget": null
+  },
+  {
+    "id": 17,
+    "prompt": "What tables does this database actually have, and how are they related?",
+    "expectedTool": "describe_schema",
+    "expectedWidget": null
+  },
+  {
+    "id": 18,
+    "prompt": "Which companies am I a member of, and which one is this chat acting as right now?",
+    "expectedTool": "list_my_companies",
+    "expectedWidget": null
+  },
+  {
+    "id": 19,
+    "prompt": "What currency and fiscal year are we set up with?",
+    "expectedTool": "get_company_settings",
+    "expectedWidget": null
+  },
+  {
+    "id": 20,
+    "prompt": "What's a good recipe for banana bread?",
+    "expectedTool": null,
+    "expectedWidget": null
+  }
+]

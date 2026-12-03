@@ -1,0 +1,193 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-20",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-25",
+  // agents/mcp/server uses AsyncLocalStorage, which Workers only exposes under nodejs_compat.
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  },
+  // UserState: one Durable Object per signed-in user (named
+  // "org:<orgId>:user:<userId>", from the verified tenant context -
+  // see src/user-state.ts's getUserStateStub, never from a tool
+  // argument), holding a draft order and a write-tool rate limit.
+  // new_sqlite_classes because this is a fresh class with no prior
+  // migration tag - SQLite-backed storage is the current default for
+  // new Durable Object classes.
+  // CompanyUsage (step 20): one Durable Object per COMPANY, not per
+  // user (named "org:<orgId>" - see src/company-usage.ts's
+  // getCompanyUsageStub), counting every tool call toward that
+  // company's monthly plan limit.
+  "durable_objects": {
+    "bindings": [
+      { "name": "USER_STATE", "class_name": "UserState" },
+      { "name": "COMPANY_USAGE", "class_name": "CompanyUsage" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["UserState"] },
+    { "tag": "v2", "new_sqlite_classes": ["CompanyUsage"] }
+  ],
+  // Embeds passages and search questions with @cf/baai/bge-m3 (see
+  // src/embed.ts). Workers AI has a daily free allowance; beyond it,
+  // embedding is billed per token (see the official pricing page linked
+  // in this step's README). Works the same in `wrangler dev` and
+  // production - no separate API key or endpoint to configure.
+  "ai": {
+    "binding": "AI"
+  },
+  // Better Auth's own data (users, sessions, OAuth clients). Deliberately
+  // the SAME D1 database step 4 (and step 5) use, not a fresh one: auth
+  // isn't part of what this step changes (that's Neon, below), and this
+  // step doesn't touch the auth schema. Sign in with the same account you
+  // used in steps 4 and 5. IMPORTANT (learned the hard way in step 5):
+  // sharing this database means BETTER_AUTH_SECRET must be set to the
+  // EXACT SAME value on every Worker that shares it, not just a freshly
+  // generated one - Better Auth's jwt() plugin stores its signing key
+  // encrypted in this database under whichever secret created it, and a
+  // different secret can't decrypt it. Use the same value you set for
+  // every earlier step from learn-mcp-step-04 through learn-mcp-step-18.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "6a254ac6-9677-439b-afec-0d4afcd2bcb8"
+    }
+  ],
+  // The exact URL this Worker is reachable at - tokens are bound to
+  // `${MCP_BASE_URL}/mcp` (RFC 8707), so this must match precisely.
+  // Update it to the real https://learn-mcp-step-20.<subdomain>.workers.dev
+  // before deploying; localhost is only correct for `wrangler dev`.
+  // Unlike step 18, this step deploys as ONE Worker, not a staging/
+  // production split - step 19's own build script doesn't call for
+  // environments, and the account was already at Cloudflare's 10-config
+  // Hyperdrive limit after step 18, so a second environment here would
+  // need a second pair of configs this account doesn't have room for.
+  // STRIPE_PRICE_PRO/STRIPE_PRICE_TEAM are Stripe Price ids (price_...),
+  // not secrets - an id only names a price, it can't move money on its
+  // own. Created once in the Stripe test-mode dashboard (Products ->
+  // add a price for the pro and team plans), then pasted here.
+  // STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET ARE secrets - see the
+  // comment near REQUEST_STATE_HMAC_KEY below for where those go.
+  "vars": {
+    "MCP_BASE_URL": "https://learn-mcp-step-20.maryamfaizan-mcp.workers.dev",
+    "STRIPE_PRICE_PRO": "price_1UiCGMKa78lF9bV5YrXaRrVE",
+    "STRIPE_PRICE_TEAM": "price_1UiCGNKa78lF9bV57Ij3ShF2"
+  },
+  // Hyperdrive pools and speeds up the connection to Neon from Workers.
+  // HYPERDRIVE is the SHARED-tier binding: every company on the shared
+  // tier reaches the step-20 branch through this one, with row-level
+  // security (from step 6) as the actual isolation boundary between
+  // them. Created with `wrangler hyperdrive create learn-mcp-step-20
+  // --connection-string="<direct, non-pooled Neon connection string for
+  // the least-privilege learn_mcp_connector role, on the step-20
+  // branch>" --caching-disabled`. Query caching stays off for the same
+  // reason as step 6: a cache that doesn't know about the per-request
+  // tenant setting could hand one company another's cached rows (book
+  // lesson 19.9). Neither id below is a secret - the actual Neon
+  // credentials live only on Cloudflare's side, configured once via the
+  // commands that created them.
+  // HYPERDRIVE_ENTERPRISE reaches the dedicated-tier database
+  // (enterprise_acme, same step-20 branch, same learn_mcp_connector role,
+  // different database name - see TENANCY.md). Created with `wrangler
+  // hyperdrive create learn-mcp-step-20-enterprise --connection-string="<direct,
+  // non-pooled connection string for learn_mcp_connector against
+  // enterprise_acme>" --caching-disabled`.
+  "hyperdrive": [
+    { "binding": "HYPERDRIVE", "id": "ca35fb04d12841e6918e42befca263d3" },
+    { "binding": "HYPERDRIVE_ENTERPRISE", "id": "0fa16c72920646a7b76dcbb8b3e13ca9" }
+  ],
+  // Caches get_company_settings reads per company (tenantKey(ctx, "settings")),
+  // cleared on every update_company_settings write - never the other way
+  // round, so a stale read is at worst a few minutes old, never wrong after
+  // a write. Created with `wrangler kv namespace create
+  // learn-mcp-step-20-settings`. Not a secret.
+  "kv_namespaces": [{ "binding": "SETTINGS_CACHE", "id": "7f4c690b563f4ab7b8b03a32bab0d009" }],
+  // Bulk order imports (src/imports.ts, bulk_import_orders/queue()):
+  // the tool is the producer, this same Worker's queue() handler is
+  // the consumer. Queue names are account-wide, so they're prefixed
+  // per step like the Hyperdrive configs and KV namespace above, to
+  // avoid colliding with a future step's own queue of the same short
+  // name. max_retries + dead_letter_queue mean a message that keeps
+  // throwing (a real/transient failure, not a bad row - see
+  // src/index.ts's queue() handler) is retried a few times, then moved
+  // aside instead of retried forever or silently dropped. Created with:
+  // `wrangler queues create learn-mcp-step-20-order-imports` and
+  // `wrangler queues create learn-mcp-step-20-order-imports-dlq`.
+  // Domain events (src/events.ts, order.created/sales.threshold_reached):
+  // create_order publishes here instead of writing to Neon and
+  // delivering inline, so a slow or unreachable subscriber never blocks
+  // the order itself. The single queue() handler in src/index.ts tells
+  // this queue apart from ORDER_IMPORTS by batch.queue, Cloudflare's own
+  // way to multiplex several queues onto one consumer function. Created
+  // with `wrangler queues create learn-mcp-step-20-events` and
+  // `wrangler queues create learn-mcp-step-20-events-dlq`.
+  "queues": {
+    "producers": [
+      { "queue": "learn-mcp-step-20-order-imports", "binding": "ORDER_IMPORTS" },
+      { "queue": "learn-mcp-step-20-events", "binding": "EVENTS" }
+    ],
+    "consumers": [
+      {
+        "queue": "learn-mcp-step-20-order-imports",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 3,
+        "dead_letter_queue": "learn-mcp-step-20-order-imports-dlq"
+      },
+      {
+        "queue": "learn-mcp-step-20-events",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 3,
+        "dead_letter_queue": "learn-mcp-step-20-events-dlq"
+      }
+    ]
+  },
+  // generate_sales_report (src/reports.ts): one Workflow instance per
+  // start_sales_report call, computing a year's sales summary in
+  // durable steps and pausing (step.waitForEvent) for approve_report.
+  // Unlike Hyperdrive/KV/queues, a Workflow's class is code, not an
+  // external resource with an id to create first - it just needs
+  // binding here and exporting from src/index.ts (Wrangler finds
+  // classes the same way it finds the UserState Durable Object).
+  "workflows": [
+    {
+      "name": "learn-mcp-step-20-generate-sales-report",
+      "binding": "GENERATE_SALES_REPORT",
+      "class_name": "GenerateSalesReportWorkflow"
+    }
+  ],
+  // BETTER_AUTH_SECRET, REQUEST_STATE_HMAC_KEY, STRIPE_SECRET_KEY and
+  // STRIPE_WEBHOOK_SECRET are NOT listed here - "vars" is committed to
+  // git. All four are secrets: set locally in .dev.vars and in
+  // production with `wrangler secret put <NAME>` (see src/auth.ts,
+  // src/confirm.ts and src/stripe.ts). STRIPE_SECRET_KEY is the test-
+  // mode secret key (sk_test_...) from the Stripe dashboard;
+  // STRIPE_WEBHOOK_SECRET is the signing secret (whsec_...) Stripe
+  // shows you when you add the /stripe/webhook endpoint - never the
+  // live-mode versions of either, this step only ever runs Stripe in
+  // test mode. REQUEST_STATE_HMAC_KEY seals
+  // the requestState every destructive tool's confirmation step mints
+  // (createRequestStateCodec, src/confirm.ts) - unlike BETTER_AUTH_SECRET
+  // it does NOT need to match any other step's value; generate a fresh
+  // one with `openssl rand -base64 32`. Rotating it invalidates every
+  // in-flight confirmation (a user mid-confirmation just gets asked
+  // again), never existing data. For
+  // local `wrangler dev`, Hyperdrive is bypassed in favor of a direct
+  // connection to the step-20 branch, set with the
+  // CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE variable in
+  // .dev.vars (Cloudflare's documented local-dev override for a
+  // Hyperdrive binding - never the production connection string).
+  // @modelcontextprotocol/server imports zod via the "zod/v4" subpath,
+  // while better-auth's packages import plain "zod" - both resolve to the
+  // same underlying file, but as two different wrapper modules, which
+  // esbuild bundles as two separate copies of zod's internals. That's the
+  // confirmed cause of a "ZodLazy is not a constructor" crash at Worker
+  // startup (reproduced by isolating the Better Auth plugin stack alone,
+  // which builds fine - the crash only appears once @modelcontextprotocol/
+  // server's "zod/v4" import is in the same bundle too). Aliasing collapses
+  // both specifiers onto the exact same module.
+  "alias": { "zod/v4": "zod" }
+}
