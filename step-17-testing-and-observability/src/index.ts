@@ -2917,7 +2917,15 @@ export default {
 
     // Everything Better Auth serves: sign-in, the OAuth endpoints, the JWKS and
     // the discovery documents MCP clients read.
-    if (url.pathname.startsWith("/api/auth") || url.pathname.startsWith("/.well-known/")) {
+    // Root-level well-known requests are rewritten to the Better Auth basePath
+    // so clients that look for /.well-known/oauth-authorization-server at the
+    // origin (instead of under /api/auth) still get the discovery document.
+    if (url.pathname.startsWith("/.well-known/")) {
+      const rewritten = new URL(request.url);
+      rewritten.pathname = `/api/auth${url.pathname}`;
+      return auth.handler(new Request(rewritten, request));
+    }
+    if (url.pathname.startsWith("/api/auth")) {
       return auth.handler(request);
     }
 
