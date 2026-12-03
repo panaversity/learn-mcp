@@ -1,0 +1,240 @@
+/*
+ * One stylesheet for every widget, inlined into each built page.
+ *
+ * Colours come from the host's own CSS variables where it provides them (Claude
+ * and ChatGPT both do), with plain fallbacks so a host that does not still looks
+ * right. The widget paints no background of its own: the card around it belongs
+ * to the host, and a transparent page blends into light and dark themes.
+ */
+:root {
+  --ink: var(--color-text-primary, #14161a);
+  --sub: var(--color-text-secondary, #5c6470);
+  --line: var(--color-border-secondary, #e2e5e9);
+  --surface: var(--color-background-secondary, #f6f7f9);
+  --accent: var(--color-text-info, #2563eb);
+  --danger: var(--color-text-danger, #b42318);
+  --radius: var(--border-radius-md, 10px);
+  color-scheme: light dark;
+}
+
+html[data-theme="dark"] {
+  --ink: var(--color-text-primary, #f3f4f6);
+  --sub: var(--color-text-secondary, #a1a7b3);
+  --line: var(--color-border-secondary, #2b2f36);
+  --surface: var(--color-background-secondary, #1b1e23);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 14px/1.45 var(--font-sans, system-ui, -apple-system, "Segoe UI", sans-serif);
+}
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.head .company {
+  color: var(--sub);
+  font-size: 12px;
+}
+
+.note {
+  margin: 0;
+  color: var(--sub);
+  font-size: 12px;
+}
+
+.note.error {
+  color: var(--danger);
+}
+
+.scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 7px 10px;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+
+th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  color: var(--sub);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+td.num,
+th.num {
+  text-align: right;
+}
+
+/* Bar chart: a label column, a bar that grows with revenue, the value. */
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: minmax(74px, 28%) 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.bar .label {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bar .track {
+  height: 16px;
+  background: var(--surface);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar .fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+  min-width: 2px;
+}
+
+.bar .value {
+  color: var(--sub);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+
+/* Order form */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--sub);
+}
+
+select,
+input {
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+
+select:focus-visible,
+input:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 1fr 84px auto;
+  gap: 8px;
+  align-items: end;
+}
+
+button {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--sub);
+  font-weight: 500;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.saved {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 12px;
+}
+
+.saved.error {
+  border-color: var(--danger);
+  color: var(--danger);
+}
