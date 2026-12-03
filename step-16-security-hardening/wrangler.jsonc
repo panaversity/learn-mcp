@@ -70,7 +70,7 @@
 	"hyperdrive": [
 		{
 			"binding": "HYPERDRIVE",
-			"id": "80e6d1fe14884c08a451bd4833cc74d2"
+			"id": "5bb377e71ea34d4f8c4cb1084453147a"
 		}
 	],
 	// D1 is still here, for auth data only. Create this step's own database with:
@@ -81,13 +81,19 @@
 		{
 			"binding": "DB",
 			"database_name": "learn-mcp-step-16-auth",
-			"database_id": "618f10d5-8ab9-47bb-a0e1-2cac42cf7297",
+			"database_id": "05630236-7b71-4c8a-b413-8696866eb302",
 			"migrations_dir": "migrations"
 		},
 		{
 			"binding": "learn_mcp_step_14_auth",
 			"database_name": "learn-mcp-step-16-auth",
-			"database_id": "618f10d5-8ab9-47bb-a0e1-2cac42cf7297",
+			"database_id": "05630236-7b71-4c8a-b413-8696866eb302",
+			"remote": true
+		},
+		{
+			"binding": "learn_mcp_step_16_auth",
+			"database_name": "learn-mcp-step-16-auth",
+			"database_id": "05630236-7b71-4c8a-b413-8696866eb302",
 			"remote": true
 		}
 	],
