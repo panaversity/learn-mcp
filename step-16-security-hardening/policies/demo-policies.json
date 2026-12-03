@@ -1,0 +1,65 @@
+{
+  "documents": [
+    {
+      "document_id": "discounts",
+      "title": "Discount policy",
+      "content": "1. New customers may receive up to {{discount_limit}} off their first order, and a sales manager must approve the discount before the order is confirmed.\n2. Orders worth more than 5000 need the sales director's approval, and no discount above 20% is ever allowed on clearance stock.\n3. Volume discounts start at 100 units on one order: 2% for 100 units, 4% for 250 units and 6% for 500 units.\n4. Discounts are never applied to shipping, installation or training, which are always charged at the list price.\n5. A quotation that includes a discount expires after 30 days, and the discount must be approved again if the customer orders later."
+    },
+    {
+      "document_id": "returns",
+      "title": "Returns policy",
+      "content": "1. Customers may return unused goods within 30 days of delivery for a full refund, and the original invoice is required.\n2. Opened items can only be returned for a replacement or a credit note, and a 15% restocking fee applies unless the item is faulty.\n3. Faulty goods are repaired or replaced free of charge within the 12 month warranty, and no restocking fee is charged.\n4. Special order and cut to size products cannot be returned once manufacturing has started.\n5. Refunds are paid to the original payment method within 10 business days of the goods arriving at our warehouse."
+    },
+    {
+      "document_id": "credit-terms",
+      "title": "Credit terms",
+      "content": "1. Standard credit terms are 30 days from the invoice date, and the first three orders from a new customer are prepaid.\n2. A customer on 60 day terms must be approved by the finance team and must have traded with us for at least 12 months.\n3. Late payment carries interest of 1.5% per month, charged from the day after the due date.\n4. A credit limit is set for each customer, and an order that would exceed it is held until the account is paid down.\n5. Credit terms may be suspended when an invoice is more than 45 days overdue."
+    }
+  ],
+  "product_descriptions": [
+    {
+      "name": "Cordless Drill",
+      "description": "A battery powered drill for driving screws and drilling holes in wood, metal and masonry; supplied with two batteries and a charger."
+    },
+    {
+      "name": "Drill Bit",
+      "description": "A hardened twist bit that fits the cordless drill, for drilling clean holes in wood and metal."
+    },
+    {
+      "name": "Saw Blade",
+      "description": "A replacement circular blade for cutting timber, plywood and plastic sheet."
+    },
+    {
+      "name": "Angle Grinder",
+      "description": "A hand held power tool with a spinning disc for cutting and grinding metal, and for stripping paint."
+    },
+    {
+      "name": "Wireless Mouse",
+      "description": "A battery powered computer mouse that works without a cable, for office desks and laptops."
+    },
+    {
+      "name": "USB-C Hub",
+      "description": "A small adapter that adds extra USB, HDMI and network ports to a laptop from one USB-C socket, for docking at a desk."
+    },
+    {
+      "name": "Mechanical Keyboard",
+      "description": "A sturdy office keyboard with real mechanical switches, for people who type all day."
+    },
+    {
+      "name": "Blender",
+      "description": "A kitchen machine with a glass jug and sharp blades for mixing food, crushing ice and making smoothies."
+    },
+    {
+      "name": "Fan",
+      "description": "A standing electric fan that moves air around a room to keep people cool in hot weather."
+    },
+    {
+      "name": "Heater",
+      "description": "A portable electric heater that warms a small room or office in cold weather."
+    },
+    {
+      "name": "Air Purifier",
+      "description": "A machine that filters dust, pollen and smoke out of the air in a room, for allergy sufferers and clean rooms."
+    }
+  ]
+}
