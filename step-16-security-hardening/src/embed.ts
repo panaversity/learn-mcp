@@ -26,6 +26,8 @@ export type EmbedderEnv = {
   AI?: AiBinding;
   /** "test" selects the deterministic embedder. Never set in production. */
   EMBEDDER?: string;
+  /** HMAC secret for sealing confirmation requestState (step 16). */
+  CONFIRMATION_SECRET?: string;
 };
 
 export class EmbeddingError extends Error {}
