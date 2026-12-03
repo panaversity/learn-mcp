@@ -17,7 +17,7 @@
 | 4. HTTP, JSON and APIs | Yes | Ran `curl.exe -i https://api.github.com/repos/panaversity/learn-mcp`. Status code 200, content-type `application/json`, default_branch `main`. A missing repo would give 404 |
 | 5. SQL basics | Yes | Predicted the query result: only `Karachi Foods | 500` because `WHERE total > 100` removes order 12, so Lahore Traders has no rows left |
 | 6. Keeping secrets safe | Yes | Found `.dev.vars` in `.gitignore`. Locally keys come from `.dev.vars`, in production from `wrangler secret put`. If a real key is pushed, rotate it first (make a new key, revoke the old one) |
-| 7. Claude project | Not yet | Will do minimal Claude setup before Step 01 |
+| 7. Claude project | Yes | Created a Claude project with my local `learn-mcp` folder and my GitHub fork, added instructions to never commit or push, installed the `mcp-server-dev` skill, and tested a thread where Claude proposed a plan before acting |
 
 ## Reflection
 
