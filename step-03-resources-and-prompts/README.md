@@ -132,6 +132,9 @@ Submit through your **fork**, following [SUBMITTING.md](../SUBMITTING.md). ⛔ D
 - [ ] Tagged `step-03-done` and pushed (in GitHub Desktop: **History**, right-click the commit, **Create Tag…**, then **Push origin**)
 - [ ] Submitted once through the [form](https://forms.gle/u1m8F7UjDJxk3J9M6), or your response there updated: fork URL, the last step you completed and its live server URL (see [SUBMITTING.md](../SUBMITTING.md#8-submit-your-work))
 
+- [ ] ![Uploading image.png…]()
+
+
 ## References
 
 - [MCP: Resources](https://modelcontextprotocol.io/specification/2026-07-28/server/resources)

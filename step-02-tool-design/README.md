@@ -150,3 +150,18 @@ Submit through your **fork**, following [SUBMITTING.md](../SUBMITTING.md). ⛔ D
 ---
 
 ← [Step 01: Hello World: A Minimal Remote MCP Server on Cloudflare](../step-01-hello-world/) · [Roadmap](../README.md#roadmap) · [Step 03: Resources and Prompts: The Other Two MCP Primitives](../step-03-resources-and-prompts/) →
+
+
+***Screenshots***
+
+<img width="1600" height="900" alt="image" src="https://github.com/user-attachments/assets/fcd697f2-404c-4fa5-ba0b-8c7b930912fb" />
+
+<img width="1600" height="878" alt="image" src="https://github.com/user-attachments/assets/3d712de0-ddd3-43b4-9d45-bee0d722a231" />
+
+<img width="1600" height="838" alt="image" src="https://github.com/user-attachments/assets/c6f67e16-fa87-4d16-999f-afa957cbe860" />
+
+<img width="1600" height="900" alt="image" src="https://github.com/user-attachments/assets/4d734724-af11-4144-922c-04616010b839" />
+
+
+
+

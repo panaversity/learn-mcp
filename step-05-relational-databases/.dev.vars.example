@@ -1,0 +1,11 @@
+# Step 05 local development values only. Never commit real secrets.
+# Generate BETTER_AUTH_SECRET with: openssl rand -base64 32
+BETTER_AUTH_SECRET=replace-with-local-dev-secret-at-least-32-chars
+BETTER_AUTH_URL=http://127.0.0.1:8787
+# Optional: comma-separated trusted origins for local dev
+# BETTER_AUTH_TRUSTED_ORIGINS=http://127.0.0.1:8787
+
+# Step 05 business database. Local-only test placeholder; NOT a real connection string; NOT a secret.
+# Real value goes in an untracked local .dev.vars (local) or a Wrangler secret (deploy, excluded here); never in tracked files/logs.
+# Local Postgres 17.4 example (fake creds): docker run -d -e POSTGRES_USER=local-test-user -e POSTGRES_PASSWORD=local-test-password -e POSTGRES_DB=local-test-db -p 127.0.0.1:54329:5432 postgres:17.4
+DATABASE_URL=postgresql://local-test-user:local-test-password@127.0.0.1:54329/local-test-db

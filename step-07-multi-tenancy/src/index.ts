@@ -1,0 +1,70 @@
+﻿// Step 07: Multi-tenant MCP server. One tenant context per request { orgId, userId, role, tier } from the verified
+// token; membership + role re-checked against DB every request. Tenant router: shared Hyperdrive + RLS, OR enterprise
+// own Hyperdrive -> own Neon DB. No tool accepts org_id/user_id. All sales inside forTenant. Company tools added.
+// No connection string in this Worker; query caching OFF; auth + RLS preserved; nothing weakened.
+import { createMcpHandler } from "agents/mcp/server";
+import { McpServer } from "@modelcontextprotocol/server";
+import { requireMcpAuth } from "@better-auth/mcp";
+import { createAuth, getBaseURL, type AuthEnv } from "./auth/auth.js";
+import { callerFrom, resolveCaller, toAuthInfo, asTenantContext, type AccessTokenClaims, type Caller } from "./auth/caller.js";
+import { registerListCompanyMembers } from "./tools/list-company-members.js";
+import { registerSalesTools } from "./sales/sales.js";
+import { registerCompanyTools } from "./tools/company.js";
+import { createTenantRouter, type RouterEnv } from "./tenant/router.js";
+import type { HyperdriveLike } from "./sales/db.js";
+
+const SERVER_INFO = { name: "stockroom-inventory-step-07", version: "0.0.0" } as const;
+const ROUTE = "/mcp";
+
+interface Step07Env extends AuthEnv, RouterEnv { HYPERDRIVE: HyperdriveLike; SETTINGS_KV: KVNamespace; }
+
+function makeServer(authInfo: Parameters<typeof callerFrom>[0], env: Step07Env): McpServer {
+  const caller: Caller = callerFrom(authInfo);
+  const server = new McpServer(SERVER_INFO, { capabilities: { tools: { listChanged: false }, resources: { listChanged: false, subscribe: false }, prompts: { listChanged: false } } });
+
+  const router = createTenantRouter(env);
+  const tenant = asTenantContext(caller);
+
+  // retained admin list (re-checks membership+admin on D1)
+  registerListCompanyMembers(server, env.AUTH_DB, { ...caller });
+
+  // sales tools: routed per tenant (shared vs enterprise); ONE client per call; forTenant; org from verified token.
+  registerSalesTools(server, { connect: async () => { const f = await router.connectFor(tenant); return f(); } }, caller);
+
+  // Step 07 company tools (tenant-scoped; admin re-checked; KV cache tenant-scoped; reconnect to switch company)
+  registerCompanyTools(server, env.AUTH_DB, env.SETTINGS_KV, router, tenant);
+  return server;
+}
+
+// Created ONCE at module scope; factory returns fresh McpServer per request.
+export const mcp = createMcpHandler((context) => {
+  const request = context.requestInfo;
+  const env = request ? envForRequest.get(request) : undefined;
+  if (!env) throw new Error("environment is required.");
+  return makeServer(context, env);
+}, { route: ROUTE });
+const envForRequest = new WeakMap<Request, Step07Env>();
+
+export default {
+  async fetch(request: Request, env: Step07Env, execCtx: ExecutionContext): Promise<Response> {
+    const url = new URL(request.url);
+    const auth = createAuth(env, request);
+    const baseURL = getBaseURL(env, request);
+
+    if (url.pathname === ROUTE) {
+      const protectedMcp = requireMcpAuth(auth, async (mcpRequest, claims) => {
+        const caller = await resolveCaller(claims as AccessTokenClaims);
+        if (!caller) return Response.json({ jsonrpc: "2.0", error: { code: -32003, message: "You are no longer a member. Reconnect and choose another company." }, id: null }, { status: 403 });
+        const token = mcpRequest.headers.get("Authorization")?.replace(/^Bearer\s+/i, "") ?? "";
+        envForRequest.set(mcpRequest, env);
+        try { return await mcp.fetch(mcpRequest, { authInfo: toAuthInfo(token, claims as AccessTokenClaims, caller) }); }
+        finally { envForRequest.delete(mcpRequest); }
+      }, { resource: `${baseURL}${ROUTE}` });
+      return protectedMcp(request);
+    }
+
+    const p = url.pathname;
+    if (p.startsWith("/api/auth/") || p.startsWith("/.well-known/") || p === "/jwks" || p === "/userinfo" || p.startsWith("/oauth2/") || p.startsWith("/device/") || p === "/sign-in" || p === "/consent" || p === "/select-company") return auth.handler(request);
+    return new Response("Not Found", { status: 404 });
+  },
+};

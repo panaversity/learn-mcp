@@ -1,0 +1,32 @@
+﻿{
+    "$schema":  "node_modules/wrangler/config-schema.json",
+    "name":  "learn-mcp-step-08",
+    "main":  "src/index.ts",
+    "compatibility_date":  "2026-12-03",
+    "d1_databases":  [
+                         {
+                             "binding":  "AUTH_DB",
+                             "database_name":  "learn-mcp-step-08-auth",
+                             "database_id":  "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+                             "migrations_dir":  "migrations"
+                         }
+                     ],
+    // Cloudflare Hyperdrive in front of Neon. Query caching is OFF on the Hyperdrive config
+    // (a cache that does not see app.tenant_id could hand one company another's rows).
+    // The `id` is filled in after `wrangler hyperdrive create` (see NOTES.md); it is NOT a secret,
+    // but the Neon connection string is NOT stored here. Local `wrangler dev` uses
+    // CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE (git-ignored .dev.vars / env), which MUST include the password.
+    "hyperdrive":  [
+                       {
+                           "binding":  "HYPERDRIVE",
+                           "id":  "REPLACE_WITH_YOUR_HYPERDRIVE_CONFIG_ID"
+                       }
+                   ],
+    "ai": { "binding": "AI" },
+    "kv_namespaces":  [ { "binding": "SETTINGS_KV", "id": "REPLACE_WITH_YOUR_KV_NAMESPACE_ID" } ],
+    "observability":  {
+                          "enabled":  true
+                      }
+}
+
+

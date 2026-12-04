@@ -1,0 +1,15 @@
+# Step 08 local development only. Never commit real secrets.
+# `wrangler types` reads names; `wrangler dev` loads git-ignored `.dev.vars`. Copy to `.dev.vars` and fill in.
+BETTER_AUTH_SECRET=replace-with-local-dev-secret-at-least-32-chars
+BETTER_AUTH_URL=http://127.0.0.1:8787
+# Hyperdrive local connection (connector role, NOT owner). MUST include the password. Neon URL or local pgvector Postgres.
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://stockroom_connector:connector-password@localhost:5432/step08dev
+# Owner connection for migrations only (scripts/db:migrate*), NOT Worker runtime. Never committed. Requires pgvector extension.
+DATABASE_URL=postgresql://stockroom_owner:owner-password@localhost:5432/step08dev
+# Enterprise dedicated-tenant DB owner connections for db:migrate:all; comma-separated; never committed.
+ENTERPRISE_DATABASE_URLS=
+# Workers AI: `AI` binding in wrangler; local remote-binding token if used (not CLOUDFLARE_API_TOKEN). remoteBindings=false.
+WORKERS_AI_API_TOKEN=
+# Embedder: empty = real Workers AI `@cf/baai/bge-m3` (1,024-dim); `test` = deterministic offline embedder (tests/CI, NOT semantic).
+EMBEDDER=
+# SETTINGS_KV is a Cloudflare KV namespace; local id in git-ignored wrangler config/env.

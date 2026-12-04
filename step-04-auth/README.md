@@ -156,6 +156,15 @@ Read Better Auth's SSO plugin docs and the "sign in with your company (SSO)" sec
 - claude.ai and Claude Desktop (primary)
 - ChatGPT (custom MCP server)
 
+## Verification status
+
+Implemented: Better Auth OAuth 2.1 + D1, organizations, `member`/`admin` (`owner` normalized to admin), per-request membership checks, safe CIMD, tenant-scoped KV notes (`org:<orgId>:user:<userId>:note:<noteId>`), preserved note resources/prompts, and admin-only `list_company_members`. Local D1 migrations are `migrations/0001_better_auth.sql` and `0002_rate_limit.sql`; no remote resource is configured.
+
+- **23 passing Node-only tests** (2 files); evidence: `evidence/node-tests.log` + `evidence/node-tests.png`.
+- **Passing typecheck** (`npm run typecheck`, `wrangler types && tsc`); evidence: `evidence/typecheck.log` + `evidence/typecheck.png`.
+- **Worker startup blocked** in `wrangler dev --local` / workerd: `TypeError: ZodLazy is not a constructor`, `file:///bundle/index.js:18656`, `82294`; `MiniflareCoreError ERR_RUNTIME_FAILURE`. No ready state. No `npm test`, Cloudflare Vitest retry, or live check was claimed.
+- **Full Cloudflare D1/KV integration and live OAuth/MCP verification pending** until Worker startup is fixed and local `AUTH_DB`, `NOTES`, and non-production `BETTER_AUTH_*` are configured. No deploy, remote resources, secrets, commit, push, tag, or submission.
+
 ## Submission checklist
 
 Submit through your **fork**, following [SUBMITTING.md](../SUBMITTING.md). ⛔ Do not open a pull request to the bootcamp repo.

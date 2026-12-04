@@ -163,3 +163,20 @@ Submit through your **fork**, following [SUBMITTING.md](../SUBMITTING.md). ⛔ D
 ---
 
 ← [Step 00: Are You Ready? Readiness Check](../step-00-readiness-check/) · [Roadmap](../README.md#roadmap) · [Step 02: Designing Good Tools](../step-02-tool-design/) →
+
+
+***Screenshots***
+
+<img width="1600" height="752" alt="image" src="https://github.com/user-attachments/assets/c0b76dfa-e5b2-4d1e-9e56-ee9e5f25b216" />
+
+
+<img width="1600" height="851" alt="image" src="https://github.com/user-attachments/assets/4bfc8112-e03a-466e-b2bf-8c30e58b6e37" />
+
+<img width="1600" height="762" alt="image" src="https://github.com/user-attachments/assets/4dc72b8f-ccbf-411a-9bc9-9432891612f4" />
+
+<img width="1600" height="900" alt="image" src="https://github.com/user-attachments/assets/a2ac5b92-60a4-489b-a14f-5af8ebaa716c" />
+
+<img width="1600" height="900" alt="image" src="https://github.com/user-attachments/assets/ff23043a-a60d-4f6c-8bb9-789c9466ff1f" />
+
+
+
