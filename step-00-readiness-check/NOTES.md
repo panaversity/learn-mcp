@@ -10,7 +10,7 @@
 | Wrangler (`npx wrangler --version`) | 4.95.0 |
 
 ## Seven checks
-
+ 
 | Check | Passed? | What I read |
 | --- | --- | --- |
 | Git and GitHub | Yes | Relevant book chapters and sections for this check; then passed the test. |
