@@ -30,6 +30,8 @@ Putting everything behind tools works, but it isn't always the best design. Refe
 - **What it solves.** Tools that only fetch static data, long instructions users have to retype, and context the user wants to add on purpose rather than leaving it to the model.
 - **Alternatives.** A read-only tool instead of a resource (works everywhere, but the model decides when to use it), or a skill instead of a prompt (step 10), which is now the usual choice for reusable procedures. Client support for resources and prompts varies, so check how each client shows them.
 
+**In the Agent Factory Stack.** Resources and prompts complete the MCP layer through which AI clients reach your app. See [The stack at a glance](../docs/agent-factory-stack.md#the-stack-at-a-glance) in the stack guide.
+
 ## What you will learn
 
 - Explain the three MCP primitives and who controls each one
@@ -68,12 +70,14 @@ The step 2 notes server, now also listing each note as a resource (`note://{id}`
 
 ## Build it with Claude Code
 
+> 🧭 **Work with the [Panaversity AI Method](../docs/panaversity-ai-method.md).** Read Stockroom's ask and the submission checklist first, paste the prompts below as your brief, then improve, check and commit with the [end-of-step prompt](../docs/panaversity-ai-method.md#a-prompt-for-the-end-of-each-step).
+
 Every step is built with **Claude in a thread of your bootcamp's Claude project**, working on your local clone (see [How we work](../README.md#how-we-work-local-first-human-in-the-loop)). Follow the instructions in order and paste each prompt into the thread. Read what Claude proposes before you approve it, because understanding the code is the point. Claude never commits or pushes: you review the changes, then commit and push them in GitHub Desktop. The prompts use Anthropic's `build-mcp-server` and `build-mcp-app` skills (see [Built-in skills](../README.md#built-in-skills)).
 
 **1. Start a new thread for this step in your bootcamp's Claude project, then copy your step 2 code into `step-03-resources-and-prompts/`.**
 
 ```text
-Copy my step-02 code into step-03-resources-and-prompts/ so I can build on it. Copy only the source and config files: skip README.md (this folder already has the bootcamp's README, which must not change), NOTES.md, node_modules/, .wrangler/, dist/ and .dev.vars. Then rename the Worker in the wrangler config to learn-mcp-step-03 so it deploys alongside my earlier steps instead of replacing them, run npm install, and confirm the project still builds.
+Copy my step-02 code into step-03-resources-and-prompts/ and set it up as a new step by following "Copying a step" in AGENTS.md, so it deploys as learn-mcp-step-03 with its own resources and my earlier steps keep working while they are graded. Before you create anything, list what you will copy, rename and create, and tell me anything I have to do by hand.
 ```
 
 **2. Switch to plan mode and plan the change.**
@@ -85,7 +89,7 @@ Read the build-mcp-server skill's resources-and-prompts reference and the MCP re
 **3. Publish notes as resources.**
 
 ```text
-Expose each note as a resource with a note://{id} resource template, list them with resources/list, return the note text from resources/read, and send a list-changed notification (through the handler's notify controls) when a note is created or deleted. Explain why the notification only reaches clients with an open subscriptions/listen stream on the same handler, and why that is fine for this step.
+Expose each note as a resource with a note://{id} resource template, list them with resources/list, return the note text from resources/read, and send a list-changed notification (through the handler's notify controls) when a note is created or deleted. Explain why the notification only reaches clients with an open subscriptions/listen stream on the same handler, and why that is fine for this step. Then show me how to watch the notification arrive with two curl commands against npm run dev: one that holds a subscriptions/listen stream open, and one that creates a note while it is open.
 ```
 
 **4. Add a prompt.**
@@ -124,6 +128,7 @@ Submit through your **fork**, following [SUBMITTING.md](../SUBMITTING.md). ⛔ D
 - [ ] It works in ChatGPT (custom MCP server), or your NOTES.md records how ChatGPT shows resources and prompts today
 - [ ] Screenshots are committed in this step's folder as `claude.png` and `chatgpt.png` (add more files if you need them, and crop out anything private), showing a note attached as a resource and a prompt being run in **Claude** and **ChatGPT** (or the MCP Inspector)
 - [ ] NOTES.md starts with this step's live `/mcp` URL
+- [ ] **[Reflection](../docs/take-charge-of-your-own-learning.md#after-each-step-reflect):** `NOTES.md` ends with three lines in your own words: what you learned, what was hard and how you got past it, and what you will learn next on your own
 - [ ] Tagged `step-03-done` and pushed (in GitHub Desktop: **History**, right-click the commit, **Create Tag…**, then **Push origin**)
 - [ ] Submitted once through the [form](https://forms.gle/u1m8F7UjDJxk3J9M6), or your response there updated: fork URL, the last step you completed and its live server URL (see [SUBMITTING.md](../SUBMITTING.md#8-submit-your-work))
 
