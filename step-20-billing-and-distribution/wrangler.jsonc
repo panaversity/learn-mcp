@@ -1,0 +1,289 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	// Step 20. The top-level config is the PRODUCTION Worker. `env.staging`
+	// below is the same server on its own name and its own bindings.
+	//
+	// Named deployments (Wrangler environments) are how you run one codebase in
+	// more than one place. Bindings and `vars` are NOT inherited by an
+	// environment (Cloudflare docs: "Non-inheritable keys"), so everything the
+	// staging Worker needs is listed again inside `env.staging`. Forgetting one
+	// is the usual cause of a staging deploy that starts but fails at run time.
+	"name": "learn-mcp-step-20",
+	"main": "src/index.ts",
+	// No nodejs_compat flag: Node.js compatibility is on by default from
+	// 2026-08-04. This date is the newest the pinned wrangler 4.168.0 runtime
+	// supports; bump it (and wrangler) together when the toolchain moves on.
+	"compatibility_date": "2026-11-30",
+	// Workers Logs and traces for every request. The billing lines to look for
+	// are `stripe <event id> <type>: applied|duplicate|stale|ignored`.
+	"observability": {
+		"enabled": true,
+		"head_sampling_rate": 1
+	},
+	// Zod 4 ships both "zod" and "zod/v4" entry points. Wrangler's bundler would
+	// inline the library twice if both are used (Better Auth uses one, the MCP
+	// SDK the other) and its lazy class initialisation then runs out of order.
+	// One entry point, one copy.
+	"alias": {
+		"zod/v4": "zod"
+	},
+	// Public origin of this Worker. Better Auth uses it for cookies, redirects and
+	// the MCP resource identifier (${BETTER_AUTH_URL}/mcp), and Step 20 uses it
+	// for the Stripe Checkout return pages.
+	//
+	// ENVIRONMENT is only reported by GET /version, so you can tell staging and
+	// production apart from a URL.
+	//
+	// STRIPE_PRICE_PRO and STRIPE_PRICE_TEAM are the two test-mode price ids
+	// (price_...). Prices are not secrets; the keys are, and go in with
+	// `wrangler secret put STRIPE_SECRET_KEY` and `... STRIPE_WEBHOOK_SECRET`.
+	// A blank price means "that plan cannot be bought yet" and the tool says so.
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-20.taha12ok-mcp.workers.dev",
+		"ENVIRONMENT": "production",
+		"STRIPE_PRICE_PRO": "",
+		"STRIPE_PRICE_TEAM": ""
+	},
+	// The widgets are built to widgets/dist/*.html (self-contained pages with
+	// React already inside, because the iframe's CSP blocks CDN scripts). This
+	// rule makes Wrangler import them as strings, so the Worker carries them and
+	// serves them only as ui:// resources.
+	"rules": [
+		{
+			"type": "Text",
+			"globs": [
+				"**/*.html"
+			],
+			// Keep Wrangler's own rules for every other file type working.
+			"fallthrough": true
+		},
+		{
+			// Step 10: the shared skill is a `SKILL.md` file, imported as text so the
+			// file in the repository is the file the Worker serves.
+			"type": "Text",
+			"globs": [
+				"**/*.md"
+			],
+			"fallthrough": true
+		}
+	],
+	// Which release is live. Cloudflare fills this in on every deploy, and
+	// GET /version prints it, so "is production on the version I just shipped?"
+	// has an answer that does not depend on memory or a dashboard tab.
+	"version_metadata": {
+		"binding": "CF_VERSION_METADATA"
+	},
+	// Workers AI, for `@cf/baai/bge-m3`: the model that turns passages and
+	// questions into 1,024 numbers. No API key and no extra account: the binding is
+	// part of the Worker, and the free daily allowance covers a bootcamp server.
+	"ai": {
+		"binding": "AI"
+	},
+	// Hyperdrive pools and warms Postgres connections for the Worker, so many short
+	// tool calls do not use up Neon's connections.
+	//
+	// This is the bootcamp's demo config and it points at the same Neon branch as
+	// the earlier steps, so the sample company, orders and policies you already
+	// seeded are there to test with, and the step 20 migration
+	// (db/migrations/0010_billing.sql) adds its three billing tables to the same
+	// branch. A real production setup gives each environment its own Neon branch:
+	//   npx wrangler hyperdrive create stockroom-step-20 --connection-string="postgresql://...production branch..."
+	//   npx wrangler hyperdrive create stockroom-step-20-staging --connection-string="postgresql://...staging branch..."
+	// and pastes the two ids into `id` below and inside `env.staging`.
+	//
+	// For local development, put the dev branch in .dev.vars as
+	//   CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE="postgresql://..."
+	// so the string never lands in this committed file.
+	//
+	// Query caching is off on purpose: a cached result is keyed by the SQL, not by
+	// the company set for the transaction, so a cache could hand one company
+	// another company's rows. Hyperdrive's pooling still helps; only its cache is
+	// disabled (book lesson 19.9). Caching belongs to the Hyperdrive config, not
+	// to this file, so turn it off once with:
+	//   npx wrangler hyperdrive update <id> --caching-disabled
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "c94de0d9c13540fd96f77025b2ffc93d"
+		}
+	],
+	// D1 is still here, for auth data only. This is step 17's auth database, so
+	// the account you signed in with there works here too. For a separate one:
+	//   npx wrangler d1 create learn-mcp-step-20-auth
+	// then paste the id, and apply the migration with `--remote`.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "learn-mcp-step-17-auth",
+			"database_id": "46153181-e685-4bd1-8970-467a573791c9",
+			"migrations_dir": "migrations"
+		}
+	],
+	// Step 11: one Durable Object per signed-in user, holding their draft order
+	// and their write-call counter.
+	// Step 20: one Durable Object per company, holding this month's call count,
+	// so two parallel tool calls cannot both pass the plan's allowance.
+	//
+	// The `migrations` block is what creates the classes in Cloudflare's
+	// namespaces; never edit an existing tag, add a new one when a class is added.
+	// `new_sqlite_classes` gives the object SQLite-backed storage, which is the
+	// kind the free plan allows; the code uses the same `ctx.storage` API either way.
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "USER_STATE",
+				"class_name": "UserState"
+			},
+			{
+				"name": "USAGE_METER",
+				"class_name": "UsageMeter"
+			}
+		]
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_sqlite_classes": [
+				"UserState"
+			]
+		},
+		{
+			"tag": "v2",
+			"new_sqlite_classes": [
+				"UsageMeter"
+			]
+		}
+	],
+	// Step 13: durable year-end reports.
+	//
+	// The Workflow class is exported from src/index.ts and bound here, so the
+	// same Worker that serves /mcp runs the job. No extra resource to create: a
+	// binding is enough, and the first deploy creates the Workflow.
+	"workflows": [
+		{
+			"binding": "SALES_REPORT",
+			"name": "sales-report-step-20",
+			"class_name": "SalesReportWorkflow"
+		}
+	],
+	// Step 12: background bulk imports.
+	//
+	// Step 18 gives each step its own queues, so deploying this one does not take
+	// the consumer away from the step 19 Worker. Create them once (a dead-letter
+	// queue is an ordinary queue that nothing consumes):
+	//   npx wrangler queues create order-imports-step-20
+	//   npx wrangler queues create order-imports-step-20-dlq
+	//
+	// The producer is the binding `bulk_import_orders` sends to; the consumer is
+	// this same Worker's `queue()` handler. Settings, and why:
+	// - max_batch_size 10: ten messages (500 rows) per invocation, so one
+	//   invocation is still a short, cheap transaction batch.
+	// - max_batch_timeout 5: do not wait long for a full batch; imports should
+	//   start moving while the user is still in the chat.
+	// - max_retries 3: a database blip gets retried; a message that keeps failing
+	//   is set aside instead of blocking the queue.
+	// - dead_letter_queue: where those messages go, so nothing is silently lost.
+	"queues": {
+		"producers": [
+			{
+				"binding": "IMPORT_QUEUE",
+				"queue": "order-imports-step-20"
+			}
+		],
+		"consumers": [
+			{
+				"queue": "order-imports-step-20",
+				"max_batch_size": 10,
+				"max_batch_timeout": 5,
+				"max_retries": 3,
+				"dead_letter_queue": "order-imports-step-20-dlq"
+			}
+		]
+	},
+	// ---------------------------------------------------------------------------
+	// STAGING: the same code, deployed beside production and tested first.
+	//
+	//   npx wrangler queues create order-imports-step-20-staging
+	//   npx wrangler queues create order-imports-step-20-staging-dlq
+	//   npm run deploy:staging
+	//   npx wrangler secret put BETTER_AUTH_SECRET --env staging
+	//
+	// Its secrets are separate: `wrangler secret put ... --env staging`. Stripe
+	// needs its own webhook endpoint for staging (a different URL), and in test
+	// mode both endpoints may share the same test account.
+	// This bootcamp's staging reuses the demo Neon branch and auth database so the
+	// sample data is there to test with (a real setup gives each environment its
+	// own Neon branch and D1 database, as noted above).
+	// ---------------------------------------------------------------------------
+	"env": {
+		"staging": {
+			"name": "learn-mcp-step-20-staging",
+			"vars": {
+				"BETTER_AUTH_URL": "https://learn-mcp-step-20-staging.taha12ok-mcp.workers.dev",
+				"ENVIRONMENT": "staging",
+				"STRIPE_PRICE_PRO": "",
+				"STRIPE_PRICE_TEAM": ""
+			},
+			"observability": {
+				"enabled": true,
+				"head_sampling_rate": 1
+			},
+			"version_metadata": {
+				"binding": "CF_VERSION_METADATA"
+			},
+			"ai": {
+				"binding": "AI"
+			},
+			"hyperdrive": [
+				{
+					"binding": "HYPERDRIVE",
+					"id": "c94de0d9c13540fd96f77025b2ffc93d"
+				}
+			],
+			"d1_databases": [
+				{
+					"binding": "DB",
+					"database_name": "learn-mcp-step-17-auth",
+					"database_id": "46153181-e685-4bd1-8970-467a573791c9",
+					"migrations_dir": "migrations"
+				}
+			],
+			"durable_objects": {
+				"bindings": [
+					{
+						"name": "USER_STATE",
+						"class_name": "UserState"
+					},
+					{
+						"name": "USAGE_METER",
+						"class_name": "UsageMeter"
+					}
+				]
+			},
+			"workflows": [
+				{
+					"binding": "SALES_REPORT",
+					"name": "sales-report-step-20-staging",
+					"class_name": "SalesReportWorkflow"
+				}
+			],
+			"queues": {
+				"producers": [
+					{
+						"binding": "IMPORT_QUEUE",
+						"queue": "order-imports-step-20-staging"
+					}
+				],
+				"consumers": [
+					{
+						"queue": "order-imports-step-20-staging",
+						"max_batch_size": 10,
+						"max_batch_timeout": 5,
+						"max_retries": 3,
+						"dead_letter_queue": "order-imports-step-20-staging-dlq"
+					}
+				]
+			}
+		}
+	}
+}
