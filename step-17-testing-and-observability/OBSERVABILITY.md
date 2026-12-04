@@ -30,7 +30,3 @@ Request counts, error rates and CPU time are under **Workers & Pages → learn-m
 - `IMPORT_QUEUE is not bound` → create the queue and redeploy.
 - 401 on `/mcp` → token issuer/audience/expiry mismatch; check `BETTER_AUTH_URL`.
 - Cross-tenant leak → run `npm test` (tenant-isolation suite) locally and in CI.
-```
-
-Now CI workflow. Create .github/workflows/ci.yml at repo root? The repo is a monorepo of steps. CI should run in the step folder. But .github at repo root. The task: "Add a CI workflow that runs the tests on every push." Place at repo root .github/workflows/ci-step17.yml? Or step-17/.github? GitHub Actions only reads repo-root .github. I'll create repo-root .github/workflows/step-17-ci.yml that cd's into step-17 folder. But the repo root may already have .github? Let me check.<|end|><|start|><|start|>assistant to=run_terminal_command<|channel|>analysis <|constrain|>xml<|message|><rfl:parameter name="command">
-cd /workspace/chats/89170487f6a9ef87c3d375cf && ls -la .github 2>/dev/null; find . -name "*.yml" -path "*workflows*" 2>/dev/null | head
