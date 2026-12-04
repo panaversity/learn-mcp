@@ -2917,13 +2917,28 @@ export default {
 
     // Everything Better Auth serves: sign-in, the OAuth endpoints, the JWKS and
     // the discovery documents MCP clients read.
-    // Root-level well-known requests are rewritten to the Better Auth basePath
-    // so clients that look for /.well-known/oauth-authorization-server at the
-    // origin (instead of under /api/auth) still get the discovery document.
-    if (url.pathname.startsWith("/.well-known/")) {
+    //
+    // The OAuth provider and the MCP plugin already serve the discovery
+    // documents at the exact paths clients ask for, including the RFC 8414
+    // path-insertion form (/.well-known/oauth-authorization-server/api/auth)
+    // and the RFC 9728 protected-resource metadata at the origin root
+    // (/.well-known/oauth-protected-resource and its /mcp suffix). Those must
+    // reach auth.handler with the request unchanged; rewriting them under
+    // /api/auth 404s them and breaks client discovery.
+    //
+    // Only the BARE origin-root documents (no issuer path) are not served by the
+    // provider, so those alone are rewritten to the Better Auth basePath form
+    // (/api/auth/.well-known/oauth-authorization-server).
+    if (
+      url.pathname === "/.well-known/oauth-authorization-server" ||
+      url.pathname === "/.well-known/openid-configuration"
+    ) {
       const rewritten = new URL(request.url);
       rewritten.pathname = `/api/auth${url.pathname}`;
       return auth.handler(new Request(rewritten, request));
+    }
+    if (url.pathname.startsWith("/.well-known/")) {
+      return auth.handler(request);
     }
     if (url.pathname.startsWith("/api/auth")) {
       return auth.handler(request);
