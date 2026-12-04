@@ -1,0 +1,162 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "learn-mcp-step-14",
+	"main": "src/index.ts",
+	// Set to the day this step was created. No nodejs_compat flag: Node.js
+	// compatibility is on by default from 2026-08-04.
+	"compatibility_date": "2026-11-30",
+	"observability": {
+		"enabled": true
+	},
+	// Zod 4 ships both "zod" and "zod/v4" entry points. Wrangler's bundler would
+	// inline the library twice if both are used (Better Auth uses one, the MCP
+	// SDK the other) and its lazy class initialisation then runs out of order.
+	// One entry point, one copy.
+	"alias": {
+		"zod/v4": "zod"
+	},
+	// Public origin of this Worker. Better Auth uses it for cookies, redirects and
+	// the MCP resource identifier (${BETTER_AUTH_URL}/mcp). Change it if you
+	// deploy under another name; the secret never goes in this file.
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-14.taha12ok-mcp.workers.dev"
+	},
+	// The widgets are built to widgets/dist/*.html (self-contained pages with
+	// React already inside, because the iframe's CSP blocks CDN scripts). This
+	// rule makes Wrangler import them as strings, so the Worker carries them and
+	// serves them only as ui:// resources.
+	"rules": [
+		{
+			"type": "Text",
+			"globs": [
+				"**/*.html"
+			],
+			// Keep Wrangler's own rules for every other file type working.
+			"fallthrough": true
+		},
+		{
+			// Step 10: the shared skill is a `SKILL.md` file, imported as text so the
+			// file in the repository is the file the Worker serves.
+			"type": "Text",
+			"globs": [
+				"**/*.md"
+			],
+			"fallthrough": true
+		}
+	],
+	// Workers AI, for `@cf/baai/bge-m3`: the model that turns passages and
+	// questions into 1,024 numbers. No API key and no extra account: the binding is
+	// part of the Worker, and the free daily allowance covers a bootcamp server.
+	"ai": {
+		"binding": "AI"
+	},
+	// Hyperdrive pools and warms Postgres connections for the Worker, so many short
+	// tool calls do not use up Neon's connections.
+	//
+	// Create it with (use this step's PRODUCTION Neon branch, pooled string):
+	//   npx wrangler hyperdrive create stockroom-step-14 --connection-string="postgresql://..."
+	// and paste the id Wrangler prints into `id` below.
+	//
+	// For local development, put the dev branch in .dev.vars as
+	//   CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE="postgresql://..."
+	// so the string never lands in this committed file.
+	//
+	// Query caching is off on purpose: a cached result is keyed by the SQL, not by
+	// the company set for the transaction, so a cache could hand one company
+	// another company's rows. Hyperdrive's pooling still helps; only its cache is
+	// disabled (book lesson 19.9). Caching belongs to the Hyperdrive config, not
+	// to this file, so turn it off once with:
+	//   npx wrangler hyperdrive update <id> --caching-disabled
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "80e6d1fe14884c08a451bd4833cc74d2"
+		}
+	],
+	// D1 is still here, for auth data only. Create this step's own database with:
+	//   npx wrangler d1 create learn-mcp-step-14-auth
+	// then paste the database_id Wrangler prints into the next line, and apply the
+	// auth migration to it with `--remote` (a local apply writes only to miniflare).
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "learn-mcp-step-14-auth",
+			"database_id": "618f10d5-8ab9-47bb-a0e1-2cac42cf7297",
+			"migrations_dir": "migrations"
+		},
+		{
+			"binding": "learn_mcp_step_14_auth",
+			"database_name": "learn-mcp-step-14-auth",
+			"database_id": "618f10d5-8ab9-47bb-a0e1-2cac42cf7297",
+			"remote": true
+		}
+	],
+	// Step 11: one Durable Object per signed-in user, holding their draft order
+	// and their write-call counter. The class is exported from src/index.ts.
+	//
+	// The `migrations` block is what creates the class in Cloudflare's namespaces;
+	// edit an existing tag never, add a new one when the storage schema changes.
+	// `new_sqlite_classes` gives the object SQLite-backed storage, which is the
+	// kind the free plan allows; the code uses the same `ctx.storage` API either way.
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "USER_STATE",
+				"class_name": "UserState"
+			}
+		]
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_sqlite_classes": [
+				"UserState"
+			]
+		}
+	],
+	// Step 13: durable year-end reports.
+	//
+	// The Workflow class is exported from src/index.ts and bound here, so the
+	// same Worker that serves /mcp runs the job. No extra resource to create: a
+	// binding is enough, and the first deploy creates the Workflow.
+	"workflows": [
+		{
+			"binding": "SALES_REPORT",
+			"name": "sales-report",
+			"class_name": "SalesReportWorkflow"
+		}
+	],
+	// Step 12: background bulk imports.
+	//
+	// Create both queues first (a dead-letter queue is an ordinary queue that
+	// nothing consumes):
+	//   npx wrangler queues create order-imports
+	//   npx wrangler queues create order-imports-dlq
+	//
+	// The producer is the binding `bulk_import_orders` sends to; the consumer is
+	// this same Worker's `queue()` handler. Settings, and why:
+	// - max_batch_size 10: ten messages (500 rows) per invocation, so one
+	//   invocation is still a short, cheap transaction batch.
+	// - max_batch_timeout 5: do not wait long for a full batch; imports should
+	//   start moving while the user is still in the chat.
+	// - max_retries 3: a database blip gets retried; a message that keeps failing
+	//   is set aside instead of blocking the queue.
+	// - dead_letter_queue: where those messages go, so nothing is silently lost.
+	"queues": {
+		"producers": [
+			{
+				"binding": "IMPORT_QUEUE",
+				"queue": "order-imports"
+			}
+		],
+		"consumers": [
+			{
+				"queue": "order-imports",
+				"max_batch_size": 10,
+				"max_batch_timeout": 5,
+				"max_retries": 3,
+				"dead_letter_queue": "order-imports-dlq"
+			}
+		]
+	}
+}

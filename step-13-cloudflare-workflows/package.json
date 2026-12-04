@@ -1,0 +1,49 @@
+{
+  "name": "learn-mcp-step-13",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Step 13: durable year-end sales reports with Cloudflare Workflows, an approval wait and run-time authority checks",
+  "scripts": {
+    "dev": "npm run build:widgets && wrangler dev",
+    "deploy": "npm run build:widgets && wrangler deploy",
+    "test": "npm run build:widgets && vitest run",
+    "typecheck": "npm run build:widgets && wrangler types && tsc",
+    "build:widgets": "node scripts/build-widgets.mjs",
+    "eval:retrieval": "vitest run test/retrieval.test.ts",
+    "embed": "node scripts/embed.mjs",
+    "db:generate-schema": "npx --yes auth@latest generate --config scripts/auth.config.ts --adapter kysely --dialect sqlite --output migrations/0001_auth.sql -y",
+    "db:migrate": "node scripts/migrate.mjs",
+    "db:verify-rls": "node scripts/verify-rls.mjs",
+    "db:migrate:local": "wrangler d1 migrations apply learn-mcp-step-13-auth --local"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "^1.7.28",
+    "@better-auth/mcp": "^1.7.28",
+    "@better-auth/oauth-provider": "^1.7.28",
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "0.34.1",
+    "better-auth": "^1.7.28",
+    "pg": "8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.5.4"
+  },
+  "devDependencies": {
+    "@better-auth/cli": "^1.4.22",
+    "@cloudflare/vitest-plugin": "1.9.2",
+    "@types/node": "24.10.4",
+    "@types/pg": "8.15.6",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.4",
+    "better-sqlite3": "^12.11.1",
+    "esbuild": "^0.28.2",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.168.0"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true
+  }
+}

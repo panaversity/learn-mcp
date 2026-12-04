@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-02",
+  "main": "src/index.ts",
+  // Set to the day this step was created. No nodejs_compat flag:
+  // Node.js compatibility is on by default from 2026-08-04.
+  "compatibility_date": "2026-11-27",
+  "observability": {
+    "enabled": true
+  },
+  // The notes live in Workers KV, not in the Worker's memory: Cloudflare may
+  // run many copies of this Worker, and each copy would otherwise keep its own
+  // notes and lose them when it is recycled.
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      // Placeholder that works for `npm run dev` and `npm test` (local storage).
+      // Before you deploy, run `npx wrangler kv namespace create NOTES` and
+      // paste the id it prints here.
+      "id": "0ae05b5a3c7a49b087aeabe2d38d7d76"
+    }
+  ]
+}

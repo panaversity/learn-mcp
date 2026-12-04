@@ -1,0 +1,182 @@
+name: CI and release
+
+# Step 18's pipeline. It extends the step 17 test workflow into a release path:
+#
+#   test  ->  deploy staging  ->  evals against staging  ->  approve  ->  deploy production  ->  smoke test
+#
+# Nothing is deployed until you turn it on. Cloudflare and Anthropic secrets stay
+# out of the repository, and the deploy jobs only run when the repository
+# variable DEPLOY_ENABLED is "true" (Settings -> Secrets and variables ->
+# Actions -> Variables). Until then the workflow runs the tests and stops, which
+# is exactly what a fork should do on every push.
+#
+# What to set in the repository:
+#   Secrets:   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID,
+#              ANTHROPIC_API_KEY, MCP_EVAL_TOKEN
+#   Variables: DEPLOY_ENABLED=true, STAGING_MCP_URL, PRODUCTION_URL,
+#              EVAL_MIN_PASS_RATE (optional, 0.9 by default)
+#   Environments: "staging" and "production" (add required reviewers to
+#              "production" so the last job waits for a human).
+#
+# The Worker's own secrets (BETTER_AUTH_SECRET, CONFIRMATION_SECRET) are set per
+# environment with `wrangler secret put <NAME> --env staging` and
+# `wrangler secret put <NAME>`, not here: they belong to the Worker, not to CI.
+
+on:
+  push:
+    branches: [main, step09-main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (${{ matrix.step }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        step: [step-17-testing-and-observability, step-18-deploy-and-test]
+    defaults:
+      run:
+        working-directory: ${{ matrix.step }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ${{ matrix.step }}/package-lock.json
+      - run: npm ci
+      - run: npm run build:widgets
+      # Tests never open a database connection (the tools' Database is stubbed),
+      # but Wrangler still wants a local Hyperdrive string at startup.
+      - run: npm run typecheck
+        env:
+          CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE: postgresql://test:test@localhost:5432/test
+      - run: npm test
+        env:
+          CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE: postgresql://test:test@localhost:5432/test
+
+  deploy-staging:
+    name: Deploy staging
+    needs: test
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: ${{ vars.STAGING_MCP_URL }}
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - run: npm run build:widgets
+      - name: Deploy to the staging environment
+        run: npx wrangler deploy --env staging
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # The discovery documents are what MCP clients read before they can sign
+      # in, so a 404 here is the failure users report as "could not connect".
+      - name: Check the server answers
+        run: |
+          set -euo pipefail
+          base="${STAGING_URL%/}"
+          for path in /version /.well-known/oauth-protected-resource/mcp; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$base$path")
+            echo "$path -> $code"
+            [ "$code" = "200" ] || exit 1
+          done
+          # /mcp must be closed to anonymous callers.
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$base/mcp")
+          echo "/mcp -> $code"
+          [ "$code" = "401" ] || exit 1
+        env:
+          STAGING_URL: ${{ vars.STAGING_MCP_URL }}
+
+  evals-staging:
+    name: Evals against staging (release gate)
+    needs: deploy-staging
+    if: needs.deploy-staging.result == 'success'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # scripts/evals.mjs uses only the Node standard library, so no install.
+      - name: Run the eval set through the Claude API
+        run: node scripts/evals.mjs
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MCP_SERVER_URL: ${{ vars.STAGING_MCP_URL }}
+          MCP_AUTH_TOKEN: ${{ secrets.MCP_EVAL_TOKEN }}
+      - name: Gate the release on the pass rate
+        run: node scripts/eval-gate.mjs
+        env:
+          EVAL_MIN_PASS_RATE: ${{ vars.EVAL_MIN_PASS_RATE || '0.9' }}
+      - name: Keep the eval results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: step-18-deploy-and-test/evals/results.json
+          if-no-files-found: ignore
+
+  deploy-production:
+    name: Deploy production (needs approval)
+    needs: evals-staging
+    if: needs.evals-staging.result == 'success'
+    runs-on: ubuntu-latest
+    # Required reviewers on this environment turn the job into a manual
+    # approval: the release waits for a person after the evals pass.
+    environment:
+      name: production
+      url: ${{ vars.PRODUCTION_URL }}
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - run: npm run build:widgets
+      - name: Deploy to production
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Smoke test production
+        run: |
+          set -euo pipefail
+          base="${PRODUCTION_URL%/}"
+          curl -fsS "$base/version" | tee version.json
+          grep -q '"environment":"production"' version.json
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$base/mcp")
+          echo "/mcp -> $code"
+          [ "$code" = "401" ] || exit 1
+        env:
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}

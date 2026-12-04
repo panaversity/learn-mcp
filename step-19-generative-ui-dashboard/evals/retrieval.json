@@ -1,0 +1,91 @@
+{
+  "description": "Twelve questions, six per company. Five per company the policies answer, and one they do not, which must abstain. `npm run eval:retrieval` runs this set with the deterministic embedder, so CI needs no network; the same set can be run with the real bge-m3 model by setting EMBEDDER=workers-ai.",
+  "threshold": 0.4,
+  "top": 3,
+  "questions": [
+    {
+      "id": "standard-1",
+      "company": "A",
+      "tier": "standard",
+      "question": "Can I give a new customer a discount on their first order?",
+      "expect": { "document_id": "discounts", "line": 1 }
+    },
+    {
+      "id": "standard-2",
+      "company": "A",
+      "tier": "standard",
+      "question": "A customer orders 300 units, what volume discount do they get?",
+      "expect": { "document_id": "discounts", "line": 3 }
+    },
+    {
+      "id": "standard-3",
+      "company": "A",
+      "tier": "standard",
+      "question": "Someone opened the box and wants a refund, what restocking fee applies?",
+      "expect": { "document_id": "returns", "line": 2 }
+    },
+    {
+      "id": "standard-4",
+      "company": "A",
+      "tier": "standard",
+      "question": "How long does a customer have to pay a standard invoice?",
+      "expect": { "document_id": "credit-terms", "line": 1 }
+    },
+    {
+      "id": "standard-5",
+      "company": "A",
+      "tier": "standard",
+      "question": "An invoice is 50 days overdue, can we suspend their credit terms?",
+      "expect": { "document_id": "credit-terms", "line": 5 }
+    },
+    {
+      "id": "standard-6",
+      "company": "A",
+      "tier": "standard",
+      "question": "What is our policy on parental leave for warehouse staff?",
+      "expect": "abstain"
+    },
+    {
+      "id": "enterprise-1",
+      "company": "B",
+      "tier": "enterprise",
+      "question": "What discount can a brand new customer get on their very first order?",
+      "expect": { "document_id": "discounts", "line": 1 }
+    },
+    {
+      "id": "enterprise-2",
+      "company": "B",
+      "tier": "enterprise",
+      "question": "Is shipping or installation ever discounted on a large order?",
+      "expect": { "document_id": "discounts", "line": 4 }
+    },
+    {
+      "id": "enterprise-3",
+      "company": "B",
+      "tier": "enterprise",
+      "question": "Are faulty goods charged a restocking fee under the warranty?",
+      "expect": { "document_id": "returns", "line": 3 }
+    },
+    {
+      "id": "enterprise-4",
+      "company": "B",
+      "tier": "enterprise",
+      "question": "Which customers can be approved for 60 day payment terms?",
+      "expect": { "document_id": "credit-terms", "line": 2 }
+    },
+    {
+      "id": "enterprise-5",
+      "company": "B",
+      "tier": "enterprise",
+      "question": "How much interest do we charge when a payment is late?",
+      "expect": { "document_id": "credit-terms", "line": 3 }
+    },
+    {
+      "id": "enterprise-6",
+      "company": "B",
+      "tier": "enterprise",
+      "question": "What is the process for hiring a new warehouse manager?",
+      "expect": "abstain"
+    }
+  ]
+}

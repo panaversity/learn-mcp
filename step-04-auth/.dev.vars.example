@@ -1,0 +1,5 @@
+# Local development only. Copy this file to .dev.vars (never committed) and
+# fill it in. Deployed Workers get the same names from `wrangler secret put`
+# (the secret) and from `vars` in wrangler.jsonc (the URL).
+BETTER_AUTH_SECRET="generate one with: openssl rand -base64 32"
+BETTER_AUTH_URL="http://localhost:8787"

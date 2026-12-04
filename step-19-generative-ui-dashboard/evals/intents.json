@@ -1,0 +1,140 @@
+{
+  "_comment": "Step 19's eval set: 20 realistic prompts, each with the tool and widget a person should see. Run with `npm run evals` (needs ANTHROPIC_API_KEY, MCP_SERVER_URL and MCP_AUTH_TOKEN), or `EVAL_SET=intents npm run evals` for just this set. Widget checks are best-effort: they depend on the client returning the ui:// resource in the connector result.",
+  "prompts": [
+    {
+      "id": "d01",
+      "prompt": "Open our sales dashboard.",
+      "expectedTool": "open_dashboard",
+      "expectedWidget": "dashboard",
+      "intent": "revenue_overview"
+    },
+    {
+      "id": "d02",
+      "prompt": "Show me how the business is doing this year.",
+      "expectedTool": "open_dashboard",
+      "expectedWidget": "dashboard",
+      "intent": "revenue_overview"
+    },
+    {
+      "id": "d03",
+      "prompt": "Put our revenue trend on a chart, month by month.",
+      "expectedTool": "open_dashboard",
+      "expectedWidget": "dashboard",
+      "intent": "sales_trend"
+    },
+    {
+      "id": "d04",
+      "prompt": "Are we growing? Show me the sales trend for the year.",
+      "expectedTool": "open_dashboard",
+      "expectedWidget": "dashboard",
+      "intent": "sales_trend"
+    },
+    {
+      "id": "d05",
+      "prompt": "Show me our best-selling products on a dashboard.",
+      "expectedTool": "open_dashboard",
+      "expectedWidget": "dashboard",
+      "intent": "top_products"
+    },
+    {
+      "id": "d06",
+      "prompt": "Which products earn us the most? I want to see the ranking.",
+      "expectedTool": "open_dashboard",
+      "expectedWidget": "dashboard",
+      "intent": "top_products"
+    },
+    {
+      "id": "d07",
+      "prompt": "Open a dashboard of our top customers.",
+      "expectedTool": "open_dashboard",
+      "expectedWidget": "dashboard",
+      "intent": "top_customers"
+    },
+    {
+      "id": "d08",
+      "prompt": "Who are our biggest customers? Show me a screen with them.",
+      "expectedTool": "open_dashboard",
+      "expectedWidget": "dashboard",
+      "intent": "top_customers"
+    },
+    {
+      "id": "d09",
+      "prompt": "Show me how revenue is split across product categories.",
+      "expectedTool": "open_dashboard",
+      "expectedWidget": "dashboard",
+      "intent": "category_mix"
+    },
+    {
+      "id": "d10",
+      "prompt": "Where are our customers? Break the sales down by city.",
+      "expectedTool": "open_dashboard",
+      "expectedWidget": "dashboard",
+      "intent": "city_breakdown"
+    },
+    {
+      "id": "d11",
+      "prompt": "Open the recent orders screen.",
+      "expectedTool": "open_dashboard",
+      "expectedWidget": "dashboard",
+      "intent": "recent_orders"
+    },
+    {
+      "id": "d12",
+      "prompt": "Show me our latest orders in a table.",
+      "expectedTool": "open_dashboard",
+      "expectedWidget": "dashboard",
+      "intent": "recent_orders"
+    },
+    {
+      "id": "d13",
+      "prompt": "Show me my draft order on a dashboard.",
+      "expectedTool": "open_dashboard",
+      "expectedWidget": "dashboard",
+      "intent": "draft_order"
+    },
+    {
+      "id": "d14",
+      "prompt": "How is my last bulk import going? Show me the import dashboard.",
+      "expectedTool": "open_dashboard",
+      "expectedWidget": "dashboard",
+      "intent": "import_status"
+    },
+    {
+      "id": "d15",
+      "prompt": "Show me the status of our year-end report.",
+      "expectedTool": "open_dashboard",
+      "expectedWidget": "dashboard",
+      "intent": "report_status"
+    },
+    {
+      "id": "d16",
+      "prompt": "What is in my draft right now?",
+      "expectedTool": "view_draft",
+      "expectedWidget": null
+    },
+    {
+      "id": "d17",
+      "prompt": "I want to place an order. Open the form for me.",
+      "expectedTool": "open_order_form",
+      "expectedWidget": "order-form"
+    },
+    {
+      "id": "d18",
+      "prompt": "Give me the exact revenue for March 2026.",
+      "expectedTool": "get_sales_summary",
+      "expectedWidget": "sales-chart"
+    },
+    {
+      "id": "d19",
+      "prompt": "Show me the ten newest orders with their totals.",
+      "expectedTool": "list_orders",
+      "expectedWidget": "orders-table"
+    },
+    {
+      "id": "d20",
+      "prompt": "Check my latest bulk import and tell me which rows failed.",
+      "expectedTool": "get_import_status",
+      "expectedWidget": null
+    }
+  ]
+}

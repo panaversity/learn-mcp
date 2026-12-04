@@ -1,0 +1,103 @@
+{
+<<<<<<< Updated upstream
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-04",
+  "main": "src/index.ts",
+  // Set to the day this step was created. No nodejs_compat flag:
+  // Node.js compatibility is on by default from 2026-08-04.
+  "compatibility_date": "2026-11-28",
+  "observability": {
+    "enabled": true
+  },
+  // Zod 4 ships both "zod" and "zod/v4" entry points. Wrangler's bundler would
+  // inline the library twice if both are used (Better Auth uses one, the MCP
+  // SDK the other) and its lazy class initialisation then runs out of order.
+  // One entry point, one copy.
+  "alias": {
+    "zod/v4": "zod"
+  },
+  // Public origin of this Worker. Better Auth uses it for cookies, redirects and
+  // the MCP resource identifier (${BETTER_AUTH_URL}/mcp). Change it if you
+  // deploy under another name; the secret never goes in this file.
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-04.taha12ok-mcp.workers.dev"
+  },
+  // The notes live in Workers KV, not in the Worker's memory: Cloudflare may
+  // run many copies of this Worker, and each copy would otherwise keep its own
+  // notes and lose them when it is recycled.
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      // The namespace step 02 already created, so the notes saved there show up
+      // here too. Run `npx wrangler kv namespace create NOTES` and paste its id
+      // here instead if you want this step to have its own namespace.
+      "id": "0ae05b5a3c7a49b087aeabe2d38d7d76"
+    }
+  ],
+  // Auth data only: users, sessions, OAuth clients and companies. Business data
+  // moves to Neon in step 05.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      // Create it once with: npx wrangler d1 create learn-mcp-step-04-auth
+      // then paste the database_id Wrangler prints into the next line.
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "ac78c079-5f06-480e-a23b-31b93833b7ad",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
+=======
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "learn-mcp-step-04",
+	"main": "src/index.ts",
+	// Set to the day this step was created. No nodejs_compat flag:
+	// Node.js compatibility is on by default from 2026-08-04.
+	"compatibility_date": "2026-11-28",
+	"observability": {
+		"enabled": true
+	},
+	// Zod 4 ships both "zod" and "zod/v4" entry points. Wrangler's bundler would
+	// inline the library twice if both are used (Better Auth uses one, the MCP
+	// SDK the other) and its lazy class initialisation then runs out of order.
+	// One entry point, one copy.
+	"alias": {
+		"zod/v4": "zod"
+	},
+	// Public origin of this Worker. Better Auth uses it for cookies, redirects and
+	// the MCP resource identifier (${BETTER_AUTH_URL}/mcp). Change it if you
+	// deploy under another name; the secret never goes in this file.
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-04.taha12ok-mcp.workers.dev"
+	},
+	// The notes live in Workers KV, not in the Worker's memory: Cloudflare may
+	// run many copies of this Worker, and each copy would otherwise keep its own
+	// notes and lose them when it is recycled.
+	"kv_namespaces": [
+		{
+			"binding": "NOTES",
+			// The namespace step 02 already created, so the notes saved there show up
+			// here too. Run `npx wrangler kv namespace create NOTES` and paste its id
+			// here instead if you want this step to have its own namespace.
+			"id": "0ae05b5a3c7a49b087aeabe2d38d7d76"
+		}
+	],
+	// Auth data only: users, sessions, OAuth clients and companies. Business data
+	// moves to Neon in step 05.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			// Create it once with: npx wrangler d1 create learn-mcp-step-04-auth
+			// then paste the database_id Wrangler prints into the next line.
+			"database_name": "learn-mcp-step-04-auth",
+			"database_id": "00000000-0000-0000-0000-000000000000",
+			"migrations_dir": "migrations"
+		},
+		{
+			"binding": "learn_mcp_step_04_auth",
+			"database_name": "learn-mcp-step-04-auth",
+			"database_id": "ac78c079-5f06-480e-a23b-31b93833b7ad"
+		}
+	]
+}
+>>>>>>> Stashed changes
