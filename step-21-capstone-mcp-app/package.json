@@ -1,0 +1,31 @@
+{
+  "name": "stockroom-inventory-mcp",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "npm run build:ui && wrangler deploy",
+    "typecheck": "npm run build:ui && tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "build:ui": "esbuild src/ui/app.ts --bundle --format=esm --target=es2022 --outfile=src/ui/dist/app.txt && esbuild src/ui/auth-flow.ts --bundle --format=esm --target=es2022 --outfile=src/ui/dist/auth-flow.txt",
+    "auth:generate": "npx auth@latest generate --config ./src/auth.schema.ts --output ./d1/migrations/0001_auth_schema.sql --yes"
+  },
+  "dependencies": {
+    "@better-auth/mcp": "^1.7.29",
+    "@better-auth/oauth-provider": "^1.7.29",
+    "@neondatabase/serverless": "^1.0.2",
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "^0.34.1",
+    "better-auth": "^1.7.29",
+    "zod": "^4.1.12",
+    "@modelcontextprotocol/ext-apps": "2.0.4"
+  },
+  "devDependencies": {
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.45.0",
+    "@types/node": "^22.19.0",
+    "esbuild": "^0.25.12"
+  }
+}
