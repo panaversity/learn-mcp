@@ -1,3 +1,5 @@
+Live MCP endpoint: https://learn-mcp-step-01.bashartc14.workers.dev/mcp
+
 # Step 01 notes
 
 Run these commands from this folder.
@@ -48,4 +50,8 @@ Then publish the Worker. The `deploy` script in `package.json` runs `wrangler de
 npm run deploy
 ```
 
-Wrangler prints the deployed Worker URL (for this project it is `https://learn-mcp-step-01.bashartc14.workers.dev`). Add `/mcp` to that URL to get the MCP endpoint: `https://learn-mcp-step-01.bashartc14.workers.dev/mcp`.
+Wrangler prints the deployed Worker URL. Add `/mcp` to it to get the MCP endpoint shown at the top of this file.
+
+I learned that Wrangler publishes the Worker and its `/mcp` path is the URL clients connect to.
+The hard part was finding the right connection and deployment steps; I got past it by checking the client instructions and following Wrangler's login and deploy prompts.
+Next, I will learn how to design more useful MCP tools for Stockroom.
