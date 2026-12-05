@@ -41,8 +41,8 @@
 	"vars": {
 		"BETTER_AUTH_URL": "https://learn-mcp-step-20.taha12ok-mcp.workers.dev",
 		"ENVIRONMENT": "production",
-		"STRIPE_PRICE_PRO": "price_1UJjzwJ5ABanyMQHA7jFELPG",
-		"STRIPE_PRICE_TEAM": "price_1UJk0J15ABanyMQHv8BCFfk"
+		"STRIPE_PRICE_PRO": "prod_Vkpf49Yw18wJW8",
+		"STRIPE_PRICE_TEAM": "prod_VkpgiTnCGjMb0y"
 	},
 	// The widgets are built to widgets/dist/*.html (self-contained pages with
 	// React already inside, because the iframe's CSP blocks CDN scripts). This
