@@ -221,8 +221,8 @@
 			"vars": {
 				"BETTER_AUTH_URL": "https://learn-mcp-step-20-staging.taha12ok-mcp.workers.dev",
 				"ENVIRONMENT": "staging",
-				"STRIPE_PRICE_PRO": "",
-				"STRIPE_PRICE_TEAM": ""
+				"STRIPE_PRICE_PRO": "price_1UjJzwJ5ABanyMQHA7jFELPG",
+				"STRIPE_PRICE_TEAM": "price_1UjK0lJ5ABanyMQHv8BCFfck"
 			},
 			"observability": {
 				"enabled": true,
