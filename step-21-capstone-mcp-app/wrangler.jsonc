@@ -1,0 +1,165 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	// Step 21. The top-level config is the PRODUCTION Worker. `env.staging`
+	// below is the same product on its own name and its own bindings.
+	//
+	// Named deployments (Wrangler environments) are how you run one codebase in
+	// more than one place. Bindings and `vars` are NOT inherited by an
+	// environment (Cloudflare docs: "Non-inheritable keys"), so everything the
+	// staging Worker needs is listed again inside `env.staging`.
+	"name": "learn-mcp-step-21",
+	"main": "src/index.ts",
+	// No nodejs_compat flag: Node.js compatibility is on by default from
+	// 2026-08-04.
+	"compatibility_date": "2026-11-30",
+	// Workers Logs and traces for every request. Look for the `AUDIT` lines for
+	// writes and the per-request JSON line for timing.
+	"observability": {
+		"enabled": true,
+		"head_sampling_rate": 1
+	},
+	// Zod 4 ships both "zod" and "zod/v4" entry points. Wrangler's bundler would
+	// inline the library twice if both are used, and its lazy class
+	// initialisation then runs out of order. One entry point, one copy.
+	"alias": {
+		"zod/v4": "zod"
+	},
+	// Public origin of this Worker. Better Auth uses it for cookies, redirects and
+	// the MCP resource identifier (${BETTER_AUTH_URL}/mcp).
+	//
+	// ENVIRONMENT is only reported by GET /version, so you can tell staging and
+	// production apart from a URL.
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-21.taha12ok-mcp.workers.dev",
+		"ENVIRONMENT": "production"
+	},
+	// The widgets are built to widgets/dist/*.html (self-contained pages with
+	// React already inside, because the iframe's CSP blocks CDN scripts). This
+	// rule makes Wrangler import them as strings, so the Worker carries them and
+	// serves them only as ui:// resources. The second rule does the same for the
+	// skill's SKILL.md, so the file in the repository is the file served.
+	"rules": [
+		{
+			"type": "Text",
+			"globs": [
+				"**/*.html"
+			],
+			"fallthrough": true
+		},
+		{
+			"type": "Text",
+			"globs": [
+				"**/*.md"
+			],
+			"fallthrough": true
+		}
+	],
+	// Which release is live. Cloudflare fills this in on every deploy, and
+	// GET /version prints it.
+	"version_metadata": {
+		"binding": "CF_VERSION_METADATA"
+	},
+	// Hyperdrive pools and warms Postgres connections for the Worker, so many
+	// short tool calls do not use up Neon's connections.
+	//
+	// A capstone of your own should have its own Neon project or branch:
+	//   npx wrangler hyperdrive create stockroom-inventory --connection-string="postgresql://...new branch..."
+	// and paste the id below and inside `env.staging`.
+	//
+	// Query caching is off on purpose: a cached result is keyed by the SQL, not by
+	// the company set for the transaction, so a cache could hand one company
+	// another company's rows. Turn it off once with:
+	//   npx wrangler hyperdrive update <id> --caching-disabled
+	//
+	// For local development, put the dev branch in .dev.vars as
+	//   CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE="postgresql://..."
+	// so the string never lands in this committed file.
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "c94de0d9c13540fd96f77025b2ffc93d"
+		}
+	],
+	// D1 holds auth data only. This is the bootcamp's auth database, so the
+	// account you already signed in with works here too. For a database of its
+	// own (the step 21 README suggests one):
+	//   npx wrangler d1 create learn-mcp-step-21-auth
+	// then paste the id, and apply the migration with `--remote`.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "learn-mcp-step-17-auth",
+			"database_id": "46153181-e685-4bd1-8970-467a573791c9",
+			"migrations_dir": "migrations"
+		}
+	],
+	// Step 21 extra (Durable Objects): one object per signed-in user, holding the
+	// purchase-order draft and an exact write-call counter.
+	//
+	// The `migrations` block is what creates the classes in Cloudflare's
+	// namespaces; never edit an existing tag, add a new one when a class is added.
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "USER_STATE",
+				"class_name": "UserState"
+			}
+		]
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_sqlite_classes": [
+				"UserState"
+			]
+		}
+	],
+	// -------------------------------------------------------------------------
+	// STAGING: the same code, deployed beside production and tested first.
+	//
+	//   npm run deploy:staging
+	//   npx wrangler secret put BETTER_AUTH_SECRET --env staging
+	//   npx wrangler secret put CONFIRMATION_SECRET --env staging
+	//
+	// A real setup gives staging its own Neon branch and D1 database. This
+	// bootcamp reuses the demo ones so sample data is there to test with.
+	// -------------------------------------------------------------------------
+	"env": {
+		"staging": {
+			"name": "learn-mcp-step-21-staging",
+			"vars": {
+				"BETTER_AUTH_URL": "https://learn-mcp-step-21-staging.taha12ok-mcp.workers.dev",
+				"ENVIRONMENT": "staging"
+			},
+			"observability": {
+				"enabled": true,
+				"head_sampling_rate": 1
+			},
+			"version_metadata": {
+				"binding": "CF_VERSION_METADATA"
+			},
+			"hyperdrive": [
+				{
+					"binding": "HYPERDRIVE",
+					"id": "c94de0d9c13540fd96f77025b2ffc93d"
+				}
+			],
+			"d1_databases": [
+				{
+					"binding": "DB",
+					"database_name": "learn-mcp-step-17-auth",
+					"database_id": "46153181-e685-4bd1-8970-467a573791c9",
+					"migrations_dir": "migrations"
+				}
+			],
+			"durable_objects": {
+				"bindings": [
+					{
+						"name": "USER_STATE",
+						"class_name": "UserState"
+					}
+				]
+			}
+		}
+	}
+}

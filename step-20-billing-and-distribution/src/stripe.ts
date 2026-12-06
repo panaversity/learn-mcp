@@ -89,10 +89,27 @@ export async function createCheckoutSession(
   });
 
   if (!response.ok) {
-    // Never echo Stripe's body: it can contain a fragment of the key or of the
-    // customer's details. The status is enough to act on.
+    // Stripe answers a bad request with a small error object that names the
+    // offending parameter and the reason, for example "No such price" or
+    // "This price does not support recurring payments". That reason is what
+    // tells you what to fix, so it is passed on; nothing here contains the key
+    // or card details. Without it, every 400 looks the same.
+    let detail = "";
+    try {
+      const body = (await response.json()) as {
+        error?: { code?: string; message?: string; param?: string };
+      };
+      const parts = [
+        body.error?.message,
+        body.error?.param ? `parameter ${body.error.param}` : undefined,
+        body.error?.code,
+      ].filter((part): part is string => Boolean(part));
+      if (parts.length > 0) detail = ` Stripe said: ${parts.join(" — ")}.`;
+    } catch {
+      // Not JSON, so the status alone has to do.
+    }
     throw new Error(
-      `Stripe refused to create a checkout session (HTTP ${response.status}). Check that the secret key is a test-mode key and that both price ids belong to the same test-mode account.`,
+      `Stripe refused to create a checkout session (HTTP ${response.status}).${detail} Check that the secret key is a test-mode key and that both price ids belong to the same test-mode account.`,
     );
   }
 
