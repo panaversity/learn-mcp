@@ -109,7 +109,8 @@ every count has a history and two writes cannot overwrite each other.
 ```bash
 cd step-21-capstone-mcp-app
 npm ci
-cp .dev.vars.example .dev.vars      # fill in the secrets and the Neon branch
+cp .dev.vars.example .dev.vars      # secrets + this step's own Neon branch (not step 20's:
+                                    # the capstone has its own tables, including products)
 npm run db:migrate                  # creates the six tables, policies and view
 npm run db:verify-rls               # proves the policies against the live branch
 npm run dev                         # local Worker on http://localhost:8787
