@@ -56,7 +56,7 @@ every count has a history and two writes cannot overwrite each other.
 | Business data, 3NF | `db/migrations/0001_inventory.sql` |
 | Screens chosen from intent | `stock-table`, `reorder-form`, `po-card`, `inventory-dashboard` (5 intents) |
 | Safe against attack | token audience/issuer checks, role checks server-side, HMAC-sealed confirmation on `adjust_stock`, untrusted data marked in skills |
-| Proven and observable | 27 tests, structured request logs, `AUDIT` lines, `/version` |
+| Proven and observable | 29 tests, structured request logs, `AUDIT` lines, `/version` |
 | Production | staging + production Wrangler environments, release/rollback in section 7 |
 | A price | section 8 |
 
@@ -180,9 +180,9 @@ companies the same infrastructure is still under $100 a month.
 ## 9. Screens
 
 Preview renders committed in this folder: `widgets/preview-stock-table.png`,
-`widgets/preview-reorder-form.png`, `widgets/preview-po-card.png` and
-`widgets/preview-dashboard.png`, built from sample payloads with
-`npm run preview:widgets`. The submission screenshots are `claude.png` and
+`widgets/preview-reorder-form.png`, `widgets/preview-po-card.png`,
+`widgets/preview-dashboard.png` and `widgets/preview-dashboard-dark.png` (the
+dark theme), built from sample payloads with `npm run preview:widgets`. The submission screenshots are `claude.png` and
 `chatgpt.png`, each showing at least three different screens chosen from intent.
 
 ## 10. Known limits
