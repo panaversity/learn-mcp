@@ -77,7 +77,7 @@
 	"hyperdrive": [
 		{
 			"binding": "HYPERDRIVE",
-			"id": "c94de0d9c13540fd96f77025b2ffc93d"
+			"id": "68c875c4da7d47db8bf1156b4a4f6252"
 		}
 	],
 	// D1 holds auth data only. This is the bootcamp's auth database, so the
