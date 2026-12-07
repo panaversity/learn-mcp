@@ -604,7 +604,7 @@ export async function seedDemoInventory(
         supplierIds.get(product.supplier) ?? null,
       ],
     );
-    if (!row) continue;
+    if (product.onHand <= 0) continue; // the ledger rejects zero-quantity movements
 
     // Two movements per product: the opening count, then a week of sales. The
     // ledger, not a starting_stock column, is where the number comes from.
