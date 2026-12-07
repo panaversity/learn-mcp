@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
+import type { Query } from "../src/db";
 import {
   DASHBOARD_INTENTS,
   DASHBOARD_INTENT_GUIDE,
   formatRows,
+  seedDemoInventory,
   statusFor,
   suggestedQuantity,
 } from "../src/inventory";
@@ -51,6 +53,53 @@ describe("formatRows", () => {
 
   it("says so when there is nothing to show", () => {
     expect(formatRows([])).toBe("No rows matched.");
+  });
+});
+
+describe("the demo inventory", () => {
+  /**
+   * The seed used to write a zero-quantity movement for a product with nothing
+   * on hand, which the ledger rejects (check quantity <> 0). Its transactions are
+   * not covered by the other tests, so the rule is pinned here: a movement is
+   * only written when there is a real number to write.
+   */
+  const recordSeed = async () => {
+    const movements: { sku: string; quantity: number }[] = [];
+    let currentSku = "";
+
+    const query = (async (text: string, params: unknown[] = []) => {
+      if (/count\(\*\)::int as products/.test(text)) return [{ products: 0 }];
+      if (/insert into public\.suppliers/.test(text)) return [{ id: `supplier-${String(params[1])}` }];
+      if (/insert into public\.products/.test(text)) {
+        currentSku = String(params[1]);
+        return [{ id: `product-${currentSku}` }];
+      }
+      if (/insert into public\.stock_movements/.test(text)) {
+        movements.push({ sku: currentSku, quantity: Number(params[2]) });
+        return [];
+      }
+      throw new Error(`unexpected query: ${text}`);
+    }) as unknown as Query;
+
+    const result = await seedDemoInventory(query, "org_stockroom", "user_ali");
+    return { result, movements };
+  };
+
+  it("never writes a zero-quantity movement", async () => {
+    const { result, movements } = await recordSeed();
+
+    expect(result.created).toBe(true);
+    expect(movements.length).toBeGreaterThan(0);
+    expect(movements.filter((movement) => movement.quantity === 0)).toEqual([]);
+  });
+
+  it("writes no movement for a product seeded with nothing on hand", async () => {
+    const { movements } = await recordSeed();
+
+    // ENV-DLX-50 is the one demo product with 0 on hand: its count is the sum
+    // of no rows, so it must not get an opening count or a sales movement.
+    expect(movements.some((movement) => movement.sku === "ENV-DLX-50")).toBe(false);
+    expect(movements.some((movement) => movement.sku === "PAP-A4-500")).toBe(true);
   });
 });
 

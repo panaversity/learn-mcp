@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createMcpHandler } from "agents/mcp/server";
 import type { Auth } from "../src/auth";
-import type { Database } from "../src/db";
+import type { Database, Query } from "../src/db";
 import type { Identity } from "../src/identity";
 import { createStockroomServer } from "../src/index";
 import { memoryUserState } from "./memory-state";
@@ -29,6 +29,29 @@ const stubDb: Database = {
   },
 };
 
+/** Two suppliers, so a test can check that their ids reach the model. */
+const supplierRows = [
+  {
+    supplier_id: "3f1c2b9e-0c4a-4f8e-9b7d-1a2b3c4d5e6f",
+    name: "Northwind Paper Co.",
+    email: "orders@northwind-paper.example",
+    lead_time_days: 4,
+    terms: "Net 30",
+  },
+  {
+    supplier_id: "7a8b9c0d-1e2f-4a3b-8c5d-6e7f80912a3b",
+    name: "Harbor Fasteners",
+    email: "sales@harbor-fasteners.example",
+    lead_time_days: 2,
+    terms: "Net 15",
+  },
+];
+
+const suppliersDb: Database = {
+  forTenant: async (orgId, work) =>
+    work({ orgId, query: (async () => supplierRows) as unknown as Query }),
+};
+
 const env = {
   BETTER_AUTH_URL: "http://localhost:8787",
   CONFIRMATION_SECRET: "test-confirmation-secret",
@@ -42,12 +65,12 @@ const identity = (role: string): Identity => ({
   role,
 });
 
-async function call(method: string, params: unknown, role = "member", name = "") {
+async function call(method: string, params: unknown, role = "member", name = "", db: Database = stubDb) {
   const handler = createMcpHandler(() =>
     createStockroomServer({
       auth: stubAuth,
       identity: identity(role),
-      db: stubDb,
+      db,
       state: memoryUserState(),
       confirmation: { CONFIRMATION_SECRET: "test-confirmation-secret" },
     }),
@@ -175,6 +198,24 @@ describe("tools", () => {
     expect(body.result?.content?.[0]?.text).toContain("Confirmation required");
     expect(body.result?.structuredContent?.confirmation_required).toBe(true);
     expect(body.result?.structuredContent?.confirm_text).toBe("adjust stock");
+  });
+
+  it("shows each supplier's id in the text, so an order can use it", async () => {
+    // Before this, list_suppliers gave the name and terms but not the id that
+    // create_purchase_order requires, so the model had to guess one.
+    const body = await call(
+      "tools/call",
+      { name: "list_suppliers", arguments: {} },
+      "member",
+      "list_suppliers",
+      suppliersDb,
+    );
+    const text = body.result?.content?.[0]?.text ?? "";
+
+    expect(text).toContain("Supplier ID");
+    for (const supplier of supplierRows) {
+      expect(text).toContain(supplier.supplier_id);
+    }
   });
 
   it("refuses a confirmation token it did not sign", async () => {
