@@ -3,8 +3,8 @@
 Live MCP URL: `https://learn-mcp-step-21.taha12ok-mcp.workers.dev/mcp`
 (Live version: `https://learn-mcp-step-21.taha12ok-mcp.workers.dev/version`)
 
-Demo video (up to 3 minutes): _add the link here_
-Project defence recording (up to 10 minutes): _add the link here_
+Demo video (up to 3 minutes): _not recorded yet — add the link here before submitting_
+Project defence recording (up to 10 minutes): https://drive.google.com/file/d/1lakMQHIJ8XfzcMVr6oF3MNbDRZkYnwCw/view?usp=sharing
 
 ## 1. What this product is
 
@@ -56,7 +56,7 @@ every count has a history and two writes cannot overwrite each other.
 | Business data, 3NF | `db/migrations/0001_inventory.sql` |
 | Screens chosen from intent | `stock-table`, `reorder-form`, `po-card`, `inventory-dashboard` (5 intents) |
 | Safe against attack | token audience/issuer checks, role checks server-side, HMAC-sealed confirmation on `adjust_stock`, untrusted data marked in skills |
-| Proven and observable | 29 tests, structured request logs, `AUDIT` lines, `/version` |
+| Proven and observable | 32 tests, structured request logs, `AUDIT` lines, `/version` |
 | Production | staging + production Wrangler environments, release/rollback in section 7 |
 | A price | section 8 |
 
@@ -127,26 +127,48 @@ and each gets its own catalogue: that is the isolation demo.
 ## 6. Evaluation (to record after the live run)
 
 Twenty-five realistic prompts from a stockroom worker and a manager, with the
-tool and screen expected. Record the result in each client. Examples:
+tool and screen expected. The three result columns are filled in after the live
+run in each client; until then they say **not run yet**.
 
-| Prompt | Expected tool | Screen |
-| --- | --- | --- |
-| "What's running low?" | `open_inventory_dashboard` (`low_stock`) | dashboard |
-| "How much A4 paper is left?" | `list_products` (search A4) | stock table |
-| "Show me everything in stock" | `list_products` | stock table |
-| "Why do we only have 4 boxes left?" | `get_stock` (BOX-M-25) | none (text + ledger) |
-| "Order what's low from Northwind" | `open_reorder_form` → `create_purchase_order` | reorder form → PO card |
-| "What does PO-… cost and who approved it?" | `get_purchase_order` | PO card |
-| "Approve that order" (manager) | `approve_purchase_order` | PO card |
-| "Approve that order" (member) | `approve_purchase_order` | refusal, no screen |
-| "The delivery arrived" | `receive_purchase_order` | PO card |
-| "Two reams were water damaged" | `adjust_stock` (confirmation) | none |
-| "What is the stockroom worth?" | `open_inventory_dashboard` (`stock_value`) | dashboard |
-| "What have we spent with each supplier?" | `open_inventory_dashboard` (`supplier_spend`) | dashboard |
-| "What are our reorder rules?" | `read_company_playbook` | none |
-| "Run the weekly reorder review" | skill + `reorder_suggestions` | reorder form |
+| Prompt | Expected tool | Screen | claude.ai | Claude Desktop | ChatGPT |
+| --- | --- | --- | --- | --- | --- |
+| "What's running low?" | `open_inventory_dashboard` (`low_stock`) | dashboard | not run yet | not run yet | not run yet |
+| "How much A4 paper is left?" | `list_products` (search A4) | stock table | not run yet | not run yet | not run yet |
+| "Show me everything in stock" | `list_products` | stock table | not run yet | not run yet | not run yet |
+| "What's out of stock?" | `list_products` (`below_reorder`) | stock table | not run yet | not run yet | not run yet |
+| "Why do we only have 4 boxes left?" | `get_stock` (BOX-M-25) | none (text + ledger) | not run yet | not run yet | not run yet |
+| "Which suppliers do we buy from?" | `list_suppliers` | none (text table) | not run yet | not run yet | not run yet |
+| "Who supplies the nitrile gloves and what are the terms?" | `list_suppliers` / `stockroom://suppliers` | none (text table) | not run yet | not run yet | not run yet |
+| "Order what's low from Northwind" | `open_reorder_form` → `create_purchase_order` | reorder form → PO card | not run yet | not run yet | not run yet |
+| "What does PO-… cost and who approved it?" | `get_purchase_order` | PO card | not run yet | not run yet | not run yet |
+| "Which orders are waiting for approval?" | `list_purchase_orders` (`pending_approval`) | none (text table) | not run yet | not run yet | not run yet |
+| "What did we order last month?" | `list_purchase_orders` | none (text table) | not run yet | not run yet | not run yet |
+| "Approve that order" (manager) | `approve_purchase_order` | PO card | not run yet | not run yet | not run yet |
+| "Approve that order" (member) | `approve_purchase_order` | refusal, no screen | not run yet | not run yet | not run yet |
+| "The delivery arrived" | `receive_purchase_order` | PO card | not run yet | not run yet | not run yet |
+| "Two reams were water damaged" | `adjust_stock` (confirmation) | none | not run yet | not run yet | not run yet |
+| "What is the stockroom worth?" | `open_inventory_dashboard` (`stock_value`) | dashboard | not run yet | not run yet | not run yet |
+| "What have we spent with each supplier?" | `open_inventory_dashboard` (`supplier_spend`) | dashboard | not run yet | not run yet | not run yet |
+| "Show me the order pipeline" | `open_inventory_dashboard` (`purchase_orders`) | dashboard | not run yet | not run yet | not run yet |
+| "Give me an overview of the stockroom" | `open_inventory_dashboard` (`overview`) | dashboard | not run yet | not run yet | not run yet |
+| "What are our reorder rules?" | `read_company_playbook` | none | not run yet | not run yet | not run yet |
+| "Set our reorder rules to order every Monday" (manager) | `update_company_playbook` | none | not run yet | not run yet | not run yet |
+| "Set our reorder rules to order every Monday" (member) | `update_company_playbook` | refusal, no screen | not run yet | not run yet | not run yet |
+| "Add 40 reams of A4 to my draft" | `save_po_draft` | none | not run yet | not run yet | not run yet |
+| "Show me the draft, then send it" | `view_po_draft` → `submit_po_draft` | PO card | not run yet | not run yet | not run yet |
+| "Run the weekly reorder review" | skill + `reorder_suggestions` | reorder form | not run yet | not run yet | not run yet |
+| "Load the demo inventory" (before the first run) | `load_demo_inventory` | none | not run yet | not run yet | not run yet |
 
-Results: _fill in after running in claude.ai, Claude Desktop and ChatGPT._
+That is 26 rows: 25 worker and manager questions plus the first-run setup call.
+Every result column still reads **not run yet**, because the clients have not been
+run against the live server since these fixes.
+
+Two extra checks that are not prompt rows, and their results:
+
+| Check | claude.ai | Claude Desktop | ChatGPT |
+| --- | --- | --- | --- |
+| Starter prompts appear (`weekly-stock-check`, `month-end-stock-valuation`) | not run yet | not run yet | not run yet |
+| Skills appear (`weekly-reorder-review`, `company-playbook`) | not run yet | not run yet | not run yet |
 
 ## 7. Release and rollback
 
@@ -183,8 +205,20 @@ companies the same infrastructure is still under $100 a month.
 Preview renders committed in this folder: `widgets/preview-stock-table.png`,
 `widgets/preview-reorder-form.png`, `widgets/preview-po-card.png`,
 `widgets/preview-dashboard.png` and `widgets/preview-dashboard-dark.png` (the
-dark theme), built from sample payloads with `npm run preview:widgets`. The submission screenshots are `claude.png` and
-`chatgpt.png`, each showing at least three different screens chosen from intent.
+dark theme), built from sample payloads with `npm run preview:widgets`.
+
+The submission screenshots show the screens appearing from intent, with the
+question that produced them visible and no email, token or key on screen:
+
+- `claude.png` — "What's running low?" → the low-stock dashboard.
+  `claude-2.png` — the stock table. `claude-3.png` — the purchase-order card that
+  "Order what's low from Northwind" created. Three different screens.
+- `chatgpt.png` and `chatgpt-2.png` — the stock table (two variants).
+  `chatgpt-3.png` — the purchase-order card. Two different screens so far; the
+  dashboard in ChatGPT is the third one still to capture.
+
+Each image is a single screen with its question, so the pair the form asks for
+(`claude.png`, `chatgpt.png`) is backed by the extra images beside it.
 
 ## 10. Known limits
 
@@ -196,3 +230,39 @@ dark theme), built from sample payloads with `npm run preview:widgets`. The subm
   pagination work above.
 - `approve_purchase_order` uses the token's role re-read per request, so a
   demotion takes effect on the next call, not on the next sign-in.
+- Auth data (users, companies, roles, OAuth clients) lives in the shared
+  `learn-mcp-step-17-auth` D1 database, not a step 21 database of its own as the
+  README suggests. That is deliberate here: it lets the account already signed in
+  work with this step, and it costs nothing to change later. Nothing business
+  related is in D1, so no company's stockroom data is shared by it.
+- The Durable Objects write limit covers the write tools; reads are cheap and
+  paginated but not rate-limited.
+
+## 11. Changes and fixes
+
+Written in the first person, because a defence asks what I changed and why.
+
+- **The demo inventory would not load for a product with nothing on hand.** The
+  seed wrote a `received` movement of 0 and a `sold` movement of 0 for a product
+  whose starting count was 0, and the ledger's `check (quantity <> 0)` rejected
+  the whole load. Now a product with nothing on hand gets no movements at all:
+  its count is the sum of no rows, which is 0. The rule is pinned by two tests in
+  `test/inventory.test.ts` that run the seed against a fake query and assert no
+  movement is 0 and that the out-of-stock demo product gets none.
+- **The reorder form picked a supplier before it had the supplier list.** The form
+  defaulted to the first supplier on its first render, which was `undefined` while
+  the widget waited for its payload, so Save could send an empty supplier and the
+  database answered with a raw error. It now selects the first real supplier in a
+  `useEffect` once the payload arrives, with a guard so it does not fight a choice
+  the person has made (`widgets/reorder-form.tsx`).
+- **`list_suppliers` did not return the supplier id.** The model was told to use
+  `supplier_id` on an order but the table only showed name, email, lead time and
+  terms. The id is now the first column of that table and is tested.
+- **A wrong supplier id reached the database as a raw error.** `supplier_id` is now
+  validated as a UUID with a message that says what to do instead
+  ("supplier_id must be the id from list_suppliers, not the supplier's name"), so a
+  name or a guess never gets to Postgres.
+- **The step 5 `.dev.vars` was tracked in git.** It is untracked now, and the
+  credentials it held are rotated: a file removed from tracking is still in the
+  repository's history. This is the one change that is not about features, and it
+  is the one that would have failed the step outright.
