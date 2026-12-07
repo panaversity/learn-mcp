@@ -8,7 +8,7 @@
  * computed on the server. The form starts from it and never recomputes prices:
  * the server prices the order from the catalogue when it saves.
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Screen } from "./_cards";
 import { WidgetStatus, companyOf, count, money, useWidget } from "./_shared";
@@ -41,6 +41,16 @@ function ReorderForm() {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+
+  // The payload arrives after the first render, so pick the supplier once it is here.
+  useEffect(() => {
+    if (items.length === 0 && suppliers.length === 0) return;
+    if (suppliers.some((s) => s.supplier_id === supplierId)) return;
+    const first = items[0]?.supplier_id ?? suppliers[0]?.supplier_id ?? "";
+    if (first === supplierId) return;
+    setSupplierId(first);
+    setQuantities(Object.fromEntries(items.map((item) => [item.sku, item.supplier_id === first ? item.suggested : 0])));
+  }, [items, suppliers, supplierId]);
 
   // Only this supplier's products are ordered together: one order is one document.
   const rows = useMemo(

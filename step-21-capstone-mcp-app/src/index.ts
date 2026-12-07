@@ -316,12 +316,14 @@ export function createStockroomServer({ auth, identity, db, state, confirmation 
                 markdown(
                   "Suppliers",
                   suppliers.map((supplier) => ({
+                    supplier_id: supplier.supplier_id,
                     name: supplier.name,
                     email: supplier.email || "—",
                     lead_time: `${supplier.lead_time_days} days`,
                     terms: supplier.terms || "—",
                   })),
                   [
+                    { key: "supplier_id", label: "Supplier ID" },
                     { key: "name", label: "Supplier" },
                     { key: "email", label: "Email" },
                     { key: "lead_time", label: "Lead time" },
@@ -472,7 +474,7 @@ export function createStockroomServer({ auth, identity, db, state, confirmation 
       description:
         "Write one purchase order to one supplier: products with quantities, in a single transaction. Prices come from the catalogue, never from the request, and the order starts as pending_approval, so a manager must approve it before it is sent. Get supplier_id from list_suppliers and SKUs from list_products or reorder_suggestions; do not guess them. If a supplier or SKU does not exist, nothing is saved and the error says what to do next.",
       inputSchema: z.object({
-        supplier_id: z.string().min(1).max(80).describe("The supplier the order goes to, from list_suppliers."),
+        supplier_id: z.uuid("supplier_id must be the id from list_suppliers, not the supplier's name").describe("The supplier the order goes to, from list_suppliers."),
         lines: z
           .array(
             z.object({
@@ -801,7 +803,7 @@ export function createStockroomServer({ auth, identity, db, state, confirmation 
       description:
         "Add or update one product in this user's draft purchase order, which survives between messages. Use it to build an order over several turns (\"add 40 reams of A4\", \"and 20 boxes of envelopes\") before anything is written. A draft holds one supplier: choosing a different supplier starts a new draft. Nothing is ordered until submit_po_draft.",
       inputSchema: z.object({
-        supplier_id: z.string().min(1).max(80).describe("The supplier for this draft order, from list_suppliers."),
+        supplier_id: z.uuid("supplier_id must be the id from list_suppliers, not the supplier's name").describe("The supplier for this draft order, from list_suppliers."),
         sku: z.string().min(1).max(60).describe("The product's SKU."),
         quantity: z.number().int().min(1).max(100000).describe("How many units. Sending the same SKU again replaces its quantity."),
       }),
