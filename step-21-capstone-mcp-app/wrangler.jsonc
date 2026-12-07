@@ -138,10 +138,12 @@
 			"version_metadata": {
 				"binding": "CF_VERSION_METADATA"
 			},
+			// Staging shares production's demo database in this bootcamp (the old
+			// sales id here has no step 21 tables). A real client gets its own branch.
 			"hyperdrive": [
 				{
 					"binding": "HYPERDRIVE",
-					"id": "c94de0d9c13540fd96f77025b2ffc93d"
+					"id": "537967b393eb479dbd9e8ac275cfd981"
 				}
 			],
 			"d1_databases": [
