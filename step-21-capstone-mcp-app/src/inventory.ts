@@ -452,24 +452,37 @@ export async function receivePurchaseOrder(
 
   for (const line of existing.lines) {
     const [product] = await query<Row>(
-      `select id from public.products where org_id = $1 and sku = $2`,
+      `select p.id,
+              coalesce((select sum(sm.quantity)::int
+                          from public.stock_movements sm
+                         where sm.org_id = p.org_id and sm.product_id = p.id), 0) as on_hand
+         from public.products p
+        where p.org_id = $1 and p.sku = $2`,
       [orgId, line.sku],
     );
     if (!product) {
       throw new InventoryError(`SKU ${line.sku} on ${existing.reference} no longer exists, so the delivery cannot be recorded. Nothing changed.`);
     }
-    await query(
-      `insert into public.stock_movements (org_id, product_id, kind, quantity, note, created_by)
-       values ($1, $2, 'received', $3, $4, $5)`,
-      [orgId, str(product.id), line.quantity, `Received on ${existing.reference}`, userId],
-    );
+      // The ledger rejects a zero movement (check quantity <> 0), so a product that
+    // starts out of stock gets no movements at all: its stock on hand is the sum
+    // of no rows, which the view reports as 0.
+    const onHand = num(product.on_hand);
+    if (onHand > 0) {
+      const soldThisWeek = Math.ceil(onHand * 0.2);
+      // Two movements per product: the opening count, then a week of sales. The
+      // ledger, not a starting_stock column, is where the number comes from.
+      await query(
+        `insert into public.stock_movements (org_id, product_id, kind, quantity, note, created_by)
+         values ($1, $2, 'received', $3, 'Opening count', $4)`,
+        [orgId, str(product.id), onHand + soldThisWeek, userId],
+      );
+      await query(
+        `insert into public.stock_movements (org_id, product_id, kind, quantity, note, created_by)
+         values ($1, $2, 'sold', $3, 'Sample week of sales', $4)`,
+        [orgId, str(product.id), -soldThisWeek, userId],
+      );
+    }
   }
-
-  await query(
-    `update public.purchase_orders set status = 'received', received_at = now()
-      where org_id = $1 and id = $2`,
-    [orgId, existing.po_id],
-  );
 
   const updated = await readPurchaseOrder(query, orgId, existing.po_id);
   if (!updated) throw new InventoryError("The order was received but could not be read back.");
@@ -591,7 +604,7 @@ export async function seedDemoInventory(
         supplierIds.get(product.supplier) ?? null,
       ],
     );
-    if (!row) continue;
+    if (product.onHand <= 0) continue; // the ledger rejects zero-quantity movements
 
     // Two movements per product: the opening count, then a week of sales. The
     // ledger, not a starting_stock column, is where the number comes from.
