@@ -1,44 +1,12 @@
 # 🏆 Official All Pakistan FDE and AI-Native Startup Founders Ranking
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/ranking-hero-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/ranking-hero-light.png">
-  <img src="assets/ranking-hero-light.png" alt="AI Examination Board. Official All Pakistan AI Talent Ranking: All Pakistan FDE and AI-Native Startup Founders Ranking. Pakistan’s proven AI builders for a global economy. Get deployed as an FDE, launch your AI-native startup, get hired. MCP Apps, Self Improving AI Workers, AI-Native Founders Academy, Universal AI Apps and AI-Native Unicorns, Certification Exams." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/ranking-hero-2026-12-08-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/ranking-hero-2026-12-08-light.png">
+  <img src="assets/ranking-hero-2026-12-08-light.png" alt="AI Examination Board. Official All Pakistan AI Talent Ranking: All Pakistan FDE and AI-Native Startup Founders Ranking. Pakistan’s proven AI builders for a global economy. Get deployed as an FDE, launch your AI-native startup, get hired. MCP Apps, Self Improving AI Workers, AI-Native Founders Academy, Universal AI Apps and AI-Native Unicorns, Certification Exams." width="100%">
 </picture>
 
-**Ranking snapshot: December 8, 2026, 1:35 PM (PKT).** Results from **The AI Examination Board**. **[Jump to the current ranking ↓](#current-ranking--ccdv-f-bootcamp-part-i)**
-
-## From proven capability to global opportunity
-
-Pakistan can become an exporter of AI products and services, not just a user of them. This merit-based ranking finds the builders who will make that happen: engineers who deploy AI for clients, and founders who build AI-native companies for global markets.
-
-**Your rank is evidence of what you can build. Your portfolio shows how you built it.**
-
-## What the ranking is for
-
-Panaversity will use this ranking to select Forward Deployed Engineers (FDEs) for deployment to its clients and AI-native startup founders whose companies it will work with.
-
-- **Get deployed as an FDE.** Build and deploy AI solutions that solve real client problems. Learn more in [How to Become a Forward Deployed Engineer](docs/becoming-an-fde.md).
-- **Launch your AI-native startup.** Turn domain expertise and AI engineering capability into products for global markets. Aim to build a company that can scale through AI Workers, potentially becoming a single-person AI-native unicorn.
-- **Get hired.** Demonstrate your practical capabilities to employers through assessed projects and public GitHub portfolios.
-
-**For employers, clients and startup partners:** use this directory to discover Pakistani AI talent. Every learner currently listed has built and deployed real AI products in a public GitHub repository. Each name links to the learner’s GitHub profile so you can inspect their work. Ranking is a starting point for selection, not a guarantee of employment, deployment, investment or commercial success.
-
-## What the ranking will be based on
-
-The ranking will bring together five areas of achievement:
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/ranking-five-areas-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/ranking-five-areas-light.png">
-  <img src="assets/ranking-five-areas-light.png" alt="Your path to the top of the ranking, through five areas: 1 MCP Apps (Part I bootcamp), 2 Self Improving AI Workers (Part II bootcamp), 3 AI-Native Founders Academy, 4 Certification Exams (Claude and Panaversity), 5 Universal AI Apps and AI-Native Unicorns (global markets)." width="100%">
-</picture>
-
-**Where the scores come from:** grades from [MCP Apps Part I](README.md), [Self Improving AI Workers Part II](https://github.com/panaversity/learn-self-improving-workers) and [The AI-Native Founders Academy](https://github.com/panaversity/learn-ai-native-startup); scores in Claude certification exams (such as CCDV-F) and Panaversity certification exams (such as PCDV-F); and, in the fifth area, Universal AI Apps deployed in global marketplaces and the AI-native businesses built around them.
-
-A single-person AI-native unicorn is an ambitious goal, not a promised outcome or a claim about anyone listed here.
-
-**Current scope:** only Part I has been graded so far, so the grades below are Part I grades. Results from the other areas will be added as they come in; how the areas are weighted will be published first.
+**Ranking snapshot: December 8, 2026, 1:35 PM (PKT).** Results from **The AI Examination Board**.
 
 ## Current ranking — CCDV-F Bootcamp Part I
 
@@ -67,6 +35,38 @@ The AI Examination Board reviewed each submitted fork step by step. The table sh
 Congratulations to all thirteen. Every learner on this list built and deployed real remote MCP servers with sign-in and a multi-tenant database, and most took their work all the way to a capstone. You cannot learn to drive by reading about it, and these learners learned by building.
 
 > **Note (December 8, 2026):** an earlier list shared on December 8 did not match the feedback letters and treated missing videos differently for different learners. This ranking corrects both, so several ranks changed.
+
+## From proven capability to global opportunity
+
+Pakistan can become an exporter of AI products and services, not just a user of them. This merit-based ranking finds the builders who will make that happen: engineers who deploy AI for clients, and founders who build AI-native companies for global markets.
+
+**Your rank is evidence of what you can build. Your portfolio shows how you built it.**
+
+## What the ranking is for
+
+Panaversity will use this ranking to select Forward Deployed Engineers (FDEs) for deployment to its clients and AI-native startup founders whose companies it will work with.
+
+- **Get deployed as an FDE.** Build and deploy AI solutions that solve real client problems. Learn more in [How to Become a Forward Deployed Engineer](docs/becoming-an-fde.md).
+- **Launch your AI-native startup.** Turn domain expertise and AI engineering capability into products for global markets. Aim to build a company that can scale through AI Workers, potentially becoming a single-person AI-native unicorn.
+- **Get hired.** Demonstrate your practical capabilities to employers through assessed projects and public GitHub portfolios.
+
+**For employers, clients and startup partners:** use this directory to discover Pakistani AI talent. Every learner currently listed has built and deployed real AI products in a public GitHub repository. Each name links to the learner’s GitHub profile so you can inspect their work. Ranking is a starting point for selection, not a guarantee of employment, deployment, investment or commercial success.
+
+## What the ranking will be based on
+
+The ranking will bring together five areas of achievement:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/ranking-five-areas-2026-12-08-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/ranking-five-areas-2026-12-08-light.png">
+  <img src="assets/ranking-five-areas-2026-12-08-light.png" alt="Your path to the top of the ranking, through five areas: 1 MCP Apps (Part I bootcamp), 2 Self Improving AI Workers (Part II bootcamp), 3 AI-Native Founders Academy, 4 Certification Exams (Claude and Panaversity), 5 Universal AI Apps and AI-Native Unicorns (global markets)." width="100%">
+</picture>
+
+**Where the scores come from:** grades from [MCP Apps Part I](README.md), [Self Improving AI Workers Part II](https://github.com/panaversity/learn-self-improving-workers) and [The AI-Native Founders Academy](https://github.com/panaversity/learn-ai-native-startup); scores in Claude certification exams (such as CCDV-F) and Panaversity certification exams (such as PCDV-F); and, in the fifth area, Universal AI Apps deployed in global marketplaces and the AI-native businesses built around them.
+
+A single-person AI-native unicorn is an ambitious goal, not a promised outcome or a claim about anyone listed here.
+
+**Current scope:** only Part I has been graded so far, so the grades below are Part I grades. Results from the other areas will be added as they come in; how the areas are weighted will be published first.
 
 ## How the ranking works
 
