@@ -12,7 +12,7 @@
 
 The AI Examination Board reviewed each submitted fork step by step. The table shows each learner’s grade out of 1000. See [How the ranking works](#how-the-ranking-works) for the common grading rule.
 
-| Rank | Name | Grade (out of 1000) | Date graded |
+| Rank | Name | CCDV-F Bootcamp Part I grade (out of 1000) | Date graded |
 | ---: | --- | ---: | --- |
 | 🥇 1 | [Wania Kazmi](https://github.com/Wania-Kazmi) | **955** | December 5, 2026 |
 | 🥈 2 | [Azeem](https://github.com/Azeem-2) | **950** | December 8, 2026 |
