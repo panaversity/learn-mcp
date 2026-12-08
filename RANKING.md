@@ -1,10 +1,6 @@
 # 🏆 Official All Pakistan FDE and AI-Native Startup Founders Ranking
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/ranking-hero-2026-12-08-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/ranking-hero-2026-12-08-light.png">
-  <img src="assets/ranking-hero-2026-12-08-light.png" alt="AI Examination Board. Official All Pakistan AI Talent Ranking: All Pakistan FDE and AI-Native Startup Founders Ranking. Pakistan’s proven AI builders for a global economy. Get deployed as an FDE, launch your AI-native startup, get hired. MCP Apps, Self Improving AI Workers, AI-Native Founders Academy, Universal AI Apps and AI-Native Unicorns, Certification Exams." width="100%">
-</picture>
+<img src="assets/ranking-hero-2026-12-08-dark.png" alt="AI Examination Board. Official All Pakistan AI Talent Ranking: All Pakistan FDE and AI-Native Startup Founders Ranking. Pakistan’s proven AI builders for a global economy. Get deployed as an FDE, launch your AI-native startup, get hired. MCP Apps, Self Improving AI Workers, AI-Native Founders Academy, Universal AI Apps and AI-Native Unicorns, Certification Exams." width="100%">
 
 **Ranking snapshot: December 8, 2026, 1:35 PM (PKT).** Results from **The AI Examination Board**.
 
