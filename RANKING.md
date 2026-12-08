@@ -10,25 +10,25 @@
 
 ## Current Ranking
 
-The AI Examination Board reviewed each submitted fork step by step. The table shows the grade in the learner’s feedback letter, any marks added back for missing defence and demo videos, and the resulting ranking grade out of 1000. See [How the ranking works](#how-the-ranking-works) for the common grading rule.
+The AI Examination Board reviewed each submitted fork step by step. The table shows each learner’s grade out of 1000. See [How the ranking works](#how-the-ranking-works) for the common grading rule.
 
-| Rank | Name | Grade in feedback letter | Marks added back for missing videos | Ranking grade (out of 1000) | Date graded |
-| ---: | --- | ---: | --- | ---: | --- |
-| 🥇 1 | [Wania Kazmi](https://github.com/Wania-Kazmi) | 905 | 50 | **955** | December 5, 2026 |
-| 🥈 2 | [Azeem](https://github.com/Azeem-2) | 900 | 50 | **950** | December 8, 2026 |
-| 🥉 3 | [Muhammad Junaid](https://github.com/mjunaidca) | 880 | 50 (estimated) | **930** | December 2, 2026 |
-| 4 | [Zeeshan Aziz](https://github.com/zeeshan080) | 910 | 0 (videos not counted in his letter) | **910** | December 3, 2026 |
-| 5 | [Maryam Faizan](https://github.com/maryamfaizan53) | 885 | 0 (recorded all videos) | **885** | December 4, 2026 |
-| 6 | [Muhammad Soban Saud](https://github.com/Sobansaud) | 830 | 40 | **870** | December 8, 2026 |
-| 7 | [Syed Muhammad Anas](https://github.com/SaiyedMuhammadAnasMaududi) | 795 | 50 | **845** | December 8, 2026 |
-| 8 | [Taha Shabbir](https://github.com/taha12-ok) | 825 | 0 (recorded all videos) | **825** | December 8, 2026 |
-| 9 | [Talha Ali](https://github.com/talhaali-dev) | 770 | 50 | **820** | December 8, 2026 |
-| 10 | [Quratulain Bilal](https://github.com/Quratulain-bilal) | 8/10 | 0 | **800**\* | December 1, 2026 |
-| 11 | [Mahad Khan](https://github.com/Mahad-Khan907) | 735 | 35 | **770** | December 8, 2026 |
-| 12 | [Muhammad Abdullah](https://github.com/abdullahN111) | 650 | 50 | **700** | December 8, 2026 |
-| 13 | [Syed Muhammad Abdullah Maududi](https://github.com/SaiyedAbdullah-127) | 680 | 0 (videos not counted in his letter) | **680** | December 3, 2026 |
+| Rank | Name | Grade (out of 1000) | Date graded |
+| ---: | --- | ---: | --- |
+| 🥇 1 | [Wania Kazmi](https://github.com/Wania-Kazmi) | **955** | December 5, 2026 |
+| 🥈 2 | [Azeem](https://github.com/Azeem-2) | **950** | December 8, 2026 |
+| 🥉 3 | [Muhammad Junaid](https://github.com/mjunaidca) | **930** | December 2, 2026 |
+| 4 | [Zeeshan Aziz](https://github.com/zeeshan080) | **910** | December 3, 2026 |
+| 5 | [Maryam Faizan](https://github.com/maryamfaizan53) | **885** | December 4, 2026 |
+| 6 | [Muhammad Soban Saud](https://github.com/Sobansaud) | **870** | December 8, 2026 |
+| 7 | [Syed Muhammad Anas](https://github.com/SaiyedMuhammadAnasMaududi) | **845** | December 8, 2026 |
+| 8 | [Taha Shabbir](https://github.com/taha12-ok) | **825** | December 8, 2026 |
+| 9 | [Talha Ali](https://github.com/talhaali-dev) | **820** | December 8, 2026 |
+| 10 | [Quratulain Bilal](https://github.com/Quratulain-bilal) | **800**\* | December 1, 2026 |
+| 11 | [Mahad Khan](https://github.com/Mahad-Khan907) | **770** | December 8, 2026 |
+| 12 | [Muhammad Abdullah](https://github.com/abdullahN111) | **700** | December 8, 2026 |
+| 13 | [Syed Muhammad Abdullah Maududi](https://github.com/SaiyedAbdullah-127) | **680** | December 3, 2026 |
 
-\* Quratulain was graded out of 10 (8/10), before the Board moved to grading out of 1000, so her ranking grade is shown as 800. Muhammad Junaid's report did not state the marks for missing videos separately, so the 50 that every other letter uses for the same gap is applied.
+\* Quratulain was graded out of 10 (8/10), before the Board moved to grading out of 1000, so her ranking grade is shown as 800.
 
 **Special mention:** **Quratulain Bilal** was the first learner to submit the bootcamp. Read how she did it for $0 of new spending in [The Quratulain Zero-Cost AI Workflow](docs/quratulain-zero-cost-ai-workflow.md).
 
@@ -70,7 +70,7 @@ A single-person AI-native unicorn is an ambitious goal, not a promised outcome o
 
 ## How the ranking works
 
-- **One rule for everyone.** Two feedback letters did not count project defence and demo videos, while the others did. To compare learners consistently, the current ranking excludes deductions for missing videos for everyone. The table retains both the original feedback grade and the adjustment. Defences are still required: a milestone step does not pass without its defence, and The AI Examination Board still expects learners to record them.
+- **One rule for everyone.** Two feedback letters did not count project defence and demo videos, while the others did. To compare learners consistently, the current ranking excludes deductions for missing videos for everyone. Defences are still required: a milestone step does not pass without its defence, and The AI Examination Board still expects learners to record them.
 - **Who is listed.** Every learner whose fork has been graded by The AI Examination Board is included, ranked by grade under the current rule.
 - **Public evidence, private feedback.** GitHub profiles are public so employers and clients can inspect the work. Detailed feedback and the reasons for individual grades remain private.
 - **A growing ranking.** The current table is a Part I snapshot. Future assessments, certification results and marketplace and founder achievements will extend the ranking once their scoring rules are established.
