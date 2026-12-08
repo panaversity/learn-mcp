@@ -52,11 +52,7 @@ Panaversity will use this ranking to select Forward Deployed Engineers (FDEs) fo
 
 The ranking will bring together five areas of achievement:
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/ranking-five-areas-2026-12-08-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/ranking-five-areas-2026-12-08-light.png">
-  <img src="assets/ranking-five-areas-2026-12-08-light.png" alt="Your path to the top of the ranking, through five areas: 1 MCP Apps (Part I bootcamp), 2 Self Improving AI Workers (Part II bootcamp), 3 AI-Native Founders Academy, 4 Certification Exams (Claude and Panaversity), 5 Universal AI Apps and AI-Native Unicorns (global markets)." width="100%">
-</picture>
+<img src="assets/ranking-five-areas-2026-12-08-dark.png" alt="Your path to the top of the ranking, through five areas: 1 MCP Apps (Part I bootcamp), 2 Self Improving AI Workers (Part II bootcamp), 3 AI-Native Founders Academy, 4 Certification Exams (Claude and Panaversity), 5 Universal AI Apps and AI-Native Unicorns (global markets)." width="100%">
 
 **Where the scores come from:** grades from [MCP Apps Part I](README.md), [Self Improving AI Workers Part II](https://github.com/panaversity/learn-self-improving-workers) and [The AI-Native Founders Academy](https://github.com/panaversity/learn-ai-native-startup); scores in Claude certification exams (such as CCDV-F) and Panaversity certification exams (such as PCDV-F); and, in the fifth area, Universal AI Apps deployed in global marketplaces and the AI-native businesses built around them.
 
