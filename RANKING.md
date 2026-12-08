@@ -8,7 +8,7 @@
 
 **Ranking snapshot: December 8, 2026, 1:35 PM (PKT).** Results from **The AI Examination Board**.
 
-## Current ranking — CCDV-F Bootcamp Part I
+## Current Ranking
 
 The AI Examination Board reviewed each submitted fork step by step. The table shows the grade in the learner’s feedback letter, any marks added back for missing defence and demo videos, and the resulting ranking grade out of 1000. See [How the ranking works](#how-the-ranking-works) for the common grading rule.
 
