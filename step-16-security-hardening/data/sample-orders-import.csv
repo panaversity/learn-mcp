@@ -1,0 +1,14 @@
+order_ref,order_date,customer_email,product,quantity
+LEG-1001,2026-10-03,buying@harborstreetmart.example,Barcode Scanner,2
+LEG-1001,2026-10-03,buying@harborstreetmart.example,USB-C Cable 1m,20
+LEG-1002,2026-10-05,orders@lakesidegadgets.example,Wireless Headphones,5
+LEG-1002,2026-10-05,orders@lakesidegadgets.example,Phone Case,30
+LEG-1003,2026-10-08,info@bayoutechcorner.example,Portable SSD 1TB,3
+LEG-1004,2026-10-11,purchasing@gulfcoastmobile.example,Hoverboard,1
+LEG-1005,2026-02-30,orders@hillcountrysupply.example,Power Bank 10000mAh,10
+LEG-1006,2026-10-14,orders@hillcountrysupply.example,Wall Charger 20W,ten
+LEG-1007,2026-10-15,nobody@unknown-shop.example,Screen Protector,50
+,2026-10-16,buying@harborstreetmart.example,Phone Stand,4
+LEG-1008,2026-10-18,buying@harborstreetmart.example,HDMI Cable 2m,6
+LEG-1008,2026-10-18,buying@harborstreetmart.example,HDMI Cable 2m,2
+LEG-1009,2026-10-20,orders@lakesidegadgets.example,Bluetooth Speaker,8

@@ -1,0 +1,1211 @@
+{
+  "server": "https://learn-mcp-step-17.aqma.workers.dev",
+  "model": "claude-opus-5-5",
+  "choice": [
+    {
+      "id": "P01",
+      "prompt": "How are sales going this year? Show me month by month.",
+      "expected": "get_sales_summary",
+      "chosen": "get_sales_summary",
+      "input": {
+        "group_by": "month",
+        "from": "2026-01-01",
+        "to": "2026-12-04"
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "widget": "ui://stockroom/sales-chart.html",
+      "usage": {
+        "input_tokens": 144,
+        "cache_creation_input_tokens": 13395,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13395,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 105,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "id": "P02",
+      "prompt": "Who were our top 5 customers in 2026?",
+      "expected": "get_sales_summary",
+      "chosen": "get_sales_summary",
+      "input": {
+        "group_by": "customer",
+        "from": "2026-01-01",
+        "to": "2026-12-04",
+        "limit": 5
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "widget": "ui://stockroom/sales-chart.html",
+      "usage": {
+        "input_tokens": 144,
+        "cache_creation_input_tokens": 13395,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13395,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 128,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "id": "P03",
+      "prompt": "Approve report 4f0c2a8e-61b3-4f7e-9d2a-0c5b7e1f9a33, the numbers look right to me.",
+      "expected": "approve_report",
+      "chosen": "approve_report",
+      "input": {
+        "report_id": "4f0c2a8e-61b3-4f7e-9d2a-0c5b7e1f9a33"
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "widget": null,
+      "usage": {
+        "input_tokens": 178,
+        "cache_creation_input_tokens": 13395,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13395,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 83,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "id": "P04",
+      "prompt": "Show me last week's orders.",
+      "expected": "list_orders",
+      "chosen": "list_orders",
+      "input": {
+        "from": "2026-11-23",
+        "to": "2026-11-29"
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "widget": "ui://stockroom/orders-table.html",
+      "usage": {
+        "input_tokens": 138,
+        "cache_creation_input_tokens": 13395,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13395,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 246,
+        "output_tokens_details": {
+          "thinking_tokens": 166
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "id": "P05",
+      "prompt": "Find the orders from Harbor Street Mart.",
+      "expected": "list_orders",
+      "chosen": "list_orders",
+      "input": {
+        "customer": "Harbor Street Mart"
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "widget": "ui://stockroom/orders-table.html",
+      "usage": {
+        "input_tokens": 145,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13395,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 57,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "id": "P06",
+      "prompt": "Did anyone order barcode scanners in November?",
+      "expected": "list_orders",
+      "chosen": "list_orders",
+      "input": {
+        "product": "barcode scanner",
+        "from": "2026-11-01",
+        "to": "2026-11-30",
+        "limit": 50
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "widget": "ui://stockroom/orders-table.html",
+      "usage": {
+        "input_tokens": 144,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13395,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 127,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "id": "P07",
+      "prompt": "I need to enter a new order for Hill Country Supply.",
+      "expected": "open_order_form",
+      "chosen": "open_order_form",
+      "input": {
+        "customer": "Hill Country Supply"
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "widget": "ui://stockroom/order-form.html",
+      "usage": {
+        "input_tokens": 147,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13395,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 57,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "id": "P08",
+      "prompt": "How is my order import going? I uploaded the November file a few minutes ago.",
+      "expected": "get_import_status",
+      "chosen": "get_import_status",
+      "input": {},
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "widget": null,
+      "usage": {
+        "input_tokens": 152,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13395,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 28,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "id": "P09",
+      "prompt": "Place this order now: Harbor Street Mart, 2 Barcode Scanners, dated today.",
+      "expected": "create_order",
+      "chosen": "create_order",
+      "input": {
+        "customer": "Harbor Street Mart",
+        "items": [
+          {
+            "product": "Barcode Scanner",
+            "quantity": 2
+          }
+        ],
+        "order_date": "2026-12-04"
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "widget": null,
+      "usage": {
+        "input_tokens": 161,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13395,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 212,
+        "output_tokens_details": {
+          "thinking_tokens": 83
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "id": "P10",
+      "prompt": "Start an order for Metro Campus Store with 3 power banks. I'll add more items later.",
+      "expected": "add_to_draft",
+      "chosen": "add_to_draft",
+      "input": {
+        "customer": "Metro Campus Store",
+        "items": [
+          {
+            "product": "Power Bank",
+            "quantity": 3
+          }
+        ]
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "widget": null,
+      "usage": {
+        "input_tokens": 158,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13395,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 215,
+        "output_tokens_details": {
+          "thinking_tokens": 115
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "id": "P11",
+      "prompt": "What's in my draft order so far?",
+      "expected": "view_draft",
+      "chosen": "view_draft",
+      "input": {},
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "widget": null,
+      "usage": {
+        "input_tokens": 139,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13395,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 27,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "id": "P12",
+      "prompt": "Throw away my draft order, the customer cancelled.",
+      "expected": "clear_draft",
+      "chosen": "clear_draft",
+      "input": {},
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "widget": null,
+      "usage": {
+        "input_tokens": 146,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13395,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 28,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "id": "P13",
+      "prompt": "OK, the draft is complete. Submit it.",
+      "expected": "submit_draft",
+      "chosen": "view_draft",
+      "input": {},
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "widget": null,
+      "usage": {
+        "input_tokens": 144,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13395,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 296,
+        "output_tokens_details": {
+          "thinking_tokens": 268
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "id": "P14",
+      "prompt": "What's our policy on returning opened items?",
+      "expected": "search_sales_policy",
+      "chosen": "search_sales_policy",
+      "input": {
+        "question": "Can a customer return an opened item?"
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "widget": null,
+      "usage": {
+        "input_tokens": 141,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13395,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 61,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "id": "P15",
+      "prompt": "A customer wants something to listen to music without wires. What do we sell?",
+      "expected": "find_products",
+      "chosen": "find_products",
+      "input": {
+        "need": "something to listen to music without wires"
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "widget": null,
+      "usage": {
+        "input_tokens": 150,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13395,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 55,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "id": "P16",
+      "prompt": "What's our average order value?",
+      "expected": "answer_business_question",
+      "chosen": "answer_business_question",
+      "input": {
+        "question": "average_order_value"
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "widget": null,
+      "usage": {
+        "input_tokens": 136,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13395,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 54,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "id": "P17",
+      "prompt": "Compare the spreadsheet design with our database design for revenue by category. Do they give the same answer?",
+      "expected": "compare_designs",
+      "chosen": "compare_designs",
+      "input": {
+        "comparison": "revenue_by_category"
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "widget": null,
+      "usage": {
+        "input_tokens": 160,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13395,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 57,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "id": "P18",
+      "prompt": "Add to our sales playbook: any order over $5,000 needs the sales director's sign-off.",
+      "expected": "update_company_playbook",
+      "chosen": "get_company_settings",
+      "input": {},
+      "tool_ok": false,
+      "args_ok": false,
+      "problems": [],
+      "widget": null,
+      "usage": {
+        "input_tokens": 159,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13395,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 274,
+        "output_tokens_details": {
+          "thinking_tokens": 244
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "id": "P19",
+      "prompt": "What tables and columns does our sales database have?",
+      "expected": "describe_schema",
+      "chosen": "describe_schema",
+      "input": {},
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "widget": null,
+      "usage": {
+        "input_tokens": 142,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13395,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 28,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "id": "P20",
+      "prompt": "Which account am I signed in with, and what's my role?",
+      "expected": "get_current_user",
+      "chosen": "get_current_user",
+      "input": {},
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "widget": null,
+      "usage": {
+        "input_tokens": 145,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13395,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 28,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "id": "P21",
+      "prompt": "Which companies can I switch between?",
+      "expected": "list_my_companies",
+      "chosen": "list_my_companies",
+      "input": {},
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "widget": null,
+      "usage": {
+        "input_tokens": 139,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13395,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 29,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "id": "P22",
+      "prompt": "Who is on our team in Stockroom?",
+      "expected": "list_company_members",
+      "chosen": "list_company_members",
+      "input": {},
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "widget": null,
+      "usage": {
+        "input_tokens": 142,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13395,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 28,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "id": "P23",
+      "prompt": "Invite ana.lopez@example.com to our company as a member.",
+      "expected": "invite_member",
+      "chosen": "invite_member",
+      "input": {
+        "email": "ana.lopez@example.com",
+        "role": "member"
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "widget": null,
+      "usage": {
+        "input_tokens": 149,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13395,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 126,
+        "output_tokens_details": {
+          "thinking_tokens": 47
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "id": "P24",
+      "prompt": "Ben (ben.okafor@example.com) has left. Remove him from the company.",
+      "expected": "remove_member",
+      "chosen": "remove_member",
+      "input": {
+        "email": "ben.okafor@example.com"
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "widget": null,
+      "usage": {
+        "input_tokens": 155,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13395,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 57,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "id": "P25",
+      "prompt": "Set our monthly sales target to $50,000.",
+      "expected": "update_company_settings",
+      "chosen": "update_company_settings",
+      "input": {
+        "monthly_sales_target": 50000
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "widget": null,
+      "usage": {
+        "input_tokens": 144,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13395,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 152,
+        "output_tokens_details": {
+          "thinking_tokens": 93
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "id": "P26",
+      "prompt": "What currency and fiscal year start are we set up with?",
+      "expected": "get_company_settings",
+      "chosen": "get_company_settings",
+      "input": {},
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "widget": null,
+      "usage": {
+        "input_tokens": 145,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13395,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 29,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "id": "P27",
+      "prompt": "Generate the full sales report for 2025. It can take a while.",
+      "expected": "generate_sales_report",
+      "chosen": "generate_sales_report",
+      "input": {
+        "year": 2025
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "widget": "ui://stockroom/task-status.html",
+      "usage": {
+        "input_tokens": 148,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13395,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 52,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "id": "P28",
+      "prompt": "Is report 9b1d6c40-2e7a-4c3f-8f51-7a2d9e0b4c18 finished yet?",
+      "expected": "get_report_status",
+      "chosen": "get_report_status",
+      "input": {
+        "report_id": "9b1d6c40-2e7a-4c3f-8f51-7a2d9e0b4c18"
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "widget": null,
+      "usage": {
+        "input_tokens": 172,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13395,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 83,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "id": "P29",
+      "prompt": "Import these orders:\norder_ref,order_date,customer_email,product,quantity\nIMP-001,2026-12-01,buying@harborstreetmart.example,Barcode Scanner,2\nIMP-002,2026-12-02,orders@hillcountrysupply.example,USB-C Cable 1m,20",
+      "expected": "bulk_import_orders",
+      "chosen": "bulk_import_orders",
+      "input": {
+        "csv": "order_ref,order_date,customer_email,product,quantity\nIMP-001,2026-12-01,buying@harborstreetmart.example,Barcode Scanner,2\nIMP-002,2026-12-02,orders@hillcountrysupply.example,USB-C Cable 1m,20"
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "widget": null,
+      "usage": {
+        "input_tokens": 232,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13395,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 148,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "id": "P30",
+      "prompt": "What's new since yesterday?",
+      "expected": "list_recent_events",
+      "chosen": "list_recent_events",
+      "input": {
+        "limit": 50
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "widget": null,
+      "usage": {
+        "input_tokens": 138,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13395,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 51,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    }
+  ],
+  "live": [
+    {
+      "id": "P01",
+      "prompt": "How are sales going this year? Show me month by month.",
+      "expected": "get_sales_summary",
+      "chosen": "get_sales_summary",
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "ran_ok": true,
+      "usage": {
+        "input_tokens": 29363,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 855,
+        "output_tokens_details": {
+          "thinking_tokens": 188
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        }
+      }
+    },
+    {
+      "id": "P02",
+      "prompt": "Who were our top 5 customers in 2026?",
+      "expected": "get_sales_summary",
+      "chosen": "get_sales_summary",
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "ran_ok": true,
+      "usage": {
+        "input_tokens": 29326,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 611,
+        "output_tokens_details": {
+          "thinking_tokens": 50
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        }
+      }
+    },
+    {
+      "id": "P04",
+      "prompt": "Show me last week's orders.",
+      "expected": "list_orders",
+      "chosen": "list_orders",
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "ran_ok": true,
+      "usage": {
+        "input_tokens": 29547,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 726,
+        "output_tokens_details": {
+          "thinking_tokens": 186
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        }
+      }
+    },
+    {
+      "id": "P05",
+      "prompt": "Find the orders from Harbor Street Mart.",
+      "expected": "list_orders",
+      "chosen": "list_orders",
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "ran_ok": true,
+      "usage": {
+        "input_tokens": 29931,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 1046,
+        "output_tokens_details": {
+          "thinking_tokens": 124
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        }
+      }
+    },
+    {
+      "id": "P08",
+      "prompt": "How is my order import going? I uploaded the November file a few minutes ago.",
+      "expected": "get_import_status",
+      "chosen": "get_import_status",
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "ran_ok": true,
+      "usage": {
+        "input_tokens": 43853,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 529,
+        "output_tokens_details": {
+          "thinking_tokens": 116
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        }
+      }
+    },
+    {
+      "id": "P11",
+      "prompt": "What's in my draft order so far?",
+      "expected": "view_draft",
+      "chosen": "view_draft",
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "ran_ok": true,
+      "usage": {
+        "input_tokens": 28992,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 156,
+        "output_tokens_details": {
+          "thinking_tokens": 11
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        }
+      }
+    },
+    {
+      "id": "P14",
+      "prompt": "What's our policy on returning opened items?",
+      "expected": "search_sales_policy",
+      "chosen": "search_sales_policy",
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "ran_ok": true,
+      "usage": {
+        "input_tokens": 29191,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 241,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        }
+      }
+    },
+    {
+      "id": "P15",
+      "prompt": "A customer wants something to listen to music without wires. What do we sell?",
+      "expected": "find_products",
+      "chosen": "find_products",
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "ran_ok": true,
+      "usage": {
+        "input_tokens": 29368,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 473,
+        "output_tokens_details": {
+          "thinking_tokens": 89
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        }
+      }
+    },
+    {
+      "id": "P16",
+      "prompt": "What's our average order value?",
+      "expected": "answer_business_question",
+      "chosen": "answer_business_question",
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "ran_ok": true,
+      "usage": {
+        "input_tokens": 29068,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 198,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        }
+      }
+    },
+    {
+      "id": "P19",
+      "prompt": "What tables and columns does our sales database have?",
+      "expected": "describe_schema",
+      "chosen": "describe_schema",
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "ran_ok": true,
+      "usage": {
+        "input_tokens": 29482,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 880,
+        "output_tokens_details": {
+          "thinking_tokens": 31
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        }
+      }
+    },
+    {
+      "id": "P20",
+      "prompt": "Which account am I signed in with, and what's my role?",
+      "expected": "get_current_user",
+      "chosen": "get_current_user",
+      "tool_ok": true,
+      "args_ok": true,
+      "problems": [],
+      "ran_ok": true,
+      "usage": {
+        "input_tokens": 28935,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 146,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        }
+      }
+    }
+  ]
+}

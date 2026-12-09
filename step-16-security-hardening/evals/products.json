@@ -1,0 +1,13 @@
+{
+  "_about": "Product searches by code or spec rather than by need, to test whether search by words should sit beside search by meaning (book lesson 19.14). Each expects the product that should come first.",
+  "questions": [
+    { "need": "10000mAh", "expect": "Power Bank 10000mAh" },
+    { "need": "do we stock a 128GB microSD?", "expect": "microSD Card 128GB" },
+    { "need": "20W charger", "expect": "Wall Charger 20W" }
+  ],
+  "by_need": [
+    { "need": "something to listen to music without wires", "expect": ["Wireless Headphones", "Bluetooth Speaker"] },
+    { "need": "a way to back up all my photos", "expect": ["Portable SSD 1TB", "USB Drive 64GB", "microSD Card 128GB"] },
+    { "need": "keep my phone charged on a long road trip", "expect": ["Car Charger Dual USB", "Power Bank 10000mAh"] }
+  ]
+}

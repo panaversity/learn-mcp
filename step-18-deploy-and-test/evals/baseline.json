@@ -1,0 +1,5 @@
+{
+  "_about": "The scores npm run eval:retrieval must not drop below, per embeddings model. Raise them when retrieval improves; never lower them to make a failing change pass.",
+  "test-lexicon-v1": { "found_in_top_3": 10, "abstained_correctly": 2 },
+  "@cf/baai/bge-m3": { "found_in_top_3": 9, "abstained_correctly": 2 }
+}

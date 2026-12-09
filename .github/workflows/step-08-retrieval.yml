@@ -1,0 +1,35 @@
+# Step 8: the retrieval question set runs on every push and pull request that
+# touches step 8, with the deterministic test embedder (no network, no secrets,
+# no database). It fails the build if found-in-the-top-three or correct
+# abstentions drop below step-08-semantic-search-pgvector/evals/baseline.json.
+# The measured run with bge-m3 is `npm run eval:retrieval` on your machine.
+name: step-08 retrieval
+
+on:
+  push:
+    paths: ["step-08-semantic-search-pgvector/**", ".github/workflows/step-08-retrieval.yml"]
+  pull_request:
+    paths: ["step-08-semantic-search-pgvector/**", ".github/workflows/step-08-retrieval.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  retrieval:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-08-semantic-search-pgvector
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-08-semantic-search-pgvector/package-lock.json
+      - run: npm ci
+      # The question set, with the test embedder.
+      - run: npm run eval:retrieval:ci
+      # The embedding and splitting unit tests (no database needed; the Neon
+      # tests skip themselves without a .env).
+      - run: npx vitest run test/retrieval/embed.test.ts

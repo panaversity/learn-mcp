@@ -1,0 +1,99 @@
+# Step 17: CI for step-17-testing-and-observability, on every push and pull
+# request that touches it. It runs, in order:
+#   1. the architecture check (ARCHITECTURE.md): fails a change that crosses a boundary;
+#   2. the typecheck;
+#   3. the whole test suite in the Workers runtime, INCLUDING the Neon tests
+#      and the cross-tenant suite, against two throwaway Postgres servers with
+#      pgvector started inside this job: the shared database and a dedicated
+#      "enterprise" one, like your two Neon projects. Two servers, not two
+#      databases on one, because a role (stockroom_app) belongs to the whole
+#      server: setting its password for one database would break the other's;
+#   4. the retrieval question set with the test embedder.
+# No secrets: the job never reaches your Neon, Cloudflare or any account, and
+# the database disappears when the job ends.
+name: step-17 CI
+
+on:
+  push:
+    paths: ["step-17-testing-and-observability/**", ".github/workflows/step-17-ci.yml"]
+  pull_request:
+    paths: ["step-17-testing-and-observability/**", ".github/workflows/step-17-ci.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: step-17-testing-and-observability
+    services:
+      postgres:
+        # Postgres 17 with the pgvector extension (step 8's search by meaning).
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      # The dedicated (enterprise) tenant database, on its own server.
+      postgres-enterprise:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-17-testing-and-observability/package-lock.json
+      - run: npm ci
+
+      - name: Architecture check
+        run: bash scripts/check-architecture.sh
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      # Make each server look like a Neon branch: a database named neondb, owned
+      # by neondb_owner, which (as on Neon) is NOT a superuser but may create
+      # roles and skip row-level security. A superuser owner would pass every
+      # privilege check, so the tests of the gaps RLS leaves would fail.
+      # pgvector is created by the superuser first, as Neon does for its owner.
+      # Then the same .env a learner has locally, pointing here instead of a
+      # Neon dev branch; app-role.mjs adds the stockroom_app connection strings.
+      - name: Set up the CI databases
+        env:
+          PGPASSWORD: ci-only-password
+        run: |
+          for port in 5432 5433; do
+            psql -h localhost -p "$port" -U postgres -v ON_ERROR_STOP=1 \
+              -c "create role neondb_owner login password 'ci-only-password' createrole createdb bypassrls" \
+              -c "create database neondb owner neondb_owner"
+            psql -h localhost -p "$port" -U postgres -d neondb -v ON_ERROR_STOP=1 -c "create extension vector"
+          done
+          {
+            echo "DATABASE_URL=postgresql://neondb_owner:ci-only-password@127.0.0.1:5432/neondb"
+            echo "ENTERPRISE_DATABASE_URL=postgresql://neondb_owner:ci-only-password@127.0.0.1:5433/neondb"
+          } > .env
+          npm run db:migrate:all
+          npm run db:app-role
+          npm run db:app-role -- --db=enterprise
+
+      - name: Tests (unit, contract, integration, cross-tenant)
+        run: npm test
+
+      - name: Retrieval question set (test embedder)
+        run: npm run eval:retrieval:ci

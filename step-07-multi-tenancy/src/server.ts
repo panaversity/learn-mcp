@@ -1,0 +1,60 @@
+import { env } from "cloudflare:workers";
+import { McpServer } from "@modelcontextprotocol/server";
+import { databaseUrlFor } from "./db/router";
+import type { TenantContext } from "./tenant";
+import { registerAnswerBusinessQuestion } from "./tools/answer-business-question";
+import { registerCompareDesigns } from "./tools/compare-designs";
+import { registerGetCompanySettings, registerUpdateCompanySettings } from "./tools/company-settings";
+import { registerCreateOrder } from "./tools/create-order";
+import { registerDescribeSchema } from "./tools/describe-schema";
+import { registerGetCurrentUser } from "./tools/get-current-user";
+import { registerGetSalesSummary } from "./tools/get-sales-summary";
+import { registerListCompanyMembers } from "./tools/list-company-members";
+import { registerListMyCompanies } from "./tools/list-my-companies";
+import { registerListOrders } from "./tools/list-orders";
+import { registerInviteMember, registerRemoveMember } from "./tools/members";
+
+/**
+ * Builds a brand-new MCP server. createMcpHandler calls this once per request,
+ * so no tool state can leak from one request (or one user) to the next.
+ * Each tool lives in its own file under src/tools/ and registers itself here.
+ *
+ * `tenant` is the tenant context for THIS request: company, user, role and
+ * tier (see tenant/context.ts). Tools receive it from here, never from their
+ * arguments.
+ *
+ * The business data is in Neon Postgres, reached through Hyperdrive from step
+ * 6, and each tool opens its own short connection (db/client.ts). Opening one is
+ * cheap now: Hyperdrive hands out an already-open connection from its pool.
+ * Sign-in data stays in D1.
+ */
+export function createServer(tenant: TenantContext): McpServer {
+  const server = new McpServer({ name: "learn-mcp-step-07", version: "0.7.0" });
+
+  // Who am I, and who else is in my company (both from D1).
+  registerGetCurrentUser(server, tenant);
+  registerListCompanyMembers(server, env.DB, tenant);
+  // Step 7: my companies, and (admins) adding and removing people.
+  registerListMyCompanies(server, env.DB, tenant);
+  registerInviteMember(server, env.DB, tenant);
+  registerRemoveMember(server, env.DB, tenant);
+
+  // The sales data (Neon), always only the tenant's company, through
+  // Hyperdrive as the stockroom_app role (see wrangler.jsonc). The tenant
+  // router picks the database: the shared one, or the company's own. The tools
+  // below get only a connection string, so none of them knows which tier it is.
+  const databaseUrl = databaseUrlFor(env, tenant);
+  registerDescribeSchema(server, databaseUrl, tenant);
+  registerAnswerBusinessQuestion(server, databaseUrl, tenant);
+  registerCompareDesigns(server, databaseUrl, tenant);
+  // Step 6: paging through orders, and summaries sized for the model's context.
+  registerListOrders(server, databaseUrl, tenant);
+  registerGetSalesSummary(server, databaseUrl, tenant);
+  // The first tool that writes: one order and its lines, in one transaction.
+  registerCreateOrder(server, databaseUrl, tenant);
+  // Step 7: per-company settings, in the company's database, cached in KV.
+  registerGetCompanySettings(server, env.CONFIG, databaseUrl, tenant);
+  registerUpdateCompanySettings(server, env.CONFIG, databaseUrl, tenant);
+
+  return server;
+}

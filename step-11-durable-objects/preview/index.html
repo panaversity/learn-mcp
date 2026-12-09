@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Stockroom widget preview</title>
+    <style>
+      :root { color-scheme: light; --bg: #f4f4f5; --fg: #18181b; }
+      :root[data-theme="dark"] { color-scheme: dark; --bg: #09090b; --fg: #f4f4f5; }
+      body { font: 14px system-ui, sans-serif; margin: 0; padding: 16px; background: var(--bg); color: var(--fg); }
+      header { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+      #stage { max-width: 760px; }
+      iframe { width: 100%; height: 200px; border: 0; display: block; }
+      pre { max-width: 760px; font-size: 12px; white-space: pre-wrap; opacity: 0.8; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>Widget preview</strong>
+      <label>Scenario <select id="scenario"></select></label>
+      <label>Theme <select id="theme"><option>light</option><option>dark</option></select></label>
+    </header>
+    <div id="stage"></div>
+    <pre id="log"></pre>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
