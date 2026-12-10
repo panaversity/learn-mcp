@@ -42,8 +42,46 @@ Cloudflare also offers a global install (`npm install --global cf`). Don't use i
 ## The rule
 
 - **Claude runs every `cf` and `wrangler` command.** You approve each one that isn't routine, after reading it.
-- **You type a command yourself only when Claude must not see what goes into it.** In this bootcamp that is one case: a secret value. When a step needs a deployed secret, Claude writes the command for you, such as `npx cf workers secrets update BETTER_AUTH_SECRET`, and you run it in your own terminal and paste the value at its hidden prompt. A key never goes into a prompt, a chat or a file Claude reads.
+- **You type a command yourself only when Claude must not see what goes into it.** In this bootcamp that is one case: a secret value. Creating a Hyperdrive config counts too, because its request holds a database password (see [Hyperdrive](#hyperdrive-the-command-you-run)). When a step needs a deployed secret, Claude writes the command for you, such as `npx cf workers secrets update BETTER_AUTH_SECRET`, and you run it in your own terminal and paste the value at its hidden prompt. A key never goes into a prompt, a chat or a file Claude reads.
 - **Some steps are yours by hand.** Making your Cloudflare account, approving `cf`'s sign-in in your browser, and deleting a database in the Cloudflare dashboard. Claude can't click in a browser, and a deleted database can't be restored.
+
+## Cloudflare jobs and the `cf` command for each
+
+Use `cf` for every Cloudflare job it can do, and the dashboard only to look around. When Claude proposes a command, check it against this table. Commands that take an ID (such as `<queue-id>`) need the resource's ID, not its name; Claude can find it with the matching `list` command. Each command was checked in `cf` 1.0.0 on 10 December 2026.
+
+| Job | Command | Who runs it |
+| --- | --- | --- |
+| Create a KV namespace | `npx cf kv namespaces create` | Claude, after you approve |
+| Create a D1 database | `npx cf d1 create` | Claude, after you approve |
+| Create a queue | `npx cf queues create` | Claude, after you approve |
+| Create an R2 bucket | `npx cf r2 buckets create` | Claude, after you approve |
+| Create an AI Gateway | `npx cf ai-gateway gateways create` | Claude, after you approve |
+| Create a Hyperdrive config for Neon, with query caching off | `npx cf hyperdrive create --body ...` | **You**, because it holds a password (below) |
+| Serve the Worker on a custom domain | `domains` in `cloudflare.config.ts`, applied by `npx cf deploy` | Claude, after you approve the deploy |
+| See Durable Object namespaces | `npx cf durable-objects namespaces list` | Claude |
+| See a queue's backlog, or its dead-letter queue's | `npx cf queues metrics get <queue-id>` | Claude |
+| Watch Workflow runs | `npx cf workflows instances list`, then `npx cf workflows instances get <instance-id>` | Claude |
+| Read logs and traces | `npx cf o11y telemetry query`, or `npx cf observability tail --worker <name>` for live logs | Claude |
+| Turn on a billing notification | `npx cf alerting policies create` (alert type `billing_usage_alert`) | Claude, after you approve |
+| Export a D1 database | `npx wrangler d1 export` (`cf` can't yet) | Claude, after you approve |
+
+For any other job, Claude should look the command up rather than guess: `npx cf cli search "<what you want to do>"` lists matching commands, and `npx cf docs search "<question>"` searches Cloudflare's docs. Keep those searches free of names, domains and IDs, as `cf` itself asks.
+
+### Hyperdrive: the command you run
+
+A Hyperdrive config is created with the database role's password inside the request, and this stack needs query caching off, which `cf` sets only through the raw request (`--body`). So:
+
+1. Claude writes the request to a git-ignored file, `hyperdrive.json`, with the Neon host, database, role and `"caching": { "disabled": true }`, and the password left as `PASTE-PASSWORD-HERE`.
+2. You replace the placeholder with the password in your editor, then run `npx cf hyperdrive create --body "$(cat hyperdrive.json)"` in your own terminal, in the step folder. In Windows PowerShell, use `--body (Get-Content hyperdrive.json -Raw)`.
+3. You give Claude only the ID the command prints, for `cloudflare.config.ts`, and delete `hyperdrive.json`.
+
+A prompt for it:
+
+```text
+This step needs a Hyperdrive config. Write hyperdrive.json for it (Neon host, database, the connector role, caching disabled, the password as PASTE-PASSWORD-HERE), check that the file is git-ignored, and tell me the exact command to run in my own terminal. Don't run it and don't read the file after I edit it. I'll give you the ID.
+```
+
+We checked this request with `--dry-run` on 10 December 2026 (it accepted `"caching": { "disabled": true }`), not against a live account yet.
 
 ## Set it up in your agent
 
