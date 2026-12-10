@@ -17,3 +17,6 @@ coverage/
 
 # OS and editor clutter
 .DS_Store
+
+# Graders' private pack: never commit it (see grading/SKILL.md)
+grading/private/
