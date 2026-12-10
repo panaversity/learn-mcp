@@ -4,9 +4,34 @@ In this bootcamp you don't type Cloudflare commands. Claude does. You ask for wh
 
 The Cloudflare CLI is `cf` 1.0, Cloudflare's recommended command-line tool since 8 December 2026 ([announcement](https://developers.cloudflare.com/changelog/post/2026-12-08-general-availability/)). Each step installs it as a development package, so Claude runs it as `npx cf ...` from the step folder, or through the step's npm scripts (`npm run dev`, `npm run deploy`). A few jobs still use Wrangler, Cloudflare's older tool, such as exporting a D1 database. The same rule applies to those.
 
+## What `cf` is: more than a wrapper around Cloudflare's API
+
+`cf` does three jobs, and its install size shows it. A fresh install comes to about 280 MB, measured on 10 December 2026 with `cf` 1.0.0 (Vite and Cloudflare's Vite plugin included):
+
+| Job | What it does | Its share of the install |
+| --- | --- | --- |
+| **API client** | Signs in, deploys, sets secrets, runs remote D1 commands, reads logs | Small, inside the 21 MB `cf` package |
+| **Build tool** | Vite and Cloudflare's Vite plugin bundle your code the way Cloudflare will run it | A few MB |
+| **Local runtime** | `workerd`, the same open-source engine Cloudflare runs in production, plus Miniflare, which simulates KV, D1, Durable Objects, Queues and Workflows around it | 152 MB for `workerd` alone, over half the install |
+
+The local runtime is why `npx cf dev` runs your MCP server on your own computer. That gives you fast feedback without a deploy, lets Claude try things against local data without touching anything live, costs nothing from your Cloudflare allowance, and makes the tests (Cloudflare's Vitest plugin runs them in the same engine) mean something in production. It is also why every step tests the local `/mcp` endpoint with the MCP Inspector before it deploys.
+
+### What still needs the internet
+
+Once `npm install` has run, building, type generation, tests, `npx cf dev` and the local D1 database (`npx cf d1 raw --local`) work without a connection. These don't:
+
+- **Anything at Cloudflare:** signing in, deploying, secrets, logs and remote databases. `cf d1` commands are remote unless they say `--local`.
+- **Cloud services your code calls, even in local dev:** Neon is a cloud database, and Workers AI and model APIs such as the Claude API run in their providers' clouds.
+- **Claude and ChatGPT as clients.** They connect from their own clouds, so they can't reach `localhost`; they need a deployed URL.
+- **Your coding agent.** Claude Code, Codex and OpenCode need the internet to reach their model.
+
+### `cf` or the Cloudflare MCP server?
+
+Cloudflare also has an MCP server that connects an agent to your Cloudflare account. It is only the first of `cf`'s three jobs: an API wrapper that reaches your account in the cloud. It can't build your project or run it on your computer. So use `cf` for building and shipping; the MCP server is an optional extra window into the account, for questions such as "what's in my KV namespaces". If you add it, two cautions: the command rules below match shell commands, so they don't cover its tools and you would need separate rules for them, and its sign-in usually reaches your whole account, so keep it off in this program unless you need it.
+
 ## Installing it
 
-You don't install `cf` on your computer yourself. Cloudflare lets a project list it as a development package, and projects created with `cf init` already do ([get started](https://developers.cloudflare.com/cf/get-started/)). So each step has `cf` in its `package.json`, and `npm install` brings it, together with Wrangler, which `cf` builds with. That way every learner, and every step, uses the version the lockfile pins. `cf` needs the current Node.js LTS (this bootcamp uses Node 24); Cloudflare doesn't support Bun for it. Check it with:
+You don't install `cf` on your computer yourself. Cloudflare lets a project list it as a development package, and projects created with `cf init` already do ([get started](https://developers.cloudflare.com/cf/get-started/)). So each step has `cf` in its `package.json`, and `npm install` brings it, together with Vite and Cloudflare's Vite plugin, which `cf` builds with. Expect about 280 MB in each step's `node_modules`, more than half of it the local Workers runtime (`workerd`), so install while you have a good connection. That way every learner, and every step, uses the version the lockfile pins. `cf` needs the current Node.js LTS (this bootcamp uses Node 24); Cloudflare doesn't support Bun for it. Check it with:
 
 ```text
 Run npx cf --version in this step's folder and tell me which version is installed and where it came from (this step's package.json, or somewhere else). If it isn't installed, tell me why before you install anything.
