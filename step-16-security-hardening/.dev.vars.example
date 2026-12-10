@@ -1,0 +1,20 @@
+# Local secrets for `wrangler dev`. Copy to `.dev.vars` (git-ignored) and fill in real values.
+# Never commit real values. `wrangler secret put NAME` for production.
+
+# Better Auth: generate a long random string (e.g. `openssl rand -base64 32`).
+BETTER_AUTH_SECRET="replace-with-a-long-random-secret"
+
+# Public base URL of this Worker (no trailing slash).
+BETTER_AUTH_URL="http://127.0.0.1:8787"
+
+# Optional comma-separated extra trusted origins for Better Auth.
+BETTER_AUTH_TRUSTED_ORIGINS=""
+
+# Local Postgres for `wrangler dev` through Hyperdrive (MUST include the password).
+# Migration scripts use a separate owner connection string in a git-ignored file; see db/migrate.mjs.
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE="postgresql://USER:PASSWORD@127.0.0.1:5432/DBNAME"
+
+# Step 16: HMAC-SHA256 key sealing destructive-action confirmation requestState.
+# Generate >=32 bytes (e.g. `openssl rand -base64 32`). `wrangler secret put CONFIRMATION_SECRET` for production.
+# NEVER commit a real value. Fail closed if missing/too short.
+CONFIRMATION_SECRET="replace-with-32-or-more-random-bytes"

@@ -1,0 +1,13 @@
+
+> learn-mcp-step-06@0.0.0 test
+> vitest run --config vitest.node.config.ts
+
+
+ RUN  v4.1.12 C:/Users/pc/Desktop/learn-mcp/learn-mcp-fn/step-06-neon-production
+
+
+ Test Files  15 passed (15)
+      Tests  127 passed (127)
+   Start at  21:47:20
+   Duration  143.20s (transform 1.95s, setup 916ms, import 36.43s, tests 66.65s, environment 8ms)
+

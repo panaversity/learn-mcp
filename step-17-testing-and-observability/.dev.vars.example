@@ -1,0 +1,28 @@
+# Local secrets for `wrangler dev`. Copy to `.dev.vars` (git-ignored) and fill in real values.
+# Never commit real values. `wrangler secret put NAME` for production.
+
+# Better Auth: generate a long random string (e.g. `openssl rand -base64 32`).
+BETTER_AUTH_SECRET="replace-with-a-long-random-secret"
+
+# Public base URL of this Worker (no trailing slash).
+BETTER_AUTH_URL="http://127.0.0.1:8787"
+
+# Optional comma-separated extra trusted origins for Better Auth.
+BETTER_AUTH_TRUSTED_ORIGINS=""
+
+# Local Postgres for `wrangler dev` through Hyperdrive (MUST include the password).
+# Migration scripts use a separate owner connection string in a git-ignored file; see db/migrate.mjs.
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE="postgresql://USER:PASSWORD@127.0.0.1:5432/DBNAME"
+
+# Step 17 evals (npm run evals). Required for automated Claude-API evals; NEVER commit a real key.
+# Read from .dev.vars (git-ignored) or the environment. See evals/README.md.
+ANTHROPIC_API_KEY="replace-with-your-anthropic-api-key"
+
+# Staging MCP server the evals read tools/list from (and attach read-only in mode b).
+STAGING_MCP_URL="http://127.0.0.1:8787/mcp"
+
+# Optional bearer token for the staging MCP server.
+STAGING_MCP_TOKEN=""
+
+# Optional Claude model id for evals (default claude-sonnet-4-5; verify id).
+ANTHROPIC_MODEL="claude-sonnet-4-5"

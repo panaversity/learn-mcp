@@ -1,0 +1,180 @@
+{
+    "$schema":  "node_modules/wrangler/config-schema.json",
+
+    // ---------------------------------------------------------------------------
+    // Step 19: three fully separated environments.
+    //
+    //   dev        -> top-level config below (used by `wrangler dev` / `npm run dev`, and `wrangler deploy` with NO --env)
+    //   staging    -> `env.staging`    (`npm run deploy:staging`,    `wrangler deploy --env staging`)
+    //   production -> `env.production` (`npm run deploy:production`, `wrangler deploy --env production`)
+    //
+    // Wrangler environments do NOT inherit bindings: every binding is repeated per env.
+    // Separation guarantees: no tenant data is shared between environments. Each env has its OWN
+    //   - Worker name, D1 database, Hyperdrive config (+ its own Neon project/branch), KV namespace,
+    //   - Durable Object namespace (namespaced per Worker name), Queues + dead-letter queues, Workflow,
+    //   - secrets (set per env with `wrangler secret put NAME --env <env>`; NOTHING secret is committed here).
+    // Neon branch per env (note; the connection string is NOT in this file; it is configured inside the
+    // per-env Hyperdrive config in Cloudflare, and NEVER committed):
+    //   dev -> Neon branch `dev`, staging -> Neon branch `staging`, production -> Neon branch `main` (protected).
+    // Hyperdrive query caching is OFF in every env (a cache that does not see app.tenant_id could hand one
+    // company another's rows). Hyperdrive ids below are PLACEHOLDERS; fill after `wrangler hyperdrive create`.
+    // No secrets in this file. Secrets are listed in SECRETS.md; see `.dev.vars.example` for local dev.
+    // ---------------------------------------------------------------------------
+
+    // ---------------- DEV (local `wrangler dev` + un-suffixed `wrangler deploy`; do not use for prod data) --------
+    "name":  "learn-mcp-step-19",
+    "main":  "src/index.ts",
+    // One copy of Zod in the bundle: without this, `zod/v4` loads a second copy and the Worker
+    // dies at startup with `ZodLazy is not a constructor` (code 10021). Same fix as steps 11-17.
+    "alias":  { "zod/v4":  "zod" },
+    "compatibility_date": "2026-12-04",
+    "d1_databases":  [
+                         {
+                             "binding":  "AUTH_DB",
+                             "database_name":  "learn-mcp-step-19-auth",
+                             "database_id":  "89954530-e882-4f2e-9f1d-7e7c257771bb",
+                             "migrations_dir":  "migrations"
+                         }
+                     ],
+    "hyperdrive":  [
+                       {
+                           // Dev Hyperdrive id placeholder. Local `wrangler dev` uses
+                           // CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE (git-ignored .dev.vars / env),
+                           // which MUST include the Neon password. Neon branch: `dev`.
+                           "binding":  "HYPERDRIVE",
+                           "id":  "dba0b64f70334eb6ac000b188b88d84c"
+                       }
+                   ],
+    "ai": { "binding": "AI" },
+    // Step 11/15: per-user Durable Object; name = org:<orgId>:user:<userId>; no tool input for identity.
+    // Durable Object storage is namespaced per Worker name; dev/staging/production are separate namespaces.
+    "durable_objects": { "bindings": [ { "name": "DURABLE_OBJECT", "class_name": "UserState" } ] },
+    "migrations": [ { "tag": "step-19-v1", "new_sqlite_classes": [ "UserState" ] } ],
+    // Step 13: durable sales-report Workflow; class exported from src/index.ts (src/workflows/generate-sales-report.ts).
+    "workflows": [ { "name": "learn-mcp-step-19-generate-sales-report", "binding": "REPORT_WORKFLOW", "class_name": "GenerateSalesReport" } ],
+    "kv_namespaces":  [ { "binding": "SETTINGS_KV", "id": "6e3ece85b5574eb7ac94081fa2343fe7" } ],
+    // Steps 11-13 + 15: Queues. Producers + consumers; at-least-once; consumers are idempotent; DLQ per queue.
+    "queues": {
+        // Step 12 order-import queue (bulk_import_orders); consumed by consumeOrderImportMessage; DLQ consumed by consumeOrderImportDeadLetter.
+        // Step 15 events queue (order.created / sales.threshold_reached); consumed by consumeEventMessage; idempotent (org,eventId).
+        "producers": [
+            { "binding": "ORDER_IMPORT_QUEUE", "queue": "learn-mcp-step-19-order-imports" },
+            { "binding": "EVENT_QUEUE",        "queue": "learn-mcp-step-19-events" }
+        ],
+        "consumers": [
+            { "queue": "learn-mcp-step-19-order-imports",     "max_batch_size": 10, "max_retries": 3, "dead_letter_queue": "learn-mcp-step-19-order-imports-dlq" },
+            { "queue": "learn-mcp-step-19-events",            "max_batch_size": 10, "max_retries": 3, "dead_letter_queue": "learn-mcp-step-19-events-dlq" },
+            { "queue": "learn-mcp-step-19-order-imports-dlq", "max_batch_size": 10, "max_retries": 0 },
+            { "queue": "learn-mcp-step-19-events-dlq",        "max_batch_size": 10, "max_retries": 0 }
+        ]
+    },
+    "vars": {
+        // Non-secret per-env labels. Real per-env secrets are NOT here (see SECRETS.md).
+        "NEON_BRANCH":  "dev",
+        // BETTER_AUTH_URL is required at runtime (secret or var per env; placeholder; no trailing slash).
+        "BETTER_AUTH_URL":  "https://learn-mcp-step-19.learn-mcp-step-14.workers.dev"
+    },
+    "observability":  {
+                          "enabled":  true
+                      },
+
+    // ---------------------------------------------------------------------- STAGING ------------------------------
+    "env": {
+        "staging": {
+            "name":  "learn-mcp-step-19-staging",
+            "d1_databases":  [
+                                 {
+                                     "binding":  "AUTH_DB",
+                                     "database_name":  "learn-mcp-step-19-staging-auth",
+                                     "database_id":  "REPLACE_WITH_YOUR_D1_DATABASE_ID_STAGING",
+                                     "migrations_dir":  "migrations"
+                                 }
+                             ],
+            "hyperdrive":  [
+                               {
+                                   // Own staging Hyperdrive id placeholder; own Neon project/branch `staging`. Never prod data.
+                                   "binding":  "HYPERDRIVE",
+                                   "id":  "REPLACE_WITH_YOUR_HYPERDRIVE_CONFIG_ID_STAGING"
+                               }
+                           ],
+            "ai": { "binding": "AI" },
+            "durable_objects": { "bindings": [ { "name": "DURABLE_OBJECT", "class_name": "UserState" } ] },
+            "migrations": [ { "tag": "step-19-v1", "new_sqlite_classes": [ "UserState" ] } ],
+            "workflows": [ { "name": "learn-mcp-step-19-staging-generate-sales-report", "binding": "REPORT_WORKFLOW", "class_name": "GenerateSalesReport" } ],
+            "kv_namespaces":  [ { "binding": "SETTINGS_KV", "id": "REPLACE_WITH_YOUR_KV_NAMESPACE_ID_STAGING" } ],
+            "queues": {
+                "producers": [
+                    { "binding": "ORDER_IMPORT_QUEUE", "queue": "learn-mcp-step-19-staging-order-imports" },
+                    { "binding": "EVENT_QUEUE",        "queue": "learn-mcp-step-19-staging-events" }
+                ],
+                "consumers": [
+                    { "queue": "learn-mcp-step-19-staging-order-imports",     "max_batch_size": 10, "max_retries": 3, "dead_letter_queue": "learn-mcp-step-19-staging-order-imports-dlq" },
+                    { "queue": "learn-mcp-step-19-staging-events",            "max_batch_size": 10, "max_retries": 3, "dead_letter_queue": "learn-mcp-step-19-staging-events-dlq" },
+                    { "queue": "learn-mcp-step-19-staging-order-imports-dlq", "max_batch_size": 10, "max_retries": 0 },
+                    { "queue": "learn-mcp-step-19-staging-events-dlq",        "max_batch_size": 10, "max_retries": 0 }
+                ]
+            },
+            "vars": {
+                "NEON_BRANCH":  "staging",
+                // Placeholder staging hostname; no real domain. BETTER_AUTH_URL must match the staging origin (no trailing slash).
+                "BETTER_AUTH_URL":  "https://learn-mcp-step-19-staging.example.workers.dev"
+            },
+            "observability":  {
+                                  "enabled":  true
+                              }
+        },
+
+        // ------------------------------------------------------------------ PRODUCTION --------------------------
+        "production": {
+            "name":  "learn-mcp-step-19-production",
+            "d1_databases":  [
+                                 {
+                                     "binding":  "AUTH_DB",
+                                     "database_name":  "learn-mcp-step-19-production-auth",
+                                     "database_id":  "REPLACE_WITH_YOUR_D1_DATABASE_ID_PRODUCTION",
+                                     "migrations_dir":  "migrations"
+                                 }
+                             ],
+            "hyperdrive":  [
+                               {
+                                   // Own production Hyperdrive id placeholder; own Neon project/branch `main`. Separate from staging.
+                                   "binding":  "HYPERDRIVE",
+                                   "id":  "REPLACE_WITH_YOUR_HYPERDRIVE_CONFIG_ID_PRODUCTION"
+                               }
+                           ],
+            "ai": { "binding": "AI" },
+            "durable_objects": { "bindings": [ { "name": "DURABLE_OBJECT", "class_name": "UserState" } ] },
+            "migrations": [ { "tag": "step-19-v1", "new_sqlite_classes": [ "UserState" ] } ],
+            "workflows": [ { "name": "learn-mcp-step-19-production-generate-sales-report", "binding": "REPORT_WORKFLOW", "class_name": "GenerateSalesReport" } ],
+            "kv_namespaces":  [ { "binding": "SETTINGS_KV", "id": "REPLACE_WITH_YOUR_KV_NAMESPACE_ID_PRODUCTION" } ],
+            "queues": {
+                "producers": [
+                    { "binding": "ORDER_IMPORT_QUEUE", "queue": "learn-mcp-step-19-production-order-imports" },
+                    { "binding": "EVENT_QUEUE",        "queue": "learn-mcp-step-19-production-events" }
+                ],
+                "consumers": [
+                    { "queue": "learn-mcp-step-19-production-order-imports",     "max_batch_size": 10, "max_retries": 3, "dead_letter_queue": "learn-mcp-step-19-production-order-imports-dlq" },
+                    { "queue": "learn-mcp-step-19-production-events",            "max_batch_size": 10, "max_retries": 3, "dead_letter_queue": "learn-mcp-step-19-production-events-dlq" },
+                    { "queue": "learn-mcp-step-19-production-order-imports-dlq", "max_batch_size": 10, "max_retries": 0 },
+                    { "queue": "learn-mcp-step-19-production-events-dlq",        "max_batch_size": 10, "max_retries": 0 }
+                ]
+            },
+            "vars": {
+                "NEON_BRANCH":  "main",
+                // Placeholder production origin; no real domain. BETTER_AUTH_URL must match the production origin (no trailing slash).
+                "BETTER_AUTH_URL":  "https://mcp.learn-mcp-step-19.example.com"
+            },
+            // Custom domain placeholder (NO real domain; attach a zone you own). Public MCP URL becomes
+            // https://mcp.learn-mcp-step-19.example.com/mcp . Requires the domain's zone in the same Cloudflare account.
+            "routes": [
+                {
+                    "pattern":  "mcp.learn-mcp-step-19.example.com",
+                    "custom_domain":  true
+                }
+            ],
+            "observability":  {
+                                  "enabled":  true
+                              }
+        }
+    }
+}

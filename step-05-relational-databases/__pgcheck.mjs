@@ -1,0 +1,1 @@
+import pg from 'pg'; const {Client}=pg; const c=new Client({connectionString:process.env.DATABASE_URL}); c.on('error',e=>console.error('client error',e.message)); try{ await c.connect(); const r=await c.query('SELECT 1 AS ok'); console.log('OK',JSON.stringify(r.rows)); await c.end(); }catch(e){ console.error('FAIL',e.message); process.exit(1); }

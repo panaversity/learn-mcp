@@ -1,0 +1,9 @@
+# Step 07 local development only. Never commit real secrets.
+BETTER_AUTH_SECRET=replace-with-local-dev-secret-at-least-32-chars
+BETTER_AUTH_URL=http://127.0.0.1:8787
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://stockroom_connector:connector-password@localhost:5432/step07dev
+# owner (migrations only; not Worker runtime); never committed
+DATABASE_URL=postgresql://stockroom_owner:owner-password@localhost:5432/step07dev
+# enterprise (dedicated tenant DB) owner connections for db:migrate:all; comma-separated; never committed
+ENTERPRISE_DATABASE_URLS=
+# per-company settings KV is a Cloudflare KV namespace (SETTINGS_KV); local id in git-ignored wrangler config/env

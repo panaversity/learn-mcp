@@ -1,0 +1,11 @@
+# Step 09 local development only. Never commit real secrets.
+# `wrangler types` reads names; `wrangler dev` loads git-ignored `.dev.vars`. Copy to `.dev.vars` and fill in.
+BETTER_AUTH_SECRET=replace-with-local-dev-secret-at-least-32-chars
+BETTER_AUTH_URL=http://127.0.0.1:8787
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://stockroom_connector:connector-password@localhost:5432/step09dev
+# Owner connection for migrations only (scripts/db:migrate*), NOT Worker runtime. Never committed.
+DATABASE_URL=postgresql://stockroom_owner:owner-password@localhost:5432/step09dev
+ENTERPRISE_DATABASE_URLS=
+WORKERS_AI_API_TOKEN=
+EMBEDDER=
+# SETTINGS_KV is a Cloudflare KV namespace; local id in git-ignored wrangler config/env.

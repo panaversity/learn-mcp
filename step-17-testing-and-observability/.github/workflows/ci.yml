@@ -1,0 +1,66 @@
+# Step 17 CI — runs on EVERY push (and PR). Typecheck + unit/integration/isolation tests + architecture check.
+# DB-gated tests SKIP cleanly when no Postgres is available; here we provide a throwaway Postgres service so the
+# real-Postgres tests run too (it applies db/migrations in test setup; nothing external is touched).
+#
+# STEP-18 EXTENSION POINT: add a `deploy`/`staging` job (wrangler deploy), live cross-client tests, and
+# `npm run evals` (needs ANTHROPIC_API_KEY secret + reachable staging) after `test` + `architecture` pass.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: typecheck + tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        # pgvector image: db/migrations/0008_pgvector.sql needs `CREATE EXTENSION vector`.
+        # Plain postgres:16 does not ship pgvector, so globalSetup would fail and the
+        # real-Postgres tests would silently skip instead of running.
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: testpass
+          POSTGRES_DB: postgres
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      # test/setup-postgres.mjs admin URL; throwaway CI Postgres; no real secrets
+      TEST_ADMIN_DATABASE_URL: postgresql://postgres:testpass@127.0.0.1:55432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Build widgets (so MCP Apps resources resolve in tests)
+        run: npm run build:widgets
+      - name: Node-pool tests (DB-gated tests use CI Postgres; skip if unavailable)
+        run: npm run test:node
+      - name: Workers-pool tests
+        run: npm run test:workers
+
+  architecture:
+    name: check-architecture
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Architecture boundaries
+        run: bash scripts/check-architecture.sh
+
+  # STEP-18: add `deploy` + `staging` + `evals` jobs here.

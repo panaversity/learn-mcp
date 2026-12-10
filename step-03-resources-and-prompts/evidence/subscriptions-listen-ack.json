@@ -1,0 +1,14 @@
+{
+  "request": {
+    "method": "subscriptions/listen",
+    "params": { "notifications": { "resourcesListChanged": true } },
+    "note": "Read-only live check against production; NO note created/deleted; no KV mutation."
+  },
+  "httpStatus": 200,
+  "contentType": "text/event-stream",
+  "rawLines": [
+    "event: message",
+    "data: {\"jsonrpc\":\"2.0\",\"method\":\"notifications/subscriptions/acknowledged\",\"params\":{\"notifications\":{\"resourcesListChanged\":true},\"_meta\":{\"io.modelcontextprotocol/subscriptionId\":99}}}"
+  ],
+  "note": "Only `notifications/subscriptions/acknowledged` observed. No `notifications/resources/list_changed` because no production note was created (production CRUD forbidden) and production KV is empty. End-to-end list_changed delivery verified locally via `mcp.notify.resourcesChanged` emission tests; not asserted on production."
+}

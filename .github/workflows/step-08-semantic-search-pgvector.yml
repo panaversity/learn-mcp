@@ -1,0 +1,65 @@
+name: step-08 semantic search
+
+# Step 08 retrieval gate: real pgvector database + the fixed 12-question retrieval
+# question set. Uses the deterministic offline embedder (EMBEDDER=test); the real
+# @cf/baai/bge-m3 measured run needs Workers AI and is NOT a CI gate.
+on:
+  push:
+    paths:
+      - "step-08-semantic-search-pgvector/**"
+      - ".github/workflows/step-08-semantic-search-pgvector.yml"
+  pull_request:
+    paths:
+      - "step-08-semantic-search-pgvector/**"
+      - ".github/workflows/step-08-semantic-search-pgvector.yml"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-08-semantic-search-pgvector
+
+    services:
+      pgvector:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: testpass
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      TEST_ADMIN_DATABASE_URL: postgresql://postgres:testpass@localhost:5432/postgres
+      DATABASE_URL: postgresql://postgres:testpass@localhost:5432/step08_test
+      EMBEDDER: test
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-08-semantic-search-pgvector/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Tests (real pgvector; cross-tenant suite included)
+        run: npm run test:node
+
+      - name: Build
+        run: npm run build
+
+      - name: Load policies + embeddings (deterministic test embedder)
+        run: npm run embed:test
+
+      - name: Retrieval question set in CI (fails on regression)
+        run: npm run eval:retrieval:test
