@@ -1,0 +1,123 @@
+import { verifyOAuthQueryParams } from "@better-auth/oauth-provider";
+import { env } from "cloudflare:workers";
+import { auth } from "./auth";
+
+const HTML_HEADERS = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" };
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => {
+    const entities: Record<string, string> = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    };
+    return entities[character] ?? character;
+  });
+}
+
+function signedOAuthQuery(search: string): string {
+  const params = new URLSearchParams(search);
+  const signedNames = new Set(params.getAll("ba_param"));
+  if (!params.has("sig") || signedNames.size === 0) return "";
+
+  const signed = new URLSearchParams();
+  for (const [key, value] of params) {
+    if (key === "sig" || key === "ba_param" || signedNames.has(key)) {
+      signed.append(key, value);
+    }
+  }
+  return signed.toString();
+}
+
+const SIGN_IN_HTML = `<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in to Stockroom Notes</title>
+<main><h1>Sign in to Stockroom Notes</h1>
+<p>Use an email and password to connect your notes account.</p>
+<form id="auth-form">
+  <label>Name <input name="name" autocomplete="name" maxlength="100"></label>
+  <label>Email <input name="email" type="email" autocomplete="email" required></label>
+  <label>Password <input name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+  <button type="submit" id="submit">Sign in</button>
+</form>
+<button type="button" id="mode">Create an account</button>
+<p id="message" role="status"></p></main>
+<script>
+function signedOAuthQuery(search){const params=new URLSearchParams(search);const names=new Set(params.getAll('ba_param'));if(!params.has('sig')||names.size===0)return '';const signed=new URLSearchParams();for(const [key,value] of params){if(key==='sig'||key==='ba_param'||names.has(key))signed.append(key,value);}return signed.toString();}
+const form=document.querySelector('#auth-form'), button=document.querySelector('#submit'), mode=document.querySelector('#mode'), message=document.querySelector('#message');
+let signingUp=false;
+function query(){return signedOAuthQuery(location.search);}
+mode.addEventListener('click',()=>{signingUp=!signingUp;form.elements.name.required=signingUp;form.elements.name.hidden=!signingUp;button.textContent=signingUp?'Create account':'Sign in';mode.textContent=signingUp?'I already have an account':'Create an account';});
+form.elements.name.hidden=true;
+form.addEventListener('submit',async(event)=>{event.preventDefault();button.disabled=true;message.textContent='Working…';const data=Object.fromEntries(new FormData(form));const oauth_query=query();try{const response=await fetch('/api/auth/'+(signingUp?'sign-up/email':'sign-in/email'),{method:'POST',headers:{'content-type':'application/json','accept':'application/json'},credentials:'same-origin',body:JSON.stringify({...data,callbackURL:location.origin+'/sign-in',...(oauth_query?{oauth_query}:{})})});const result=await response.json();if(!response.ok)throw new Error(result.message||result.error||'Sign-in failed.');if(result.url)location.assign(result.url);else message.textContent='Signed in. Return to Claude or ChatGPT to finish connecting.';}catch(error){message.textContent=error instanceof Error?error.message:'Sign-in failed.';button.disabled=false;}});
+</script></html>`;
+
+export function signInPageResponse(): Response {
+  return new Response(SIGN_IN_HTML, { headers: HTML_HEADERS });
+}
+
+export async function consentPageResponse(request: Request): Promise<Response> {
+  const url = new URL(request.url);
+  const params = url.searchParams;
+  const signedNames = new Set(["sig", "ba_param", ...params.getAll("ba_param")]);
+  const oauthQuery = new URLSearchParams(
+    [...params].filter(([key]) => signedNames.has(key))
+  ).toString();
+  const verified = await verifyOAuthQueryParams(oauthQuery, env.BETTER_AUTH_SECRET);
+  const clientId = verified ? new URLSearchParams(oauthQuery).get("client_id") : null;
+
+  if (!verified || !clientId) {
+    return new Response("Invalid or expired authorization request.", { status: 400 });
+  }
+
+  const session = await auth.api.getSession({ headers: request.headers });
+  if (!session) return new Response("Sign in before approving this connector.", { status: 401 });
+  const organizations = await env.AUTH_DB.prepare(
+    "SELECT organization.id AS id, organization.name AS name FROM member INNER JOIN organization ON organization.id = member.organizationId WHERE member.userId = ? ORDER BY organization.createdAt"
+  ).bind(session.user.id).all<{ id: string; name: string }>();
+  const companies = organizations.results ?? [];
+  if (companies.length === 0) return new Response("Your account has no company membership to connect.", { status: 403 });
+  const selectedOrgId = companies.some((company) => company.id === session.session.activeOrganizationId)
+    ? session.session.activeOrganizationId
+    : companies[0]!.id;
+
+  try {
+    const client = await auth.api.getOAuthClientPublic({
+      query: { client_id: clientId },
+      headers: request.headers
+    });
+    const query = new URLSearchParams(oauthQuery);
+    const redirectUri = query.get("redirect_uri") ?? "";
+    let redirectLabel = redirectUri;
+    try {
+      const redirectUrl = new URL(redirectUri);
+      redirectLabel = redirectUrl.host || redirectUrl.href;
+    } catch {
+      // Native-app callback URIs may use a private-use scheme rather than an HTTPS host.
+    }
+    const scopes = (query.get("scope") ?? "").split(/\s+/).filter(Boolean);
+    const companyOptions = companies.map((company) =>
+      `<option value="${escapeHtml(company.id)}"${company.id === selectedOrgId ? " selected" : ""}>${escapeHtml(company.name)}</option>`
+    ).join("");
+
+    const page = `<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Approve connector access</title><main><h1>Approve access</h1>
+<p>This client says its name is <strong>${escapeHtml(client.client_name ?? "Unknown client")}</strong>. Client names are not verified.</p>
+<p>Authorization will return to <strong>${escapeHtml(redirectLabel)}</strong>.</p>
+<p>Requested access: ${escapeHtml(scopes.join(", ") || "basic sign-in")}</p>
+<label>Company to connect <select id="company">${companyOptions}</select></label>
+<button id="approve">Approve</button> <button id="deny">Deny</button><p id="message" role="status"></p>
+<input id="oauth-query" type="hidden" value="${escapeHtml(oauthQuery)}"></main>
+<script>
+async function decide(accept){const message=document.querySelector('#message');for(const button of document.querySelectorAll('button'))button.disabled=true;try{if(accept){const active=await fetch('/api/auth/organization/set-active',{method:'POST',headers:{'content-type':'application/json','accept':'application/json'},credentials:'same-origin',body:JSON.stringify({organizationId:document.querySelector('#company').value})});const activeResult=await active.json();if(!active.ok)throw new Error(activeResult.message||'Could not select this company.');}const response=await fetch('/api/auth/oauth2/consent',{method:'POST',headers:{'content-type':'application/json','accept':'application/json'},credentials:'same-origin',body:JSON.stringify({accept,oauth_query:document.querySelector('#oauth-query').value})});const result=await response.json();if(!response.ok)throw new Error(result.message||result.error||'Could not save consent.');if(result.url)location.assign(result.url);else message.textContent='Consent recorded. Return to your connector.';}catch(error){message.textContent=error instanceof Error?error.message:'Could not save consent.';for(const button of document.querySelectorAll('button'))button.disabled=false;}}
+document.querySelector('#approve').addEventListener('click',()=>decide(true));document.querySelector('#deny').addEventListener('click',()=>decide(false));
+</script></html>`;
+
+    return new Response(page, { headers: HTML_HEADERS });
+  } catch {
+    return new Response("Sign in before approving this connector.", { status: 401 });
+  }
+}
