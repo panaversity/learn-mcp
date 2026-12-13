@@ -1,0 +1,19 @@
+> learn-mcp-step-06@0.0.0 test
+> vitest run --config vitest.node.config.ts
+
+
+ RUN  v4.1.12 C:/Users/pc/Desktop/learn-mcp/learn-mcp-fn/step-06-neon-production
+
+
+ Test Files  16 passed (16)
+      Tests  151 passed (151)
+   Start at  01:49:24
+   Duration  27.22s (transform 635ms, setup 528ms, import 6.16s, tests 7.13s, environment 5ms)
+
+Notes (honest record):
+- Admin Postgres: a disposable Docker container `step06-test-pg` (postgres:17) on 127.0.0.1:55432,
+  reachable through the harness default TEST_ADMIN_DATABASE_URL. No production or Neon database was used.
+- 151 = the original 127 database/logic tests + the OAuth page tests (sign-in, sign-up, company picker,
+  consent, escaping, CSP nonce) + one test that each tool's text block repeats the data
+  (list_orders id/cursor/total, summary totals/group, schema table name, created order id/total).
+- 0 skipped, 0 failed.

@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-04",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-29",
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      "id": "7061bf8fbd3848e09acce219473f815f"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "21f8fbb4-ac8a-4fce-9150-6d718c0aa392",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-04.faqehanoor022.workers.dev" },
+  "observability": { "enabled": true },
+  "alias": {
+    "zod/v4": "zod"
+  }
+}

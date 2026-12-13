@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-02",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-29",
+  // No nodejs_compat flag: Node.js compatibility is on by default from 2026-08-04.
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      "id": "89bc0b6f2868429180861cfb98cbc42a"
+    }
+  ],
+  "observability": { "enabled": true }
+}

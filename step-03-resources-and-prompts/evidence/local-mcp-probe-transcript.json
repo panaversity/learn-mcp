@@ -1,0 +1,1765 @@
+{
+  "results": {
+    "tools_list": {
+      "result": {
+        "tools": [
+          {
+            "name": "list_notes",
+            "title": "List notes",
+            "description": "List account notes stored in Stockroom, ordered by KV key. Returns structured notes and an opaque cursor; does not create, update, or delete notes.",
+            "inputSchema": {
+              "type": "object",
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "properties": {
+                "limit": {
+                  "default": 50,
+                  "description": "Maximum notes to return. 1-100; default 50.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                },
+                "cursor": {
+                  "description": "Opaque cursor from a previous list_notes result.",
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false
+            },
+            "annotations": {
+              "readOnlyHint": true,
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": false
+            },
+            "outputSchema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "object",
+              "properties": {
+                "notes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "note_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "description": "Server-generated note UUID."
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200,
+                        "description": "Short note title. Trimmed; required."
+                      },
+                      "content": {
+                        "type": "string",
+                        "maxLength": 10000,
+                        "description": "Note body. Required; may be empty; maximum 10,000 characters."
+                      },
+                      "tags": {
+                        "maxItems": 20,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 50
+                        },
+                        "description": "Optional tags. Maximum 20; each non-empty after trim; maximum 50 characters each."
+                      },
+                      "created_at": {
+                        "type": "string",
+                        "description": "ISO 8601 creation timestamp."
+                      },
+                      "updated_at": {
+                        "type": "string",
+                        "description": "ISO 8601 last-update timestamp."
+                      }
+                    },
+                    "required": [
+                      "note_id",
+                      "title",
+                      "content",
+                      "tags",
+                      "created_at",
+                      "updated_at"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "next_cursor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "list_complete": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "notes",
+                "count",
+                "next_cursor",
+                "list_complete"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "get_note",
+            "title": "Get note",
+            "description": "Fetch one account note by server-generated UUID. Returns structured note fields; does not modify data. If missing, returns recoverable NOTE_NOT_FOUND.",
+            "inputSchema": {
+              "type": "object",
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "properties": {
+                "note_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "Server-generated note UUID."
+                }
+              },
+              "required": [
+                "note_id"
+              ],
+              "additionalProperties": false
+            },
+            "annotations": {
+              "readOnlyHint": true,
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": false
+            },
+            "outputSchema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "object",
+              "properties": {
+                "note": {
+                  "type": "object",
+                  "properties": {
+                    "note_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "description": "Server-generated note UUID."
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200,
+                      "description": "Short note title. Trimmed; required."
+                    },
+                    "content": {
+                      "type": "string",
+                      "maxLength": 10000,
+                      "description": "Note body. Required; may be empty; maximum 10,000 characters."
+                    },
+                    "tags": {
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 50
+                      },
+                      "description": "Optional tags. Maximum 20; each non-empty after trim; maximum 50 characters each."
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "description": "ISO 8601 creation timestamp."
+                    },
+                    "updated_at": {
+                      "type": "string",
+                      "description": "ISO 8601 last-update timestamp."
+                    }
+                  },
+                  "required": [
+                    "note_id",
+                    "title",
+                    "content",
+                    "tags",
+                    "created_at",
+                    "updated_at"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "note"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "create_note",
+            "title": "Create note",
+            "description": "Create one account note. Requires trimmed non-empty title and content field (content may be empty); optional max 20 tags. Server generates UUID and timestamps. Does not accept note_id, company, or user IDs.",
+            "inputSchema": {
+              "type": "object",
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "description": "Short note title. Trimmed; required."
+                },
+                "content": {
+                  "type": "string",
+                  "maxLength": 10000,
+                  "description": "Note body. Required; may be empty; maximum 10,000 characters."
+                },
+                "tags": {
+                  "default": [],
+                  "maxItems": 20,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50
+                  },
+                  "description": "Optional tags. Maximum 20; each non-empty after trim; maximum 50 characters each."
+                }
+              },
+              "required": [
+                "title",
+                "content"
+              ],
+              "additionalProperties": false
+            },
+            "annotations": {
+              "readOnlyHint": false,
+              "destructiveHint": false,
+              "idempotentHint": false,
+              "openWorldHint": false
+            },
+            "outputSchema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "object",
+              "properties": {
+                "note": {
+                  "type": "object",
+                  "properties": {
+                    "note_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "description": "Server-generated note UUID."
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200,
+                      "description": "Short note title. Trimmed; required."
+                    },
+                    "content": {
+                      "type": "string",
+                      "maxLength": 10000,
+                      "description": "Note body. Required; may be empty; maximum 10,000 characters."
+                    },
+                    "tags": {
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 50
+                      },
+                      "description": "Optional tags. Maximum 20; each non-empty after trim; maximum 50 characters each."
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "description": "ISO 8601 creation timestamp."
+                    },
+                    "updated_at": {
+                      "type": "string",
+                      "description": "ISO 8601 last-update timestamp."
+                    }
+                  },
+                  "required": [
+                    "note_id",
+                    "title",
+                    "content",
+                    "tags",
+                    "created_at",
+                    "updated_at"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "note"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "delete_note",
+            "title": "Delete note",
+            "description": "Permanently delete one account note by server-generated UUID. Destructive. If missing, returns recoverable NOTE_NOT_FOUND. No company or user IDs are accepted.",
+            "inputSchema": {
+              "type": "object",
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "properties": {
+                "note_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "Server-generated note UUID."
+                }
+              },
+              "required": [
+                "note_id"
+              ],
+              "additionalProperties": false
+            },
+            "annotations": {
+              "readOnlyHint": false,
+              "destructiveHint": true,
+              "idempotentHint": true,
+              "openWorldHint": false
+            },
+            "outputSchema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "object",
+              "properties": {
+                "deleted": {
+                  "type": "boolean"
+                },
+                "note_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "Server-generated note UUID."
+                }
+              },
+              "required": [
+                "deleted",
+                "note_id"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "resultType": "complete",
+        "ttlMs": 0,
+        "cacheScope": "private",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "stockroom-inventory-step-03",
+            "version": "0.0.0"
+          }
+        }
+      },
+      "jsonrpc": "2.0",
+      "id": 1
+    },
+    "resources_list_empty": {
+      "result": {
+        "resources": [],
+        "resultType": "complete",
+        "ttlMs": 0,
+        "cacheScope": "private",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "stockroom-inventory-step-03",
+            "version": "0.0.0"
+          }
+        }
+      },
+      "jsonrpc": "2.0",
+      "id": 2
+    },
+    "templates_list": {
+      "result": {
+        "resourceTemplates": [
+          {
+            "name": "note",
+            "uriTemplate": "note://{id}",
+            "title": "Stockroom note",
+            "description": "One account note as read-only text at note://{id}. `resources/list` returns every stored note; `resources/read` returns the note body as text/plain.",
+            "mimeType": "text/plain"
+          }
+        ],
+        "resultType": "complete",
+        "ttlMs": 0,
+        "cacheScope": "private",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "stockroom-inventory-step-03",
+            "version": "0.0.0"
+          }
+        }
+      },
+      "jsonrpc": "2.0",
+      "id": 3
+    },
+    "prompts_list": {
+      "result": {
+        "prompts": [
+          {
+            "name": "summarize_notes",
+            "title": "Summarize notes",
+            "description": "Produce a concise summary of Stockroom account notes using the notes tools and note://{id} resources. Optional `tag` restricts the summary to notes carrying that tag. No side effects.",
+            "arguments": [
+              {
+                "name": "tag",
+                "description": "Optional tag. When set, summarize only notes that carry this tag.",
+                "required": false
+              }
+            ]
+          }
+        ],
+        "resultType": "complete",
+        "ttlMs": 0,
+        "cacheScope": "private",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "stockroom-inventory-step-03",
+            "version": "0.0.0"
+          }
+        }
+      },
+      "jsonrpc": "2.0",
+      "id": 4
+    },
+    "create_note": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Created note 1b88b1df-c257-4eed-a60c-eabe32241cac: Step03 local probe note"
+          }
+        ],
+        "structuredContent": {
+          "note": {
+            "note_id": "1b88b1df-c257-4eed-a60c-eabe32241cac",
+            "title": "Step03 local probe note",
+            "content": "Local KV only. Verifies resources + prompts + Step 02 tools.",
+            "tags": [
+              "sales",
+              "step03"
+            ],
+            "created_at": "2026-12-02T09:24:46.243Z",
+            "updated_at": "2026-12-02T09:24:46.243Z"
+          }
+        },
+        "resultType": "complete",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "stockroom-inventory-step-03",
+            "version": "0.0.0"
+          }
+        }
+      },
+      "jsonrpc": "2.0",
+      "id": 5
+    },
+    "resources_list_after_create": {
+      "result": {
+        "resources": [
+          {
+            "title": "Step03 local probe note",
+            "description": "Note tagged: sales, step03",
+            "mimeType": "text/plain",
+            "uri": "note://1b88b1df-c257-4eed-a60c-eabe32241cac",
+            "name": "Step03 local probe note"
+          }
+        ],
+        "resultType": "complete",
+        "ttlMs": 0,
+        "cacheScope": "private",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "stockroom-inventory-step-03",
+            "version": "0.0.0"
+          }
+        }
+      },
+      "jsonrpc": "2.0",
+      "id": 6
+    },
+    "resources_read": {
+      "result": {
+        "contents": [
+          {
+            "uri": "note://1b88b1df-c257-4eed-a60c-eabe32241cac",
+            "mimeType": "text/plain",
+            "text": "Local KV only. Verifies resources + prompts + Step 02 tools."
+          }
+        ],
+        "resultType": "complete",
+        "ttlMs": 0,
+        "cacheScope": "private",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "stockroom-inventory-step-03",
+            "version": "0.0.0"
+          }
+        }
+      },
+      "jsonrpc": "2.0",
+      "id": 7
+    },
+    "get_note": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Note 1b88b1df-c257-4eed-a60c-eabe32241cac: Step03 local probe note"
+          }
+        ],
+        "structuredContent": {
+          "note": {
+            "note_id": "1b88b1df-c257-4eed-a60c-eabe32241cac",
+            "title": "Step03 local probe note",
+            "content": "Local KV only. Verifies resources + prompts + Step 02 tools.",
+            "tags": [
+              "sales",
+              "step03"
+            ],
+            "created_at": "2026-12-02T09:24:46.243Z",
+            "updated_at": "2026-12-02T09:24:46.243Z"
+          }
+        },
+        "resultType": "complete",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "stockroom-inventory-step-03",
+            "version": "0.0.0"
+          }
+        }
+      },
+      "jsonrpc": "2.0",
+      "id": 8
+    },
+    "list_notes": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Found 1 note(s)."
+          }
+        ],
+        "structuredContent": {
+          "notes": [
+            {
+              "note_id": "1b88b1df-c257-4eed-a60c-eabe32241cac",
+              "title": "Step03 local probe note",
+              "content": "Local KV only. Verifies resources + prompts + Step 02 tools.",
+              "tags": [
+                "sales",
+                "step03"
+              ],
+              "created_at": "2026-12-02T09:24:46.243Z",
+              "updated_at": "2026-12-02T09:24:46.243Z"
+            }
+          ],
+          "count": 1,
+          "next_cursor": null,
+          "list_complete": true
+        },
+        "resultType": "complete",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "stockroom-inventory-step-03",
+            "version": "0.0.0"
+          }
+        }
+      },
+      "jsonrpc": "2.0",
+      "id": 9
+    },
+    "resources_read_unknown": {
+      "jsonrpc": "2.0",
+      "id": 10,
+      "error": {
+        "code": -32602,
+        "message": "Note 00000000-0000-4000-8000-000000000000 was not found.",
+        "data": {
+          "uri": "note://00000000-0000-4000-8000-000000000000"
+        }
+      }
+    },
+    "resources_read_malformed": {
+      "jsonrpc": "2.0",
+      "id": 11,
+      "error": {
+        "code": -32602,
+        "message": "Resource not found: note://",
+        "data": {
+          "uri": "note://"
+        }
+      }
+    },
+    "resources_read_wrong_scheme": {
+      "jsonrpc": "2.0",
+      "id": 12,
+      "error": {
+        "code": -32602,
+        "message": "Resource not found: foo://x",
+        "data": {
+          "uri": "foo://x"
+        }
+      }
+    },
+    "prompts_get_no_args": {
+      "result": {
+        "messages": [
+          {
+            "role": "user",
+            "content": {
+              "type": "text",
+              "text": "Summarize my Stockroom account notes.\n\nGather the notes first using the available notes tools and resources:\n- call list_notes to find note_id values;\n- call get_note for any note you need in full;\n- read the note resource at note://{id} (the note's text) for full context;\nInclude all relevant notes.\n\nThen produce a concise, accurate summary: key points, decisions, and any open follow-ups.\nCite each point back to the note it came from (title or note://{id}).\nIf there are no matching notes, say so plainly. Do not invent notes."
+            }
+          }
+        ],
+        "resultType": "complete",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "stockroom-inventory-step-03",
+            "version": "0.0.0"
+          }
+        }
+      },
+      "jsonrpc": "2.0",
+      "id": 13
+    },
+    "prompts_get_tag": {
+      "result": {
+        "messages": [
+          {
+            "role": "user",
+            "content": {
+              "type": "text",
+              "text": "Summarize my Stockroom account notes tagged \"sales\".\n\nGather the notes first using the available notes tools and resources:\n- call list_notes and filter for notes whose tags include \"sales\";\n- call get_note for any note you need in full;\n- read the note resource at note://{id} (the note's text) for full context;\nOnly include notes that carry the tag \"sales\".\n\nThen produce a concise, accurate summary: key points, decisions, and any open follow-ups.\nCite each point back to the note it came from (title or note://{id}).\nIf there are no matching notes, say so plainly. Do not invent notes."
+            }
+          }
+        ],
+        "resultType": "complete",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "stockroom-inventory-step-03",
+            "version": "0.0.0"
+          }
+        }
+      },
+      "jsonrpc": "2.0",
+      "id": 14
+    },
+    "prompts_get_invalid_tag": {
+      "jsonrpc": "2.0",
+      "id": 15,
+      "error": {
+        "code": -32602,
+        "message": "Invalid arguments for prompt summarize_notes: tag: Too small: expected string to have >=1 characters"
+      }
+    },
+    "delete_note": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Deleted note 1b88b1df-c257-4eed-a60c-eabe32241cac."
+          }
+        ],
+        "structuredContent": {
+          "deleted": true,
+          "note_id": "1b88b1df-c257-4eed-a60c-eabe32241cac"
+        },
+        "resultType": "complete",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "stockroom-inventory-step-03",
+            "version": "0.0.0"
+          }
+        }
+      },
+      "jsonrpc": "2.0",
+      "id": 16
+    },
+    "resources_list_after_delete": {
+      "result": {
+        "resources": [],
+        "resultType": "complete",
+        "ttlMs": 0,
+        "cacheScope": "private",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "stockroom-inventory-step-03",
+            "version": "0.0.0"
+          }
+        }
+      },
+      "jsonrpc": "2.0",
+      "id": 17
+    }
+  },
+  "transcript": [
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/list",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "step03-local-probe",
+              "version": "0.0.0"
+            }
+          }
+        }
+      },
+      "httpStatus": 200,
+      "contentType": "application/json",
+      "response": {
+        "result": {
+          "tools": [
+            {
+              "name": "list_notes",
+              "title": "List notes",
+              "description": "List account notes stored in Stockroom, ordered by KV key. Returns structured notes and an opaque cursor; does not create, update, or delete notes.",
+              "inputSchema": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                  "limit": {
+                    "default": 50,
+                    "description": "Maximum notes to return. 1-100; default 50.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  },
+                  "cursor": {
+                    "description": "Opaque cursor from a previous list_notes result.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              },
+              "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
+              },
+              "outputSchema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "notes": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "note_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "description": "Server-generated note UUID."
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200,
+                          "description": "Short note title. Trimmed; required."
+                        },
+                        "content": {
+                          "type": "string",
+                          "maxLength": 10000,
+                          "description": "Note body. Required; may be empty; maximum 10,000 characters."
+                        },
+                        "tags": {
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 50
+                          },
+                          "description": "Optional tags. Maximum 20; each non-empty after trim; maximum 50 characters each."
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "description": "ISO 8601 creation timestamp."
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "description": "ISO 8601 last-update timestamp."
+                        }
+                      },
+                      "required": [
+                        "note_id",
+                        "title",
+                        "content",
+                        "tags",
+                        "created_at",
+                        "updated_at"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "next_cursor": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "list_complete": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "notes",
+                  "count",
+                  "next_cursor",
+                  "list_complete"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "get_note",
+              "title": "Get note",
+              "description": "Fetch one account note by server-generated UUID. Returns structured note fields; does not modify data. If missing, returns recoverable NOTE_NOT_FOUND.",
+              "inputSchema": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                  "note_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "Server-generated note UUID."
+                  }
+                },
+                "required": [
+                  "note_id"
+                ],
+                "additionalProperties": false
+              },
+              "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
+              },
+              "outputSchema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": "object",
+                    "properties": {
+                      "note_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "description": "Server-generated note UUID."
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200,
+                        "description": "Short note title. Trimmed; required."
+                      },
+                      "content": {
+                        "type": "string",
+                        "maxLength": 10000,
+                        "description": "Note body. Required; may be empty; maximum 10,000 characters."
+                      },
+                      "tags": {
+                        "maxItems": 20,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 50
+                        },
+                        "description": "Optional tags. Maximum 20; each non-empty after trim; maximum 50 characters each."
+                      },
+                      "created_at": {
+                        "type": "string",
+                        "description": "ISO 8601 creation timestamp."
+                      },
+                      "updated_at": {
+                        "type": "string",
+                        "description": "ISO 8601 last-update timestamp."
+                      }
+                    },
+                    "required": [
+                      "note_id",
+                      "title",
+                      "content",
+                      "tags",
+                      "created_at",
+                      "updated_at"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "note"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "create_note",
+              "title": "Create note",
+              "description": "Create one account note. Requires trimmed non-empty title and content field (content may be empty); optional max 20 tags. Server generates UUID and timestamps. Does not accept note_id, company, or user IDs.",
+              "inputSchema": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "Short note title. Trimmed; required."
+                  },
+                  "content": {
+                    "type": "string",
+                    "maxLength": 10000,
+                    "description": "Note body. Required; may be empty; maximum 10,000 characters."
+                  },
+                  "tags": {
+                    "default": [],
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 50
+                    },
+                    "description": "Optional tags. Maximum 20; each non-empty after trim; maximum 50 characters each."
+                  }
+                },
+                "required": [
+                  "title",
+                  "content"
+                ],
+                "additionalProperties": false
+              },
+              "annotations": {
+                "readOnlyHint": false,
+                "destructiveHint": false,
+                "idempotentHint": false,
+                "openWorldHint": false
+              },
+              "outputSchema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": "object",
+                    "properties": {
+                      "note_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "description": "Server-generated note UUID."
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200,
+                        "description": "Short note title. Trimmed; required."
+                      },
+                      "content": {
+                        "type": "string",
+                        "maxLength": 10000,
+                        "description": "Note body. Required; may be empty; maximum 10,000 characters."
+                      },
+                      "tags": {
+                        "maxItems": 20,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 50
+                        },
+                        "description": "Optional tags. Maximum 20; each non-empty after trim; maximum 50 characters each."
+                      },
+                      "created_at": {
+                        "type": "string",
+                        "description": "ISO 8601 creation timestamp."
+                      },
+                      "updated_at": {
+                        "type": "string",
+                        "description": "ISO 8601 last-update timestamp."
+                      }
+                    },
+                    "required": [
+                      "note_id",
+                      "title",
+                      "content",
+                      "tags",
+                      "created_at",
+                      "updated_at"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "note"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "delete_note",
+              "title": "Delete note",
+              "description": "Permanently delete one account note by server-generated UUID. Destructive. If missing, returns recoverable NOTE_NOT_FOUND. No company or user IDs are accepted.",
+              "inputSchema": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                  "note_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "Server-generated note UUID."
+                  }
+                },
+                "required": [
+                  "note_id"
+                ],
+                "additionalProperties": false
+              },
+              "annotations": {
+                "readOnlyHint": false,
+                "destructiveHint": true,
+                "idempotentHint": true,
+                "openWorldHint": false
+              },
+              "outputSchema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "deleted": {
+                    "type": "boolean"
+                  },
+                  "note_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "Server-generated note UUID."
+                  }
+                },
+                "required": [
+                  "deleted",
+                  "note_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ],
+          "resultType": "complete",
+          "ttlMs": 0,
+          "cacheScope": "private",
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "stockroom-inventory-step-03",
+              "version": "0.0.0"
+            }
+          }
+        },
+        "jsonrpc": "2.0",
+        "id": 1
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "resources/list",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "step03-local-probe",
+              "version": "0.0.0"
+            }
+          }
+        }
+      },
+      "httpStatus": 200,
+      "contentType": "application/json",
+      "response": {
+        "result": {
+          "resources": [],
+          "resultType": "complete",
+          "ttlMs": 0,
+          "cacheScope": "private",
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "stockroom-inventory-step-03",
+              "version": "0.0.0"
+            }
+          }
+        },
+        "jsonrpc": "2.0",
+        "id": 2
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "resources/templates/list",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "step03-local-probe",
+              "version": "0.0.0"
+            }
+          }
+        }
+      },
+      "httpStatus": 200,
+      "contentType": "application/json",
+      "response": {
+        "result": {
+          "resourceTemplates": [
+            {
+              "name": "note",
+              "uriTemplate": "note://{id}",
+              "title": "Stockroom note",
+              "description": "One account note as read-only text at note://{id}. `resources/list` returns every stored note; `resources/read` returns the note body as text/plain.",
+              "mimeType": "text/plain"
+            }
+          ],
+          "resultType": "complete",
+          "ttlMs": 0,
+          "cacheScope": "private",
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "stockroom-inventory-step-03",
+              "version": "0.0.0"
+            }
+          }
+        },
+        "jsonrpc": "2.0",
+        "id": 3
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "prompts/list",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "step03-local-probe",
+              "version": "0.0.0"
+            }
+          }
+        }
+      },
+      "httpStatus": 200,
+      "contentType": "application/json",
+      "response": {
+        "result": {
+          "prompts": [
+            {
+              "name": "summarize_notes",
+              "title": "Summarize notes",
+              "description": "Produce a concise summary of Stockroom account notes using the notes tools and note://{id} resources. Optional `tag` restricts the summary to notes carrying that tag. No side effects.",
+              "arguments": [
+                {
+                  "name": "tag",
+                  "description": "Optional tag. When set, summarize only notes that carry this tag.",
+                  "required": false
+                }
+              ]
+            }
+          ],
+          "resultType": "complete",
+          "ttlMs": 0,
+          "cacheScope": "private",
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "stockroom-inventory-step-03",
+              "version": "0.0.0"
+            }
+          }
+        },
+        "jsonrpc": "2.0",
+        "id": 4
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "method": "tools/call",
+        "params": {
+          "name": "create_note",
+          "arguments": {
+            "title": "Step03 local probe note",
+            "content": "Local KV only. Verifies resources + prompts + Step 02 tools.",
+            "tags": [
+              "sales",
+              "step03"
+            ]
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "step03-local-probe",
+              "version": "0.0.0"
+            }
+          }
+        }
+      },
+      "httpStatus": 200,
+      "contentType": "application/json",
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Created note 1b88b1df-c257-4eed-a60c-eabe32241cac: Step03 local probe note"
+            }
+          ],
+          "structuredContent": {
+            "note": {
+              "note_id": "1b88b1df-c257-4eed-a60c-eabe32241cac",
+              "title": "Step03 local probe note",
+              "content": "Local KV only. Verifies resources + prompts + Step 02 tools.",
+              "tags": [
+                "sales",
+                "step03"
+              ],
+              "created_at": "2026-12-02T09:24:46.243Z",
+              "updated_at": "2026-12-02T09:24:46.243Z"
+            }
+          },
+          "resultType": "complete",
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "stockroom-inventory-step-03",
+              "version": "0.0.0"
+            }
+          }
+        },
+        "jsonrpc": "2.0",
+        "id": 5
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "method": "resources/list",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "step03-local-probe",
+              "version": "0.0.0"
+            }
+          }
+        }
+      },
+      "httpStatus": 200,
+      "contentType": "application/json",
+      "response": {
+        "result": {
+          "resources": [
+            {
+              "title": "Step03 local probe note",
+              "description": "Note tagged: sales, step03",
+              "mimeType": "text/plain",
+              "uri": "note://1b88b1df-c257-4eed-a60c-eabe32241cac",
+              "name": "Step03 local probe note"
+            }
+          ],
+          "resultType": "complete",
+          "ttlMs": 0,
+          "cacheScope": "private",
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "stockroom-inventory-step-03",
+              "version": "0.0.0"
+            }
+          }
+        },
+        "jsonrpc": "2.0",
+        "id": 6
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "method": "resources/read",
+        "params": {
+          "uri": "note://1b88b1df-c257-4eed-a60c-eabe32241cac",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "step03-local-probe",
+              "version": "0.0.0"
+            }
+          }
+        }
+      },
+      "httpStatus": 200,
+      "contentType": "application/json",
+      "response": {
+        "result": {
+          "contents": [
+            {
+              "uri": "note://1b88b1df-c257-4eed-a60c-eabe32241cac",
+              "mimeType": "text/plain",
+              "text": "Local KV only. Verifies resources + prompts + Step 02 tools."
+            }
+          ],
+          "resultType": "complete",
+          "ttlMs": 0,
+          "cacheScope": "private",
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "stockroom-inventory-step-03",
+              "version": "0.0.0"
+            }
+          }
+        },
+        "jsonrpc": "2.0",
+        "id": 7
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "method": "tools/call",
+        "params": {
+          "name": "get_note",
+          "arguments": {
+            "note_id": "1b88b1df-c257-4eed-a60c-eabe32241cac"
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "step03-local-probe",
+              "version": "0.0.0"
+            }
+          }
+        }
+      },
+      "httpStatus": 200,
+      "contentType": "application/json",
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Note 1b88b1df-c257-4eed-a60c-eabe32241cac: Step03 local probe note"
+            }
+          ],
+          "structuredContent": {
+            "note": {
+              "note_id": "1b88b1df-c257-4eed-a60c-eabe32241cac",
+              "title": "Step03 local probe note",
+              "content": "Local KV only. Verifies resources + prompts + Step 02 tools.",
+              "tags": [
+                "sales",
+                "step03"
+              ],
+              "created_at": "2026-12-02T09:24:46.243Z",
+              "updated_at": "2026-12-02T09:24:46.243Z"
+            }
+          },
+          "resultType": "complete",
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "stockroom-inventory-step-03",
+              "version": "0.0.0"
+            }
+          }
+        },
+        "jsonrpc": "2.0",
+        "id": 8
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "method": "tools/call",
+        "params": {
+          "name": "list_notes",
+          "arguments": {},
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "step03-local-probe",
+              "version": "0.0.0"
+            }
+          }
+        }
+      },
+      "httpStatus": 200,
+      "contentType": "application/json",
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Found 1 note(s)."
+            }
+          ],
+          "structuredContent": {
+            "notes": [
+              {
+                "note_id": "1b88b1df-c257-4eed-a60c-eabe32241cac",
+                "title": "Step03 local probe note",
+                "content": "Local KV only. Verifies resources + prompts + Step 02 tools.",
+                "tags": [
+                  "sales",
+                  "step03"
+                ],
+                "created_at": "2026-12-02T09:24:46.243Z",
+                "updated_at": "2026-12-02T09:24:46.243Z"
+              }
+            ],
+            "count": 1,
+            "next_cursor": null,
+            "list_complete": true
+          },
+          "resultType": "complete",
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "stockroom-inventory-step-03",
+              "version": "0.0.0"
+            }
+          }
+        },
+        "jsonrpc": "2.0",
+        "id": 9
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "resources/read",
+        "params": {
+          "uri": "note://00000000-0000-4000-8000-000000000000",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "step03-local-probe",
+              "version": "0.0.0"
+            }
+          }
+        }
+      },
+      "httpStatus": 200,
+      "contentType": "application/json",
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "error": {
+          "code": -32602,
+          "message": "Note 00000000-0000-4000-8000-000000000000 was not found.",
+          "data": {
+            "uri": "note://00000000-0000-4000-8000-000000000000"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "resources/read",
+        "params": {
+          "uri": "note://",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "step03-local-probe",
+              "version": "0.0.0"
+            }
+          }
+        }
+      },
+      "httpStatus": 200,
+      "contentType": "application/json",
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "error": {
+          "code": -32602,
+          "message": "Resource not found: note://",
+          "data": {
+            "uri": "note://"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "resources/read",
+        "params": {
+          "uri": "foo://x",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "step03-local-probe",
+              "version": "0.0.0"
+            }
+          }
+        }
+      },
+      "httpStatus": 200,
+      "contentType": "application/json",
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "error": {
+          "code": -32602,
+          "message": "Resource not found: foo://x",
+          "data": {
+            "uri": "foo://x"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "prompts/get",
+        "params": {
+          "name": "summarize_notes",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "step03-local-probe",
+              "version": "0.0.0"
+            }
+          }
+        }
+      },
+      "httpStatus": 200,
+      "contentType": "application/json",
+      "response": {
+        "result": {
+          "messages": [
+            {
+              "role": "user",
+              "content": {
+                "type": "text",
+                "text": "Summarize my Stockroom account notes.\n\nGather the notes first using the available notes tools and resources:\n- call list_notes to find note_id values;\n- call get_note for any note you need in full;\n- read the note resource at note://{id} (the note's text) for full context;\nInclude all relevant notes.\n\nThen produce a concise, accurate summary: key points, decisions, and any open follow-ups.\nCite each point back to the note it came from (title or note://{id}).\nIf there are no matching notes, say so plainly. Do not invent notes."
+              }
+            }
+          ],
+          "resultType": "complete",
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "stockroom-inventory-step-03",
+              "version": "0.0.0"
+            }
+          }
+        },
+        "jsonrpc": "2.0",
+        "id": 13
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "prompts/get",
+        "params": {
+          "name": "summarize_notes",
+          "arguments": {
+            "tag": "sales"
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "step03-local-probe",
+              "version": "0.0.0"
+            }
+          }
+        }
+      },
+      "httpStatus": 200,
+      "contentType": "application/json",
+      "response": {
+        "result": {
+          "messages": [
+            {
+              "role": "user",
+              "content": {
+                "type": "text",
+                "text": "Summarize my Stockroom account notes tagged \"sales\".\n\nGather the notes first using the available notes tools and resources:\n- call list_notes and filter for notes whose tags include \"sales\";\n- call get_note for any note you need in full;\n- read the note resource at note://{id} (the note's text) for full context;\nOnly include notes that carry the tag \"sales\".\n\nThen produce a concise, accurate summary: key points, decisions, and any open follow-ups.\nCite each point back to the note it came from (title or note://{id}).\nIf there are no matching notes, say so plainly. Do not invent notes."
+              }
+            }
+          ],
+          "resultType": "complete",
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "stockroom-inventory-step-03",
+              "version": "0.0.0"
+            }
+          }
+        },
+        "jsonrpc": "2.0",
+        "id": 14
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 15,
+        "method": "prompts/get",
+        "params": {
+          "name": "summarize_notes",
+          "arguments": {
+            "tag": ""
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "step03-local-probe",
+              "version": "0.0.0"
+            }
+          }
+        }
+      },
+      "httpStatus": 200,
+      "contentType": "application/json",
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 15,
+        "error": {
+          "code": -32602,
+          "message": "Invalid arguments for prompt summarize_notes: tag: Too small: expected string to have >=1 characters"
+        }
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 16,
+        "method": "tools/call",
+        "params": {
+          "name": "delete_note",
+          "arguments": {
+            "note_id": "1b88b1df-c257-4eed-a60c-eabe32241cac"
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "step03-local-probe",
+              "version": "0.0.0"
+            }
+          }
+        }
+      },
+      "httpStatus": 200,
+      "contentType": "application/json",
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Deleted note 1b88b1df-c257-4eed-a60c-eabe32241cac."
+            }
+          ],
+          "structuredContent": {
+            "deleted": true,
+            "note_id": "1b88b1df-c257-4eed-a60c-eabe32241cac"
+          },
+          "resultType": "complete",
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "stockroom-inventory-step-03",
+              "version": "0.0.0"
+            }
+          }
+        },
+        "jsonrpc": "2.0",
+        "id": 16
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 17,
+        "method": "resources/list",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "step03-local-probe",
+              "version": "0.0.0"
+            }
+          }
+        }
+      },
+      "httpStatus": 200,
+      "contentType": "application/json",
+      "response": {
+        "result": {
+          "resources": [],
+          "resultType": "complete",
+          "ttlMs": 0,
+          "cacheScope": "private",
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "stockroom-inventory-step-03",
+              "version": "0.0.0"
+            }
+          }
+        },
+        "jsonrpc": "2.0",
+        "id": 17
+      }
+    }
+  ]
+}

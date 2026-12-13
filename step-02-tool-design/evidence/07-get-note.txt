@@ -1,0 +1,4 @@
+POST tools/call get_note HTTP 200
+input={"note_id":"371767b8-aa3a-42be-9819-16ce2a3ace01"}
+structuredContent.note={"note_id":"371767b8-aa3a-42be-9819-16ce2a3ace01","title":"Evidence note","content":"Created by read-only verifier; local KV only","tags":["evidence"],"created_at":"2026-11-29T09:58:04.867Z","updated_at":"2026-11-29T09:58:04.867Z"}
+result.content[0].text=Note 371767b8-aa3a-42be-9819-16ce2a3ace01: Evidence note resultType=complete isError absent.

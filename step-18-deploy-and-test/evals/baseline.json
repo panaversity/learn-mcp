@@ -1,0 +1,7 @@
+{
+  "note": "Committed baseline pass rate from the FIRST REAL run (never invented). null = no baseline recorded yet; only MIN_PASS_RATE applies. After a green run, record the measured pass_rate here in a reviewed PR. Release is blocked if a run drops below max(MIN_PASS_RATE, baseline_pass_rate).",
+  "pass_rate": null,
+  "recorded_at": null,
+  "recorded_by": null,
+  "run_url": null
+}

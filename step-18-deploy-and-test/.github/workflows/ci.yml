@@ -1,0 +1,162 @@
+# Step 18 CI/CD — tests + architecture check on EVERY push; staging on merge to main;
+# production behind MANUAL APPROVAL (GitHub environment protection) AND a step-17 automated eval gate on staging.
+#
+# NOTHING secret is committed. Required secrets (see SECRETS.md; names only, never values):
+#   CLOUDFLARE_API_TOKEN      Cloudflare API token (scoped: Workers Scripts/Routes/D1/KV/Queues/Workflows/Hyperdrive edit on this account). [staging + production jobs]
+#   CLOUDFLARE_ACCOUNT_ID     Cloudflare account id. [staging + production jobs]
+#   ANTHROPIC_API_KEY         Anthropic API key for the step-17 automated eval (choice-only) run against STAGING. [eval job]  (CI secret)
+#   STAGING_MCP_URL           Staging MCP URL https://<staging-host>/mcp. [eval job] (not secret; may be a repo var instead)
+#   MCP_ACCESS_TOKEN          Better Auth OAuth bearer for a staging test user to read tools/list on staging. [eval job] (CI secret)
+#   STAGING_DATABASE_URL      Neon connection string for the STAGING branch (owner role) for staging migrations. [staging job] (CI secret)
+#   PRODUCTION_DATABASE_URL   Neon connection string for the PRODUCTION branch (owner role) for production migrations. [production job] (CI secret)
+# Cloudflare runtime secrets per env are set with `wrangler secret put NAME --env staging|production`, NOT in CI files:
+#   BETTER_AUTH_SECRET, (+ any provider keys), Neon passwords live inside per-env Hyperdrive (not in CI).
+# Hyperdrive ids / D1 ids / KV ids in wrangler.jsonc are non-secret placeholders to fill in; still never commit real tenant data.
+#
+# GitHub setup (manual, not in this file):
+#   - Environment `staging`    (no required reviewers; restrict to main).
+#   - Environment `production` (REQUIRED reviewers = manual approval; restrict to protected `main`; protect `main`).
+#   - Optional baseline gate: commit measured evals/baseline.json pass_rate after a real green run (see evals/README).
+#
+# This workflow has NOT been executed here; no Cloudflare credentials are present and no results are claimed.
+
+name: CI
+
+on:
+  push: {}
+  pull_request: {}
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "24"
+
+jobs:
+  # ---------------------------------------------------------------- test + architecture check (EVERY push) ----
+  test:
+    name: test + architecture check
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd="pg_isready -U postgres" --health-interval=10s --health-timeout=5s --health-retries=5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Build widgets
+        run: npm run build:widgets
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit + integration + cross-tenant tests
+        run: npm test
+        env:
+          TEST_ADMIN_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+      - name: Architecture check
+        run: npm run architecture
+
+  # ---------------------------------------------- deploy staging (merge to main; own env; own data) -------------
+  deploy-staging:
+    name: deploy staging
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Apply D1 migrations (staging)
+        run: npx wrangler d1 migrations apply learn-mcp-step-18-staging-auth --env staging --remote
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Apply Neon migrations (staging branch)
+        run: npm run db:migrate
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+      - name: Deploy staging
+        run: npm run deploy:staging
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  # --------------- step-17 automated eval against STAGING (BEFORE production approval; block if pass rate drops) --
+  eval-staging:
+    name: step-17 eval vs staging (gate for production)
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Automated eval (choice-only) against staging
+        run: npm run evals
+        env:
+          # Anthropic key is a CI SECRET; never committed. Staging test token is a CI secret.
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MCP_URL: ${{ vars.STAGING_MCP_URL || secrets.STAGING_MCP_URL }}
+          MCP_ACCESS_TOKEN: ${{ secrets.MCP_ACCESS_TOKEN }}
+          MIN_PASS_RATE: "0.9"
+          RESULTS_OUT: evals-results.json
+      - name: Upload eval results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: evals-results.json
+
+  # ---- tenant-isolation cross-tenant suite against STAGING before production (RELEASE-CHECKLIST also requires it) --
+  # Not wired as a hard CI gate here; run manually per RELEASE-CHECKLIST.md against the staging environment with
+  # staging-only TEST_* URLs. The local cross-tenant suite also runs in the `test` job above on every push.
+  # (See RELEASE-CHECKLIST.md "Tenant isolation before production".)
+
+  # ------------------------------- deploy production (MANUAL APPROVAL + eval gate; own env; own data) -----------
+  deploy-production:
+    name: deploy production
+    needs: eval-staging
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      # Manual approval is configured ON THE GITHUB ENVIRONMENT `production` (required reviewers), not in YAML.
+      url: https://mcp.learn-mcp-step-18.example.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Apply D1 migrations (production)
+        run: npx wrangler d1 migrations apply learn-mcp-step-18-production-auth --env production --remote
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Apply Neon migrations (production branch)
+        run: npm run db:migrate
+        env:
+          DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+      - name: Deploy production
+        run: npm run deploy:production
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
