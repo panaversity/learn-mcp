@@ -1,0 +1,4 @@
+﻿# Hyperdrive request files (contain database passwords; never commit real values)
+hyperdrive.json
+hyperdrive.*.json
+!hyperdrive.*.example.json
