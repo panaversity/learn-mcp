@@ -1,0 +1,27 @@
+BETTER_AUTH_URL=https://learn-mcp-step-09.<YOUR-SUBDOMAIN>.workers.dev/mcp
+BETTER_AUTH_SECRET=replace-with-a-random-secret-of-at-least-32-characters
+
+# D1 auth database (created with `cf d1 create learn-mcp-step-09-auth`).
+D1_AUTH_DB_ID=replace-with-step-09-d1-id
+
+# Shared Neon branch (step-09). Owner role used by migration scripts only.
+DATABASE_URL=postgresql://OWNER_USER:OWNER_PASSWORD@SHARED_HOST.neon.tech/neondb?sslmode=require
+CONNECTOR_DB_PASSWORD=replace-with-a-strong-connector-password
+
+# Workers KV namespace for private, tenant-scoped company settings cache.
+SETTINGS_KV_ID=replace-with-step-09-settings-kv-id
+
+# Dedicated enterprise Neon database (separate database/branch). Same migrations applied.
+DATABASE_URL_ENTERPRISE=postgresql://OWNER_USER:OWNER_PASSWORD@ENTERPRISE_HOST.neon.tech/neondb?sslmode=require
+CONNECTOR_DB_PASSWORD_ENTERPRISE=replace-with-a-strong-connector-password
+
+# Shared Hyperdrive (query caching off).
+HYPERDRIVE_ID=replace-with-shared-hyperdrive-id
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://stockroom_connector:CONNECTOR_PASSWORD@SHARED_HOST.neon.tech/neondb?sslmode=require
+
+# Enterprise Hyperdrive (query caching off).
+HYPERDRIVE_ENTERPRISE_ID=replace-with-enterprise-hyperdrive-id
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE=postgresql://stockroom_connector:CONNECTOR_PASSWORD@ENTERPRISE_HOST.neon.tech/neondb?sslmode=require
+
+# Workers AI token for local embedding scripts (`npm run embed`).
+WORKERS_AI_API_TOKEN=replace-with-a-workers-ai-api-token
