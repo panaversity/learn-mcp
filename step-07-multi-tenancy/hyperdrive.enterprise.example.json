@@ -1,0 +1,11 @@
+﻿{
+  "name": "learn-mcp-step-07-enterprise",
+  "origin": {
+    "scheme": "postgresql",
+    "host": "ENTERPRISE_NEON_HOST.neon.tech",
+    "port": 5432,
+    "database": "neondb",
+    "user": "stockroom_connector"
+  },
+  "caching": { "disabled": true }
+}

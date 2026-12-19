@@ -1,0 +1,86 @@
+{
+  "questions": [
+    {
+      "company": "org_abc",
+      "question": "What's the maximum discount I can offer a new customer?",
+      "expected_document": "discounts",
+      "expected_line": 1,
+      "expected_abstain": false
+    },
+    {
+      "company": "org_abc",
+      "question": "Do you give discounts on clearance items?",
+      "expected_document": "discounts",
+      "expected_line": 2,
+      "expected_abstain": false
+    },
+    {
+      "company": "org_abc",
+      "question": "What's our return policy for unopened items?",
+      "expected_document": "returns",
+      "expected_line": 1,
+      "expected_abstain": false
+    },
+    {
+      "company": "org_abc",
+      "question": "How long do we give store credit for opened items?",
+      "expected_document": "returns",
+      "expected_line": 2,
+      "expected_abstain": false
+    },
+    {
+      "company": "org_abc",
+      "question": "What are our payment terms for approved customers?",
+      "expected_document": "credit",
+      "expected_line": 1,
+      "expected_abstain": false
+    },
+    {
+      "company": "org_abc",
+      "question": "Can you ship vaccines to remote locations?",
+      "expected_document": null,
+      "expected_abstain": true
+    },
+    {
+      "company": "org_def",
+      "question": "What's the maximum discount I can offer?",
+      "expected_document": "discounts",
+      "expected_line": 1,
+      "expected_abstain": false
+    },
+    {
+      "company": "org_def",
+      "question": "Do you give discounts on bulk orders over 10 units?",
+      "expected_document": "discounts",
+      "expected_line": 2,
+      "expected_abstain": false
+    },
+    {
+      "company": "org_def",
+      "question": "What's our return window for all items?",
+      "expected_document": "returns",
+      "expected_line": 1,
+      "expected_abstain": false
+    },
+    {
+      "company": "org_def",
+      "question": "What's the restocking fee for returned goods?",
+      "expected_document": "returns",
+      "expected_line": 2,
+      "expected_abstain": false
+    },
+    {
+      "company": "org_def",
+      "question": "What are our payment terms for customers?",
+      "expected_document": "credit",
+      "expected_line": 1,
+      "expected_abstain": false
+    },
+    {
+      "company": "org_def",
+      "question": "Do you offer free shipping on all orders?",
+      "expected_document": null,
+      "expected_abstain": true
+    }
+  ]
+}
