@@ -1,0 +1,9 @@
+order_date,customer_email,product_name,quantity,unit_price
+2026-01-05,imani.cole@example.test,Packing Tape,3,4.50
+2026-01-05,diana.okafor@example.test,Barcode Labels,10,12.00
+2026-13-45,hassan.ali@example.test,Carton Sealer,1,19.99
+2026-01-06,nobody@example.test,Packing Tape,2,4.50
+2026-01-06,imani.cole@example.test,Invisible Gadget,1,4.50
+2026-01-07,imani.cole@example.test,Packing Tape,-3,4.50
+2026-01-08,imani.cole@example.test,Barcode Labels,2,not-a-price
+2026-01-09,hassan.ali@example.test,Carton Sealer,2,19.99

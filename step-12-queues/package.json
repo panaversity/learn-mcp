@@ -1,0 +1,47 @@
+{
+  "name": "learn-mcp-step-12",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build:widgets && cf dev",
+    "deploy": "npm run build:widgets && cf deploy",
+    "build:widgets": "node --experimental-strip-types scripts/build-widgets.ts",
+    "test": "npm run build:widgets && vitest run",
+    "test:db": "npm run build:widgets && vitest run --config vitest.db.config.ts",
+    "db:migrate": "node --env-file=.dev.vars --experimental-strip-types scripts/migrate.ts",
+    "db:migrate:all": "node --env-file=.dev.vars --experimental-strip-types scripts/migrate-all.ts",
+    "db:demo-anomalies": "node --env-file=.dev.vars --experimental-strip-types scripts/demo-anomalies.ts",
+    "db:seed-company": "node --env-file=.dev.vars --experimental-strip-types scripts/seed-company.ts",
+    "db:check-counts": "node --env-file=.dev.vars --experimental-strip-types scripts/check-counts.ts",
+    "embed": "node --env-file=.dev.vars scripts/embed.ts",
+    "eval:retrieval": "node --env-file=.dev.vars scripts/eval-retrieval.ts",
+    "typecheck": "npm run build:widgets && cf workers types && tsc && tsc -p widgets/tsconfig.json"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "1.7.30",
+    "@better-auth/mcp": "1.7.30",
+    "@better-auth/oauth-provider": "1.7.30",
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "0.34.1",
+    "better-auth": "1.7.30",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "2.0.3",
+    "@cloudflare/vitest-plugin": "1.10.3",
+    "@modelcontextprotocol/ext-apps": "2.2.0",
+    "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "auth": "1.7.30",
+    "cf": "1.1.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  }
+}
