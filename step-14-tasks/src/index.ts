@@ -1,0 +1,96 @@
+import { env } from "cloudflare:workers";
+import { McpServer } from "@modelcontextprotocol/server";
+import { createMcpHandler } from "agents/mcp/server";
+import { requireMcpAuth } from "@better-auth/mcp";
+import { auth, authConfigured, resource } from "./auth";
+import { acceptInvitationPageResponse, consentPageResponse, signInPageResponse } from "./auth-pages";
+import { registerTenantTools } from "./tenant-tools";
+import { resolveTenantDatabase } from "./tenant-db";
+import { resolveTenantContext, toToolTenant, type ToolTenantContext } from "./tenant";
+import { registerSalesTools } from "./sales-tools";
+import { registerWidgets } from "./widgets";
+import { attachSkills } from "./skills";
+import { registerDraftTools } from "./draft-tools";
+import { registerImportTools } from "./import-tools";
+import { registerReportTools } from "./report-tools";
+import { registerTasks } from "./tasks";
+import { handleQueue } from "./import-consumer";
+import type { ImportQueueMessage } from "./order-imports";
+import type { SettingsKv } from "./company-settings";
+
+// Cloudflare needs the Durable Object class as a named export of the entry module.
+export { UserState } from "./user-state";
+// The Workflow class is exported by the same Worker that serves /mcp.
+export { SalesReportWorkflow } from "./sales-report-workflow";
+
+function createMcpServer(
+  tenant: ToolTenantContext,
+  databaseUrl: string | undefined,
+  authDb: D1Database,
+  settingsKv: SettingsKv,
+  userState: DurableObjectNamespace,
+  orderImportsQueue: Queue<ImportQueueMessage>,
+  salesReportWorkflow: Workflow
+) {
+  const server = new McpServer({ name: "learn-mcp-step-14", version: "0.1.0" });
+  registerSalesTools(server, tenant, databaseUrl, authDb, settingsKv, userState);
+  registerTenantTools(server, tenant, databaseUrl, authDb, settingsKv, userState);
+  registerWidgets(server);
+  attachSkills(server, tenant, databaseUrl, settingsKv);
+  registerDraftTools(server, tenant, databaseUrl, userState);
+  registerImportTools(server, tenant, databaseUrl, orderImportsQueue, userState);
+  registerReportTools(server, tenant, databaseUrl, salesReportWorkflow, userState);
+  registerTasks(server, tenant, databaseUrl, salesReportWorkflow, authDb);
+  return server;
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    if (!authConfigured) {
+      return new Response("Set BETTER_AUTH_URL and BETTER_AUTH_SECRET before using this server.", { status: 503 });
+    }
+
+    const pathname = new URL(request.url).pathname;
+    if (pathname === "/sign-in") return signInPageResponse(request);
+    if (pathname === "/accept-invitation") return acceptInvitationPageResponse(request);
+    if (pathname === "/consent") return consentPageResponse(request);
+
+    if (pathname === "/mcp") {
+      if (request.method !== "POST") {
+        return new Response("Method not allowed", { status: 405, headers: { allow: "POST" } });
+      }
+      const protectedHandler = requireMcpAuth(auth, async (authorizedRequest, claims) => {
+        const tenant = await resolveTenantContext(claims, env.AUTH_DB);
+        if (!tenant) {
+          return Response.json(
+            { jsonrpc: "2.0", id: null, error: { code: -32003, message: "Forbidden: the access token has no current company membership." } },
+            { status: 403 }
+          );
+        }
+        const database = await resolveTenantDatabase(env, tenant);
+        if (!database) {
+          return Response.json(
+            { jsonrpc: "2.0", error: { code: -32003, message: "No database is configured for this company." }, id: null },
+            { status: 503 }
+          );
+        }
+
+        const handler = createMcpHandler(
+          () => createMcpServer(toToolTenant(tenant), database.connectionString, env.AUTH_DB, env.SETTINGS_KV, env.USER_STATE, env.ORDER_IMPORTS_QUEUE, env.SALES_REPORT_WORKFLOW),
+          { route: "/mcp" }
+        );
+        return handler(authorizedRequest, env, ctx);
+      }, { resource });
+      return protectedHandler(request);
+    }
+
+    const authResponse = await auth.handler(request);
+    if (authResponse.status !== 404) return authResponse;
+    return new Response("Not found", { status: 404 });
+  },
+
+  // Background work: the same Worker that serves /mcp is the queue consumer.
+  async queue(batch, env, ctx) {
+    await handleQueue(batch, env);
+  }
+} satisfies ExportedHandler<Env>;
