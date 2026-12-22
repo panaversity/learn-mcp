@@ -768,7 +768,7 @@ export function registerSalesTools(server: McpServer, tenant: ToolTenantContext,
 
       const results = await forTenant(tenant, databaseUrl, async (client) => {
         const { rows } = await client.query<
-          { product_id: string; name: string; current_price: number; similarity: number }
+          { product_id: string; name: string; current_price: string | number; similarity: number }
         >(
           `SELECT product_id, name, current_price,
                   1 - (description_embedding <=> $2::vector) AS similarity
@@ -793,7 +793,7 @@ export function registerSalesTools(server: McpServer, tenant: ToolTenantContext,
           products: results.map(r => ({
             productId: r.product_id,
             name: r.name,
-            currentPrice: r.current_price,
+            currentPrice: Number(r.current_price),
             similarity: Number(r.similarity.toFixed(4))
           })),
           cited
@@ -803,7 +803,7 @@ export function registerSalesTools(server: McpServer, tenant: ToolTenantContext,
           products: results.map(r => ({
             productId: r.product_id,
             name: r.name,
-            currentPrice: r.current_price,
+            currentPrice: Number(r.current_price),
             similarity: Number(r.similarity.toFixed(4))
           })),
           cited

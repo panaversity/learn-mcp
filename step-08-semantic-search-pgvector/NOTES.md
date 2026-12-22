@@ -3,7 +3,7 @@ https://learn-mcp-step-08.bashartc14.workers.dev/mcp
 ## Deployment
 - Worker: `learn-mcp-step-08`
 - Live MCP URL: `https://learn-mcp-step-08.bashartc14.workers.dev/mcp`
-- Deployed version: `69b9689e-15f2-4950-9c3b-cac9cfb03055`
+- Deployed version: `f5419179-8942-48b7-8dcc-85e8f2b9b56c`
 - Shared Hyperdrive: `a01ea8cdac0a4975b83811b61ee23e48` → `ep-withered-firefly-bdtz69h0-pooler.c-8.us-east-2.aws.neon.tech`
 - Enterprise Hyperdrive: `dba73413311048a28771073c837d1d61` → `ep-bitter-leaf-bd8c9ytx-pooler.c-8.us-east-2.aws.neon.tech`
 - Hyperdrive query caching is disabled on both configurations.
