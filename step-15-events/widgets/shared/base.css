@@ -1,0 +1,29 @@
+/* Shared look for every widget. Colours come from the host's CSS variables
+   (applied by useHostStyles) with plain fallbacks, so a widget matches Claude
+   or ChatGPT, in light or dark mode, without any client-specific code. */
+:root {
+  --sr-bg: var(--color-background-primary, #ffffff);
+  --sr-bg-muted: var(--color-background-secondary, #f4f4f5);
+  --sr-text: var(--color-text-primary, #18181b);
+  --sr-text-muted: var(--color-text-secondary, #52525b);
+  --sr-border: var(--color-border-primary, #e4e4e7);
+  --sr-accent: var(--color-text-info, #2563eb);
+  --sr-danger: var(--color-text-danger, #b91c1c);
+  --sr-radius: var(--border-radius-md, 8px);
+  --sr-font: var(--font-sans, system-ui, -apple-system, "Segoe UI", sans-serif);
+}
+:root[data-theme="dark"] {
+  --sr-bg: var(--color-background-primary, #18181b);
+  --sr-bg-muted: var(--color-background-secondary, #27272a);
+  --sr-text: var(--color-text-primary, #f4f4f5);
+  --sr-text-muted: var(--color-text-secondary, #a1a1aa);
+  --sr-border: var(--color-border-primary, #3f3f46);
+  --sr-accent: var(--color-text-info, #60a5fa);
+  --sr-danger: var(--color-text-danger, #f87171);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: transparent; }
+body { font: 14px/1.45 var(--sr-font); color: var(--sr-text); }
+.sr-card { background: var(--sr-bg); border: 1px solid var(--sr-border); border-radius: var(--sr-radius); padding: 12px; }
+.sr-muted { color: var(--sr-text-muted); }
+.sr-error { color: var(--sr-danger); }

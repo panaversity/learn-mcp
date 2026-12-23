@@ -1,0 +1,4 @@
+# Copy this file to .dev.vars and fill in your own values. Never commit .dev.vars.
+BETTER_AUTH_URL=http://localhost:8787
+# Generate one with: node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
+BETTER_AUTH_SECRET=replace-with-a-long-random-secret

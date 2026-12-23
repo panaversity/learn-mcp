@@ -1,0 +1,6 @@
+{
+  // The preview host is a browser page served by Vite (npm run widgets:preview).
+  "extends": "../widgets/tsconfig.json",
+  "compilerOptions": { "types": ["vite/client"] },
+  "include": ["./**/*.ts"]
+}

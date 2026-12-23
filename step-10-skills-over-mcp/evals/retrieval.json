@@ -1,0 +1,18 @@
+{
+  "_about": "The retrieval question set (book lesson 19.16). Six questions per company, in a user's own words: five the policies answer (expected document and line, or the lines that each fully answer it) and one they don't (abstain). npm run eval:retrieval runs it; evals/baseline.json holds the numbers it must not drop below.",
+  "companies": { "a": "data/policies/a", "b": "data/policies/b" },
+  "questions": [
+    { "company": "a", "question": "Can I knock some money off a big order myself, or does someone have to sign off on it?", "expect": { "document": "discounts", "lines": [4, 5] } },
+    { "company": "a", "question": "How much off can I give someone placing their very first order with us?", "expect": { "document": "discounts", "lines": [6] } },
+    { "company": "a", "question": "A customer opened the box and now wants their money back. What can we do?", "expect": { "document": "returns", "lines": [5] } },
+    { "company": "a", "question": "How long do approved accounts have to pay an invoice?", "expect": { "document": "credit-terms", "lines": [5] } },
+    { "company": "a", "question": "One of our customers is three weeks late paying. Can we still ship their new order?", "expect": { "document": "credit-terms", "lines": [7] } },
+    { "company": "a", "question": "What's the best way to train a new puppy?", "expect": "abstain" },
+    { "company": "b", "question": "What's the biggest discount a rep can offer without asking the manager?", "expect": { "document": "discounts", "lines": [4] } },
+    { "company": "b", "question": "The customer unboxed the headphones and changed their mind. Can they send them back?", "expect": { "document": "returns", "lines": [5] } },
+    { "company": "b", "question": "The speaker arrived broken. How long does the customer have to send it back?", "expect": { "document": "returns", "lines": [6] } },
+    { "company": "b", "question": "What's the most a normal customer can owe us on account?", "expect": { "document": "credit-terms", "lines": [6] } },
+    { "company": "b", "question": "Who is allowed to write off an invoice that will never be paid?", "expect": { "document": "credit-terms", "lines": [9] } },
+    { "company": "b", "question": "What time does the sun set in London in December?", "expect": "abstain" }
+  ]
+}

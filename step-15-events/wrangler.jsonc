@@ -1,0 +1,197 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Each step deploys as its own Worker, so earlier steps stay live while they are graded.
+  "name": "learn-mcp-step-15",
+  "main": "src/index.ts",
+  // No nodejs_compat flag: Node.js compatibility is on by default from 2026-08-04.
+  "compatibility_date": "2026-12-03",
+  "observability": { "enabled": true },
+  // Step 10: the skill files in skills/ are bundled as text, like the widget
+  // .html files, so the Worker can serve them (src/skills/).
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+  // Sign-in only works on BETTER_AUTH_URL (the workers.dev URL below), so keep
+  // that on, but switch off per-version preview URLs: each would be another live
+  // copy of the auth server, on another hostname, with the same database and secret.
+  "workers_dev": true,
+  "preview_urls": false,
+  // Public settings. Secrets (BETTER_AUTH_SECRET) are never here: they go in
+  // .dev.vars locally and `npx wrangler secret put` for the deployed Worker.
+  "vars": {
+    // This Worker's public origin. Better Auth builds the issuer, the token
+    // audience (<origin>/mcp) and every redirect from it. .dev.vars overrides it
+    // with http://localhost:8787 under `wrangler dev`.
+    "BETTER_AUTH_URL": "https://learn-mcp-step-15.aqma.workers.dev",
+    // Step 8: which embedder turns text into vectors. "bge-m3" (the real model,
+    // through the AI binding below) here and under `wrangler dev`; the tests set
+    // "test", a deterministic stand-in that needs no network (src/retrieval/).
+    "EMBEDDINGS": "bge-m3"
+  },
+  // Step 8: Workers AI, for bge-m3 embeddings (@cf/baai/bge-m3, 1,024 numbers per
+  // text). The binding needs no key: the Worker's own account pays, within a
+  // daily free allowance (see NOTES.md for the cost). It always runs on
+  // Cloudflare, even under `wrangler dev`, so local runs need you signed in.
+  "ai": { "binding": "AI", "remote": true },
+  // The business data is in Neon Postgres (the shared Production branch), reached through
+  // Hyperdrive. Hyperdrive keeps a warm pool of connections next to the
+  // database, so each request skips the TLS and login round trips, and many
+  // short Worker requests share a few real Postgres connections. It pools in
+  // transaction mode: a connection goes back to the pool after each
+  // transaction, which is why the company is set per transaction (forTenant).
+  //   * It signs in as stockroom_app, the least-privilege role (migration 0005),
+  //     never the owner role, which has BYPASSRLS.
+  //   * Query caching is OFF (created with --caching-disabled). A cached read is
+  //     keyed on the SQL and its parameters only, not on the company set with
+  //     set_config, so with row-level security two companies running the same
+  //     query could be handed each other's rows (book lesson 19.9). And a list
+  //     read right after create_order must not come back stale.
+  // Locally, `wrangler dev` and the tests use
+  // CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE from .env instead:
+  // the same role on the shared dev branch, with no pooling.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      // Shared by every step since 2026-12-03 (the free plan allows 10 Hyperdrive configs):
+      // learn-mcp-shared, on the Production branch of learn-mcp.
+      "id": "a305cd6af614414c88cc84fe37f3dcd0"
+    },
+    {
+      // Step 7: the enterprise company's OWN database (Neon project
+      // learn-mcp-enterprise), for the dedicated tier (TENANCY.md). Same
+      // stockroom_app role, same migrations, same row-level security; caching
+      // off for the same reasons. Only the tenant router (src/db/router.ts)
+      // reads it, for companies the tenants catalog sends here.
+      // Locally: CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE in .env.
+      "binding": "HYPERDRIVE_ENTERPRISE",
+      // Shared by every step since 2026-12-03 (the free plan allows 10 Hyperdrive configs):
+      // learn-mcp-shared-enterprise, on the Production branch of learn-mcp-enterprise.
+      "id": "a8a65c683aa5463ab79471ab198603cc"
+    }
+  ],
+  // Step 7: Workers KV caches small, read-mostly per-company data (company
+  // settings). Every key starts with the company (tenantKey: org:<orgId>:...).
+  // KV is a cache here, never the source of truth: the settings live in Neon.
+  "kv_namespaces": [
+    {
+      "binding": "CONFIG",
+      // The id printed by: npx wrangler kv namespace create learn-mcp-step-15-config
+      "id": "55473376c3964618942681b3aa83dbb6"
+    }
+  ],
+  // Step 11: Durable Objects, defined in THIS Worker (src/state/user-state.ts,
+  // exported from src/index.ts), so the server that serves /mcp also owns them.
+  // One UserState per user in a company, named org:<orgId>:user:<userId> from
+  // the verified tenant context: a draft order and a write rate limit.
+  "durable_objects": {
+    "bindings": [
+      { "name": "USER_STATE", "class_name": "UserState" },
+      // Step 15: one CompanyEvents per company (org:<orgId>:company): its
+      // webhook subscriptions and what was already delivered to each.
+      { "name": "COMPANY_EVENTS", "class_name": "CompanyEvents" }
+    ]
+  },
+  // A Durable Object class is created (or renamed, or deleted) by a migration,
+  // applied once on deploy. new_sqlite_classes gives each object its own SQLite
+  // storage, the recommended backend (and the only one on the Free plan).
+  // Never edit an applied migration: add a new tag instead.
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["UserState"] },
+    { "tag": "v2", "new_sqlite_classes": ["CompanyEvents"] }
+  ],
+  // Step 15: the outbox sweep runs every 5 minutes (the Worker's scheduled()
+  // handler), re-queuing any event whose queue send failed after its commit.
+  "triggers": { "crons": ["*/5 * * * *"] },
+  // Step 13: a Cloudflare Workflow, defined in THIS Worker (src/reports/workflow.ts,
+  // exported from src/index.ts), so the server that serves /mcp also starts
+  // and checks on it. env.SALES_REPORTS.create({ id, params }) starts a run.
+  // Nothing to create by hand: `wrangler deploy` registers the Workflow.
+  // The step number is in the name so a later step never shares this Workflow
+  // (and its runs) with this one.
+  "workflows": [
+    {
+      "name": "learn-mcp-step-15-sales-report",
+      "binding": "SALES_REPORTS",
+      "class_name": "SalesReportWorkflow"
+    }
+  ],
+  // Step 12: Cloudflare Queues, for bulk order imports in the background.
+  // This one Worker is both ends: bulk_import_orders (a tool) is the producer,
+  // and the Worker's queue() handler (src/imports/consumer.ts) is the consumer.
+  // Created once with:
+  //   npx wrangler queues create learn-mcp-step-15-order-imports
+  //   npx wrangler queues create learn-mcp-step-15-order-imports-dlq
+  // The step number is in the names because a queue has exactly ONE consumer:
+  // if a later step copied this config with the same names, its Worker would
+  // take over this step's messages.
+  "queues": {
+    "producers": [
+      // env.ORDER_IMPORTS.sendBatch(...) puts messages on the queue.
+      { "binding": "ORDER_IMPORTS", "queue": "learn-mcp-step-15-order-imports" },
+      // Step 15: committed events, from the outbox to their webhook subscribers.
+      //   npx wrangler queues create learn-mcp-step-15-events
+      { "binding": "EVENTS", "queue": "learn-mcp-step-15-events" }
+    ],
+    "consumers": [
+      {
+        "queue": "learn-mcp-step-15-order-imports",
+        // Up to 10 messages (10 x 50 CSV rows) per call of queue(): fewer round
+        // trips to Neon, while one call still finishes well inside the
+        // consumer's 30 s CPU limit.
+        "max_batch_size": 10,
+        // ...or whatever has arrived after 5 seconds, so a small import doesn't
+        // wait for a full batch before it starts.
+        "max_batch_timeout": 5,
+        // A message that fails (Neon asleep, a dropped connection) is tried up
+        // to 3 more times, 30 seconds apart, which rides out a cold start.
+        // Bad rows are NOT failures here: they are recorded and acknowledged.
+        "max_retries": 3,
+        "retry_delay": 30,
+        // After its last retry a message goes here instead of being deleted,
+        // and its own consumer (below) marks its rows failed.
+        "dead_letter_queue": "learn-mcp-step-15-order-imports-dlq",
+        // At most 5 consumer invocations at once, so a burst of imports can't
+        // open more connections than Neon and Hyperdrive can comfortably serve.
+        "max_concurrency": 5
+      },
+      {
+        // The dead-letter queue's consumer: the same Worker, told apart in
+        // queue() by batch.queue. Without a consumer, dead messages would sit
+        // there unseen and their import would never finish.
+        "queue": "learn-mcp-step-15-order-imports-dlq",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        // Marking rows failed is one small write; if even that keeps failing,
+        // the message is dropped after 5 tries (and the import shows as stuck).
+        "max_retries": 5,
+        "retry_delay": 60,
+        "max_concurrency": 1
+      },
+      {
+        // Step 15: the events queue. One message is one event; the consumer
+        // sends it to each webhook subscriber (src/events/consumer.ts).
+        "queue": "learn-mcp-step-15-events",
+        "max_batch_size": 10,
+        "max_batch_timeout": 2,
+        // A receiver that is down gets a few more tries; after that the message
+        // is dropped, the event stays unpublished in the outbox, and the sweep
+        // queues it again (receivers failing 5 times in a row are suspended).
+        "max_retries": 5,
+        "retry_delay": 30,
+        "max_concurrency": 5
+      }
+    ]
+  },
+  // D1 holds auth data only (users, sessions, companies, OAuth clients and tokens).
+  // Business data never goes here: it is in Neon.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-14-auth",
+      // Step 14's sign-in database, shared by steps 04 to 15 since 2026-12-03 (the free
+      // plan allows 10 D1 databases). Better Auth encrypts its signing key in D1 with
+      // BETTER_AUTH_SECRET, so every step that shares it deploys with step 14's secret.
+      "database_id": "6296efed-415c-44af-bf9a-5b9658c38283",
+      // Numbered .sql files, applied in order by: npx wrangler d1 migrations apply
+      "migrations_dir": "migrations"
+    }
+  ]
+}

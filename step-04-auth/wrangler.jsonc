@@ -1,0 +1,47 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Each step deploys as its own Worker, so earlier steps stay live while they are graded.
+  "name": "learn-mcp-step-04",
+  "main": "src/index.ts",
+  // No nodejs_compat flag: Node.js compatibility is on by default from 2026-08-04.
+  "compatibility_date": "2026-11-30",
+  "observability": { "enabled": true },
+  // Sign-in only works on BETTER_AUTH_URL (the workers.dev URL below), so keep
+  // that on, but switch off per-version preview URLs: each would be another live
+  // copy of the auth server, on another hostname, with the same database and secret.
+  "workers_dev": true,
+  "preview_urls": false,
+  // Public settings. Secrets (BETTER_AUTH_SECRET) are never here: they go in
+  // .dev.vars locally and `npx wrangler secret put` for the deployed Worker.
+  "vars": {
+    // This Worker's public origin. Better Auth builds the issuer, the token
+    // audience (<origin>/mcp) and every redirect from it. .dev.vars overrides it
+    // with http://localhost:8787 under `wrangler dev`.
+    "BETTER_AUTH_URL": "https://learn-mcp-step-04.aqma.workers.dev"
+  },
+  // The notes live in Workers KV, never in the Worker's memory: every copy of
+  // the Worker, in every region, reads and writes the same namespace.
+  // Step 04 has its own namespace, so the notes graded in steps 02 and 03 stay untouched.
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      // The id printed by: npx wrangler kv namespace create NOTES_STEP_04
+      // (wrangler dev and the tests use a local copy, not this namespace).
+      "id": "05fa20d0a4b6408c9c611fdf603e7c1b"
+    }
+  ],
+  // D1 holds auth data only (users, sessions, companies, OAuth clients and tokens).
+  // Business data never goes here; it moves to Neon from step 5.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-14-auth",
+      // Step 14's sign-in database, shared by steps 04 to 14 since 2026-12-03 (the free
+      // plan allows 10 D1 databases). Better Auth encrypts its signing key in D1 with
+      // BETTER_AUTH_SECRET, so every step that shares it deploys with step 14's secret.
+      "database_id": "6296efed-415c-44af-bf9a-5b9658c38283",
+      // Numbered .sql files, applied in order by: npx wrangler d1 migrations apply
+      "migrations_dir": "migrations"
+    }
+  ]
+}

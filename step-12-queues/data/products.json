@@ -1,0 +1,19 @@
+{
+  "_about": "Descriptions of the demo catalog's products, written for search by meaning. npm run embed stores and embeds them for a company's products with the same name.",
+  "Barcode Scanner": "Handheld USB scanner that reads product barcodes at the checkout counter or in the stockroom.",
+  "Bluetooth Speaker": "Portable wireless speaker for playing music from a phone, with a battery that lasts about 12 hours.",
+  "Car Charger Dual USB": "Plugs into a car's 12V socket to charge two phones at once while driving.",
+  "HDMI Cable 2m": "Two-metre cable that connects a laptop or console to a TV, monitor or projector.",
+  "Lightning Cable 1m": "One-metre charging and sync cable for iPhones and iPads with a Lightning port.",
+  "Phone Case": "Shock-absorbing case that protects a phone from drops and scratches.",
+  "Phone Stand": "Adjustable desk stand that holds a phone upright for video calls or watching videos.",
+  "Portable SSD 1TB": "Small, fast external drive with 1TB of space for backing up files, photos and videos.",
+  "Power Bank 10000mAh": "Pocket battery pack that recharges a phone two or three times when there is no wall socket nearby.",
+  "Screen Protector": "Tempered glass sheet that protects a phone's screen from cracks and scratches.",
+  "USB Drive 64GB": "Pocket flash drive with 64GB of storage for carrying documents between computers.",
+  "USB-C Cable 1m": "One-metre cable that charges and syncs phones, tablets and laptops with USB-C ports.",
+  "Wall Charger 20W": "Fast 20W wall plug charger for phones and tablets.",
+  "Wired Earbuds": "In-ear headphones with a 3.5mm cable and a built-in microphone for calls.",
+  "microSD Card 128GB": "Tiny 128GB memory card that adds storage to a phone, camera, drone or tablet.",
+  "Wireless Headphones": "Over-ear Bluetooth headphones with noise cancelling for listening to music without wires."
+}
