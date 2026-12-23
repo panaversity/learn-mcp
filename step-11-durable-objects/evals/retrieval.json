@@ -1,0 +1,20 @@
+{
+  "note": "Step 08 retrieval question set. Two companies: org-demo (shared) + org-other. Six per company: 5 answered + 1 off-topic. found-in-top-three + correct abstention. Run with deterministic test embedder in CI; real bge-m3 for measured run (blocked without Workers AI).",
+  "threshold": 0.3,
+  "top_k": 3,
+  "questions": [
+    { "org": "org-demo", "company": "org-demo", "question": "Can I give a new customer a discount?", "expected": { "document": "discounts", "line": 1 }, "abstain": false },
+    { "org": "org-demo", "company": "org-demo", "question": "What is my discount limit?", "expected": { "document": "discounts", "line": 2 }, "abstain": false },
+    { "org": "org-demo", "company": "org-demo", "question": "Can I accept returns on opened items?", "expected": { "document": "returns", "line": 1 }, "abstain": false },
+    { "org": "org-demo", "company": "org-demo", "question": "How many days to return an item?", "expected": { "document": "returns", "line": 2 }, "abstain": false },
+    { "org": "org-demo", "company": "org-demo", "question": "What are my credit terms / payment terms?", "expected": { "document": "credit", "line": 1 }, "abstain": false },
+    { "org": "org-demo", "company": "org-demo", "question": "What's the airspeed velocity of an unladen swallow?", "expected": null, "abstain": true },
+
+    { "org": "org-other", "company": "org-other", "question": "Can I give a new customer a discount?", "expected": { "document": "discounts", "line": 1 }, "abstain": false },
+    { "org": "org-other", "company": "org-other", "question": "What is my discount limit?", "expected": { "document": "discounts", "line": 2 }, "abstain": false },
+    { "org": "org-other", "company": "org-other", "question": "Can I accept returns on opened items?", "expected": { "document": "returns", "line": 1 }, "abstain": false },
+    { "org": "org-other", "company": "org-other", "question": "How many days to return an item?", "expected": { "document": "returns", "line": 2 }, "abstain": false },
+    { "org": "org-other", "company": "org-other", "question": "What are my credit terms / payment terms?", "expected": { "document": "credit", "line": 1 }, "abstain": false },
+    { "org": "org-other", "company": "org-other", "question": "Do you sell something for keeping vaccines cold?", "expected": null, "abstain": true }
+  ]
+}

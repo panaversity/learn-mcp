@@ -1,0 +1,6 @@
+# Step 04 local development values only. Never commit real secrets.
+# Generate with: openssl rand -base64 32
+BETTER_AUTH_SECRET=replace-with-local-dev-secret-at-least-32-chars
+BETTER_AUTH_URL=http://127.0.0.1:8787
+# Optional: comma-separated trusted origins for local dev
+# BETTER_AUTH_TRUSTED_ORIGINS=http://127.0.0.1:8787

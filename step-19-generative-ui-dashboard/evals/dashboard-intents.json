@@ -1,0 +1,177 @@
+{
+  "description": "Routing targets for a later manual Claude and ChatGPT pass. These are expected outputs, not measured client results.",
+  "prompts": [
+    {
+      "id": "sales-over-time-1",
+      "prompt": "How much revenue did we make by month?",
+      "expected_tool": "get_dashboard_kpis",
+      "expected_widgets": [
+        "kpi-card",
+        "sales-chart"
+      ]
+    },
+    {
+      "id": "sales-over-time-2",
+      "prompt": "Show monthly sales trends",
+      "expected_tool": "get_dashboard_kpis",
+      "expected_widgets": [
+        "kpi-card",
+        "sales-chart"
+      ]
+    },
+    {
+      "id": "recent-orders-1",
+      "prompt": "List our newest orders",
+      "expected_tool": "list_orders",
+      "expected_widgets": [
+        "orders-table"
+      ]
+    },
+    {
+      "id": "recent-orders-2",
+      "prompt": "What orders came in recently?",
+      "expected_tool": "list_orders",
+      "expected_widgets": [
+        "orders-table"
+      ]
+    },
+    {
+      "id": "top-products-1",
+      "prompt": "Rank products by sales",
+      "expected_tool": "answer_business_question",
+      "expected_widgets": [
+        "sales-report",
+        "sales-chart"
+      ]
+    },
+    {
+      "id": "top-products-2",
+      "prompt": "Which items sold best?",
+      "expected_tool": "answer_business_question",
+      "expected_widgets": [
+        "sales-report",
+        "sales-chart"
+      ]
+    },
+    {
+      "id": "best-customers-1",
+      "prompt": "Which customers spend the most?",
+      "expected_tool": "answer_business_question",
+      "expected_widgets": [
+        "sales-report",
+        "sales-chart"
+      ]
+    },
+    {
+      "id": "best-customers-2",
+      "prompt": "Rank customers by revenue",
+      "expected_tool": "answer_business_question",
+      "expected_widgets": [
+        "sales-report",
+        "sales-chart"
+      ]
+    },
+    {
+      "id": "category-performance-1",
+      "prompt": "Compare revenue by category",
+      "expected_tool": "answer_business_question",
+      "expected_widgets": [
+        "sales-report"
+      ]
+    },
+    {
+      "id": "category-performance-2",
+      "prompt": "Show category sales results",
+      "expected_tool": "answer_business_question",
+      "expected_widgets": [
+        "sales-report"
+      ]
+    },
+    {
+      "id": "city-performance-1",
+      "prompt": "Which cities generate the most sales?",
+      "expected_tool": "answer_business_question",
+      "expected_widgets": [
+        "sales-report"
+      ]
+    },
+    {
+      "id": "city-performance-2",
+      "prompt": "Compare revenue across cities",
+      "expected_tool": "answer_business_question",
+      "expected_widgets": [
+        "sales-report"
+      ]
+    },
+    {
+      "id": "order-value-1",
+      "prompt": "What is our average order value?",
+      "expected_tool": "answer_business_question",
+      "expected_widgets": [
+        "sales-report"
+      ]
+    },
+    {
+      "id": "order-value-2",
+      "prompt": "Calculate mean sales per order",
+      "expected_tool": "answer_business_question",
+      "expected_widgets": [
+        "sales-report"
+      ]
+    },
+    {
+      "id": "repeat-customers-1",
+      "prompt": "Find customers who bought more than once",
+      "expected_tool": "answer_business_question",
+      "expected_widgets": [
+        "sales-report"
+      ]
+    },
+    {
+      "id": "repeat-customers-2",
+      "prompt": "Show repeat buyers",
+      "expected_tool": "answer_business_question",
+      "expected_widgets": [
+        "sales-report"
+      ]
+    },
+    {
+      "id": "create-order-1",
+      "prompt": "Create an order for customer C104",
+      "expected_tool": "create_order",
+      "expected_widgets": [
+        "order-form"
+      ]
+    },
+    {
+      "id": "create-order-2",
+      "prompt": "I need to place a new customer order",
+      "expected_tool": "create_order",
+      "expected_widgets": [
+        "order-form"
+      ]
+    },
+    {
+      "id": "sales-review-1",
+      "prompt": "Prepare a monthly sales review",
+      "expected_tool": "get_dashboard_kpis",
+      "expected_widgets": [
+        "kpi-card",
+        "sales-chart",
+        "orders-table",
+        "sales-report"
+      ]
+    },
+    {
+      "id": "sales-review-2",
+      "prompt": "Review this month's sales and recent orders",
+      "expected_tool": "get_dashboard_kpis",
+      "expected_widgets": [
+        "kpi-card",
+        "sales-chart",
+        "orders-table",
+        "sales-report"
+      ]
+    }
+  ]
+}

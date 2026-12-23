@@ -1,0 +1,29 @@
+# Local secrets for `wrangler dev`. Copy to `.dev.vars` (git-ignored) and fill in real values.
+# Never commit real values. `wrangler secret put NAME` for production. NO Stripe keys are committed.
+
+# Better Auth: generate a long random string (e.g. `openssl rand -base64 32`).
+BETTER_AUTH_SECRET="replace-with-a-long-random-secret"
+
+# Public base URL of this Worker (no trailing slash).
+BETTER_AUTH_URL="http://127.0.0.1:8787"
+
+# Optional comma-separated extra trusted origins for Better Auth.
+BETTER_AUTH_TRUSTED_ORIGINS=""
+
+# Local Postgres for `wrangler dev` through Hyperdrive (MUST include the password).
+# Migration scripts use a separate owner connection string in a git-ignored file; see db/migrate.mjs.
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE="postgresql://USER:PASSWORD@127.0.0.1:5432/DBNAME"
+
+# ---------------------------------------------------------------- Step 20: billing ----
+# Stripe TEST MODE only. `wrangler secret put STRIPE_SECRET_KEY` / `wrangler secret put STRIPE_WEBHOOK_SECRET`.
+# These are PLACEHOLDERS; never commit real keys. Stripe keys are NOT read from wrangler.jsonc.
+STRIPE_SECRET_KEY="sk_test_replace_with_your_stripe_test_secret_key"
+STRIPE_WEBHOOK_SECRET="whsec_replace_with_your_stripe_webhook_signing_secret"
+
+# Sealed requestState HMAC key (step-16 helper createRequestStateCodec; >= 32 bytes random).
+# `wrangler secret put REQUEST_STATE_SECRET`. Generate e.g. `openssl rand -base64 32`.
+REQUEST_STATE_SECRET="replace-with-at-least-32-byte-random-secret-string"
+
+# Optional: "default" (limits + upgrade link) or "chatgpt" (keep limits; drop upgrade link + upgrade_plan;
+# see DISTRIBUTION.md ChatGPT-listing note). Not a secret.
+LISTING_MODE="default"

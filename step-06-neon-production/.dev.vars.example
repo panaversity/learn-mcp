@@ -1,0 +1,23 @@
+# Step 06 local development values only. Never commit real secrets.
+# Generate BETTER_AUTH_SECRET with: openssl rand -base64 32
+BETTER_AUTH_SECRET=replace-with-local-dev-secret-at-least-32-chars
+BETTER_AUTH_URL=http://127.0.0.1:8787
+
+# --- Cloudflare Hyperdrive -------------------------------------------------
+# Local `wrangler dev` reaches Postgres THROUGH the HYPERDRIVE binding's local connection string.
+# Name = CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_<BINDING>. MUST include the password.
+# Keep this in a git-ignored file (.dev.vars) or environment variable, NEVER in wrangler.jsonc.
+# Point it at your LOCAL DEV Neon branch (step-06-dev) or a local Postgres 17, as the CONNECTOR role.
+# Format: postgresql://username:password@host/dbname?sslmode=require
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://stockroom_connector:connector-password@localhost:5432/step06dev
+
+# --- Migrations (owner role; NOT used by the Worker at runtime) ------------
+# Owner role runs migrations (`npm run db:migrate`). Keep in a git-ignored file; never commit real values.
+# This connection string is used ONLY by db/migrate.mjs, not by the Worker (which uses Hyperdrive only).
+# Format: postgresql://stockroom_owner:password@host/dbname?sslmode=require
+DATABASE_URL=postgresql://stockroom_owner:owner-password@localhost:5432/step06dev
+
+# --- Production Neon branch (reference only; production uses Hyperdrive + wrangler secrets) ---
+# Neon production branch: step-06 ; dev branch: step-06-dev (created from step-06).
+# Connector role (stockroom_connector) has NO BYPASSRLS and can't change schema; its password is set
+# separately (wrangler secret / Neon ALTER ROLE), never committed.

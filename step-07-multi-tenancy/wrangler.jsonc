@@ -1,0 +1,34 @@
+﻿{
+    "$schema":  "node_modules/wrangler/config-schema.json",
+    "name":  "learn-mcp-step-07",
+    "main":  "src/index.ts",
+    "compatibility_date":  "2026-12-03",
+    "d1_databases":  [
+                         {
+                             "binding":  "AUTH_DB",
+                             "database_name":  "learn-mcp-step-07-auth",
+                             "database_id":  "4f74f9cc-7620-44ca-9113-12f162b8e81f",
+                             "migrations_dir":  "migrations"
+                         }
+                     ],
+    // Cloudflare Hyperdrive in front of Neon. Query caching is OFF on the Hyperdrive config
+    // (a cache that does not see app.tenant_id could hand one company another's rows).
+    // The `id` is filled in after `wrangler hyperdrive create` (see NOTES.md); it is NOT a secret,
+    // but the Neon connection string is NOT stored here. Local `wrangler dev` uses
+    // CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE (git-ignored .dev.vars / env), which MUST include the password.
+    "hyperdrive":  [
+                       {
+                           "binding":  "HYPERDRIVE",
+                           "id":  "e61c0433266f44e780b4e57c2ae6808b"
+                       }
+                   ],
+    "kv_namespaces":  [ { "binding": "SETTINGS_KV", "id": "6076f25f736b4234b9a37b2471976ef4" } ],
+    "observability":  {
+                          "enabled":  true
+                      },
+    // Avoid two copies of Zod in the workerd bundle (ZodLazy is not a constructor,
+    // code 10021); @modelcontextprotocol/core@2.4.0 uses z.lazy + zod/v4. Same fix as step 4.
+    "alias":  { "zod/v4":  "zod" }
+}
+
+
