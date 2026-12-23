@@ -1,0 +1,7 @@
+# Copy to .dev.vars for local development.
+# Never commit real values or paste secrets into chat.
+# BETTER_AUTH_SECRET=generate-a-long-random-secret
+# DATABASE_URL=postgresql://stockroom_runtime:...@.../...
+# BASE_URL=http://localhost:8787
+# MCP_RESOURCE=http://localhost:8787/mcp
+# ONBOARDING_DATABASE_URL=postgresql://stockroom_onboarding:...@.../...
