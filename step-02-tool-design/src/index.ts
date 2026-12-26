@@ -106,7 +106,7 @@ function createServer(env: Env) {
                                 content: [{
                                         type: "text",
                                         text: savedNotes.length
-                                                ? `Found ${savedNotes.length} note summary(s).`
+                                                ? `Found ${savedNotes.length} note(s):\n${savedNotes.map((note) => `- ${note.title} (ID: ${note.id})`).join("\n")}${result.list_complete ? "" : "\nMore notes are available. Use the nextCursor to retrieve the next page."}`
                                                 : "No notes found.",
                                 }],
                                 structuredContent: {
@@ -152,7 +152,7 @@ server.registerTool(
                                         isError: true,
                                         content: [{
                                                 type: "text",
-                                                text: `No note found with ID "${id}". Check the ID and try again.`,
+                                                text: `No note found with ID "${id}". Use list_notes to find valid note IDs.`,
                                         }],
                                 };
                         }
@@ -160,7 +160,7 @@ server.registerTool(
                         return {
                                 content: [{
                                         type: "text",
-                                        text: `Found note: ${note.title}`,
+                                        text: `Title: ${note.title}\nID: ${note.id}\n\nContent:\n${note.content}`,
                                 }],
                                 structuredContent: { note },
                         };
@@ -249,7 +249,7 @@ server.registerTool(
                                         isError: true,
                                         content: [{
                                                 type: "text",
-                                                text: `No note found with ID "${id}". Nothing was deleted.`,
+                                                text: `No note found with ID "${id}". Nothing was deleted. Use list_notes to find valid note IDs.`,
                                         }],
                                 };
                         }
