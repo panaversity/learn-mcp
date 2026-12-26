@@ -1,0 +1,141 @@
+[
+  {
+    "id": "dashboard-quarter-review",
+    "persona": "sales manager",
+    "prompt": "How did we do last quarter?",
+    "expect": { "tool": "get_sales_kpis", "args": {}, "widget": "kpi-card", "accept": ["get_sales_summary"] },
+    "note": "The KPI card is the scorecard; the monthly chart adds the trend.",
+    "mcp": true
+  },
+  {
+    "id": "dashboard-best-products",
+    "persona": "sales manager",
+    "prompt": "What are our best-selling products this year?",
+    "expect": { "tool": "get_sales_summary", "args": { "groupBy": "product" }, "widget": "chart", "accept": ["answer_business_question"] },
+    "mcp": true
+  },
+  {
+    "id": "dashboard-top-customers",
+    "persona": "sales manager",
+    "prompt": "Who are our top customers?",
+    "expect": { "tool": "get_sales_summary", "args": { "groupBy": "customer" }, "widget": "chart", "accept": ["answer_business_question"] },
+    "mcp": true
+  },
+  {
+    "id": "dashboard-april-drop",
+    "persona": "sales manager",
+    "prompt": "Why did April drop?",
+    "expect": { "tool": "get_sales_summary", "args": { "groupBy": "month" }, "widget": "chart" },
+    "note": "Follow up with the product summary for April and the April orders table.",
+    "mcp": true
+  },
+  {
+    "id": "dashboard-target-progress",
+    "persona": "sales manager",
+    "prompt": "Where do we stand against our sales target?",
+    "expect": { "tool": "get_sales_kpis", "args": {}, "widget": "kpi-card" },
+    "mcp": true
+  },
+  {
+    "id": "dashboard-scorecard",
+    "persona": "sales manager",
+    "prompt": "Give me a quick scorecard for last month.",
+    "expect": { "tool": "get_sales_kpis", "args": {}, "widget": "kpi-card" }
+  },
+  {
+    "id": "dashboard-latest-orders",
+    "persona": "sales staff",
+    "prompt": "Show me our latest orders.",
+    "expect": { "tool": "list_orders", "args": {}, "widget": "table" },
+    "mcp": true
+  },
+  {
+    "id": "dashboard-acme-q1",
+    "persona": "sales staff",
+    "prompt": "List Acme's orders from January to March 2025.",
+    "expect": { "tool": "list_orders", "args": { "customer": "Acme" }, "widget": "table" }
+  },
+  {
+    "id": "dashboard-order-form",
+    "persona": "sales staff",
+    "prompt": "Open the order form so I can build an order.",
+    "expect": { "tool": "order_form", "args": {}, "widget": "form" }
+  },
+  {
+    "id": "dashboard-create-order",
+    "persona": "sales staff",
+    "prompt": "Create an order for customer CUS-1 with 2 units of product P-100.",
+    "expect": {
+      "tool": "create_order",
+      "args": { "customerId": "CUS-1", "items": [{ "productId": "P-100", "quantity": 2 }] },
+      "widget": null
+    }
+  },
+  {
+    "id": "dashboard-draft-add",
+    "persona": "sales staff",
+    "prompt": "Add 3 units of product P-100 to my draft for customer CUS-9.",
+    "expect": {
+      "tool": "add_to_draft",
+      "args": { "productId": "P-100", "quantity": 3, "customerId": "CUS-9" },
+      "widget": null
+    }
+  },
+  {
+    "id": "dashboard-draft-view",
+    "persona": "sales staff",
+    "prompt": "What's in my draft order?",
+    "expect": { "tool": "view_draft", "args": {}, "widget": null },
+    "mcp": true
+  },
+  {
+    "id": "dashboard-report-generate",
+    "persona": "sales manager",
+    "prompt": "Generate a sales report for October to December 2025.",
+    "expect": { "tool": "generate_sales_report", "args": { "from": "2025-10", "to": "2025-12" }, "widget": "report" }
+  },
+  {
+    "id": "dashboard-report-status",
+    "persona": "sales manager",
+    "prompt": "How is my report rep_1234 going?",
+    "expect": { "tool": "get_report_status", "args": { "runId": "rep_1234" }, "widget": "report" }
+  },
+  {
+    "id": "dashboard-import-csv",
+    "persona": "sales staff",
+    "prompt": "Import these orders: order_date,customer_email,product_name,quantity,unit_price\n2025-02-01,ana@example.test,Widget,2,9.99",
+    "expect": { "tool": "bulk_import_orders", "args": {}, "widget": null }
+  },
+  {
+    "id": "dashboard-import-status",
+    "persona": "sales staff",
+    "prompt": "How is my import imp_123 going?",
+    "expect": { "tool": "get_import_status", "args": { "importId": "imp_123" }, "widget": "report" }
+  },
+  {
+    "id": "dashboard-recent-events",
+    "persona": "sales manager",
+    "prompt": "What's new in our sales?",
+    "expect": { "tool": "list_recent_events", "args": {}, "widget": "event-feed" },
+    "mcp": true
+  },
+  {
+    "id": "dashboard-policy-damaged",
+    "persona": "sales staff",
+    "prompt": "What's our return policy for damaged goods?",
+    "expect": { "tool": "search_sales_policy", "args": {}, "widget": "table" },
+    "mcp": true
+  },
+  {
+    "id": "dashboard-settings",
+    "persona": "sales manager",
+    "prompt": "What currency and fiscal year do we use?",
+    "expect": { "tool": "get_company_settings", "args": {}, "widget": null }
+  },
+  {
+    "id": "dashboard-standard-question",
+    "persona": "sales manager",
+    "prompt": "Show the standard top-products question for 2025.",
+    "expect": { "tool": "answer_business_question", "args": { "question": "top_products" }, "widget": "chart", "accept": ["get_sales_summary"] }
+  }
+]

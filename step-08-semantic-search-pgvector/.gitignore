@@ -1,0 +1,10 @@
+﻿# Hyperdrive request files (contain database passwords; never commit real values)
+hyperdrive.json
+hyperdrive.*.json
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+!hyperdrive.*.example.json
+!.dev.vars.example
+!.env.example

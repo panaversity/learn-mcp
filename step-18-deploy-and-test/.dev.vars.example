@@ -1,0 +1,38 @@
+# Development values. For another environment create .dev.vars.staging or
+# .dev.vars.production (gitignored) with that environment's values; the config
+# reads only that mode's file, never this one.
+#
+# Step 18 reuses step-11's D1 auth database, the shared Neon branch and the
+# shared/enterprise Hyperdrive configs because the free-plan limits are reached;
+# it has its own Worker, settings KV, queues, Workflow and BETTER_AUTH_URL.
+BETTER_AUTH_URL=https://learn-mcp-step-18.<YOUR-SUBDOMAIN>.workers.dev/mcp
+BETTER_AUTH_SECRET=replace-with-a-random-secret-of-at-least-32-characters
+
+# HMAC key that seals confirmation requestState (at least 32 characters).
+CONFIRMATION_SECRET=replace-with-a-random-secret-of-at-least-32-characters
+
+# D1 auth database (reused from step 11: `learn-mcp-step-11-auth`).
+D1_AUTH_DB_ID=replace-with-step-11-d1-id
+
+# Shared Neon branch. Owner role used by migration scripts only.
+DATABASE_URL=postgresql://OWNER_USER:OWNER_PASSWORD@SHARED_HOST.neon.tech/neondb?sslmode=require
+CONNECTOR_DB_PASSWORD=replace-with-a-strong-connector-password
+
+# Workers KV namespace for private, tenant-scoped company settings cache.
+SETTINGS_KV_ID=replace-with-step-18-settings-kv-id
+
+# Dedicated enterprise Neon database (separate database/branch). Same migrations applied.
+DATABASE_URL_ENTERPRISE=postgresql://OWNER_USER:OWNER_PASSWORD@ENTERPRISE_HOST.neon.tech/neondb?sslmode=require
+CONNECTOR_DB_PASSWORD_ENTERPRISE=replace-with-a-strong-connector-password
+
+# Shared Hyperdrive (query caching off).
+HYPERDRIVE_ID=replace-with-shared-hyperdrive-id
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://stockroom_connector:CONNECTOR_PASSWORD@SHARED_HOST.neon.tech/neondb?sslmode=require
+
+# Enterprise Hyperdrive (query caching off).
+HYPERDRIVE_ENTERPRISE_ID=replace-with-enterprise-hyperdrive-id
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE=postgresql://stockroom_connector:CONNECTOR_PASSWORD@ENTERPRISE_HOST.neon.tech/neondb?sslmode=require
+
+# Workers AI token for local embedding scripts (`npm run embed`).
+WORKERS_AI_API_TOKEN=replace-with-a-workers-ai-api-token
+

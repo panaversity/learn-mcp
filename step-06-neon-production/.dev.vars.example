@@ -1,0 +1,11 @@
+BETTER_AUTH_URL=http://localhost:5173
+BETTER_AUTH_SECRET=replace-with-a-random-secret-of-at-least-32-characters
+
+# Owner role connection string on the step-06-dev Neon branch (used by db:migrate and db:seed-company).
+DATABASE_URL=postgresql://OWNER_USER:OWNER_PASSWORD@DEV_HOST.neon.tech/neondb?sslmode=require
+
+# Password set on the least-privilege stockroom_connector role when running npm run db:migrate.
+CONNECTOR_DB_PASSWORD=replace-with-a-strong-connector-password
+
+# Least-privilege connector role on step-06-dev (used locally by npm run dev via Hyperdrive).
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://stockroom_connector:CONNECTOR_PASSWORD@DEV_HOST.neon.tech/neondb?sslmode=require

@@ -1,0 +1,234 @@
+[
+  {
+    "id": "orders-latest",
+    "persona": "sales staff",
+    "prompt": "Show me our latest orders.",
+    "expect": { "tool": "list_orders", "args": {}, "widget": "table" },
+    "mcp": true
+  },
+  {
+    "id": "orders-acme-q1",
+    "persona": "sales manager",
+    "prompt": "List all orders from customer Acme between 1 January and 31 March 2025.",
+    "expect": {
+      "tool": "list_orders",
+      "args": { "customer": "Acme", "fromDate": "2025-01-01", "toDate": "2025-03-31" },
+      "widget": "table"
+    }
+  },
+  {
+    "id": "summary-by-month",
+    "persona": "sales manager",
+    "prompt": "Show me revenue by month for 2025.",
+    "expect": { "tool": "get_sales_summary", "args": { "groupBy": "month", "year": 2025 }, "widget": "chart" },
+    "mcp": true
+  },
+  {
+    "id": "summary-by-product-q1",
+    "persona": "sales manager",
+    "prompt": "Which products sold the most from 2025-01-01 to 2025-03-31?",
+    "expect": {
+      "tool": "get_sales_summary",
+      "args": { "groupBy": "product", "fromDate": "2025-01-01", "toDate": "2025-03-31" },
+      "widget": "chart"
+    }
+  },
+  {
+    "id": "summary-by-customer",
+    "persona": "sales manager",
+    "prompt": "Show total sales by customer for 2025.",
+    "expect": {
+      "tool": "get_sales_summary",
+      "args": { "groupBy": "customer", "year": 2025 },
+      "widget": "chart",
+      "accept": ["get_sales_summary", "answer_business_question"]
+    },
+    "mcp": true
+  },
+  {
+    "id": "business-question-top-products",
+    "persona": "sales manager",
+    "prompt": "Answer the standard question for the best-selling products in 2025.",
+    "expect": {
+      "tool": "answer_business_question",
+      "args": { "question": "top_products", "year": 2025 },
+      "widget": "chart",
+      "accept": ["answer_business_question", "get_sales_summary"]
+    }
+  },
+  {
+    "id": "compare-monthly",
+    "persona": "sales manager",
+    "prompt": "Compare the flat spreadsheet with the normalized tables for monthly revenue in 2025.",
+    "expect": { "tool": "compare_designs", "args": { "question": "monthly_revenue", "year": 2025 }, "widget": null }
+  },
+  {
+    "id": "policy-refunds",
+    "persona": "sales staff",
+    "prompt": "What does our return policy say about refunds?",
+    "expect": { "tool": "search_sales_policy", "args": {}, "widget": "table" },
+    "mcp": true
+  },
+  {
+    "id": "products-vaccine-cold",
+    "persona": "sales staff",
+    "prompt": "Find something we sell for keeping vaccines cold.",
+    "expect": { "tool": "find_products", "args": {}, "widget": null },
+    "mcp": true
+  },
+  {
+    "id": "schema-orders-columns",
+    "persona": "sales staff",
+    "prompt": "What columns are in the orders table?",
+    "expect": { "tool": "describe_schema", "args": {}, "widget": null },
+    "mcp": true
+  },
+  {
+    "id": "members-team",
+    "persona": "sales manager",
+    "prompt": "Who is on my team?",
+    "expect": { "tool": "list_company_members", "args": {}, "widget": null }
+  },
+  {
+    "id": "companies-mine",
+    "persona": "sales staff",
+    "prompt": "Which companies am I a member of?",
+    "expect": { "tool": "list_my_companies", "args": {}, "widget": null }
+  },
+  {
+    "id": "settings-read",
+    "persona": "sales manager",
+    "prompt": "What currency and fiscal year do we use?",
+    "expect": { "tool": "get_company_settings", "args": {}, "widget": null },
+    "mcp": true
+  },
+  {
+    "id": "settings-update",
+    "persona": "sales manager",
+    "prompt": "Set our currency to EUR, the fiscal year start to April 1, and the large-order threshold to 25000.",
+    "expect": {
+      "tool": "update_company_settings",
+      "args": { "currency": "EUR", "fiscalYearStart": "04-01", "salesThreshold": 25000 },
+      "widget": null
+    }
+  },
+  {
+    "id": "playbook-update",
+    "persona": "sales manager",
+    "prompt": "Update our playbook: monthly target 250000, product terms 'Net 30; no returns after 30 days', sign-off steps 'Manager approval before shipping'.",
+    "expect": {
+      "tool": "update_company_playbook",
+      "args": {
+        "salesTarget": 250000,
+        "productTerms": "Net 30; no returns after 30 days",
+        "signoffSteps": "Manager approval before shipping"
+      },
+      "widget": null
+    }
+  },
+  {
+    "id": "invite-sara",
+    "persona": "sales manager",
+    "prompt": "Invite sara@example.com to our company as a member.",
+    "expect": { "tool": "invite_member", "args": { "email": "sara@example.com", "role": "member" }, "widget": null }
+  },
+  {
+    "id": "remove-tom",
+    "persona": "sales manager",
+    "prompt": "Remove tom@example.com from the company.",
+    "expect": { "tool": "remove_member", "args": { "email": "tom@example.com" }, "widget": null }
+  },
+  {
+    "id": "draft-add-item",
+    "persona": "sales staff",
+    "prompt": "Add 3 units of product P-100 to my draft for customer CUS-9.",
+    "expect": {
+      "tool": "add_to_draft",
+      "args": { "productId": "P-100", "quantity": 3, "customerId": "CUS-9" },
+      "widget": null
+    }
+  },
+  {
+    "id": "draft-view",
+    "persona": "sales staff",
+    "prompt": "What is in my draft order?",
+    "expect": { "tool": "view_draft", "args": {}, "widget": null },
+    "mcp": true
+  },
+  {
+    "id": "draft-submit",
+    "persona": "sales staff",
+    "prompt": "Submit my draft order.",
+    "expect": { "tool": "submit_draft", "args": {}, "widget": null }
+  },
+  {
+    "id": "draft-clear",
+    "persona": "sales staff",
+    "prompt": "Discard my draft order.",
+    "expect": { "tool": "clear_draft", "args": {}, "widget": null }
+  },
+  {
+    "id": "order-form-open",
+    "persona": "sales staff",
+    "prompt": "Open the order form so I can build an order.",
+    "expect": { "tool": "order_form", "args": {}, "widget": "form" }
+  },
+  {
+    "id": "order-create",
+    "persona": "sales staff",
+    "prompt": "Create an order for customer CUS-1 with 2 units of product P-100.",
+    "expect": {
+      "tool": "create_order",
+      "args": { "customerId": "CUS-1", "items": [{ "productId": "P-100", "quantity": 2 }] },
+      "widget": null
+    }
+  },
+  {
+    "id": "report-start-year",
+    "persona": "sales manager",
+    "prompt": "Start the year-end sales report for 2025.",
+    "expect": { "tool": "start_sales_report", "args": { "year": 2025 }, "widget": null }
+  },
+  {
+    "id": "report-generate-period",
+    "persona": "sales manager",
+    "prompt": "Generate a sales report for October to December 2025.",
+    "expect": { "tool": "generate_sales_report", "args": { "from": "2025-10", "to": "2025-12" }, "widget": "report" }
+  },
+  {
+    "id": "report-status",
+    "persona": "sales manager",
+    "prompt": "How is my report rep_1234 going?",
+    "expect": { "tool": "get_report_status", "args": { "runId": "rep_1234" }, "widget": "report" }
+  },
+  {
+    "id": "report-approve",
+    "persona": "sales manager",
+    "prompt": "Approve report rep_1234 with the note 'year-end sign-off'.",
+    "expect": {
+      "tool": "approve_report",
+      "args": { "runId": "rep_1234", "approved": true, "reason": "year-end sign-off" },
+      "widget": null
+    }
+  },
+  {
+    "id": "import-csv",
+    "persona": "sales staff",
+    "prompt": "Import these orders: order_date,customer_email,product_name,quantity,unit_price\n2025-02-01,ana@example.test,Widget,2,9.99",
+    "expect": { "tool": "bulk_import_orders", "args": {}, "widget": null }
+  },
+  {
+    "id": "event-threshold-read",
+    "persona": "sales manager",
+    "prompt": "What sales amount triggers our monthly alert?",
+    "expect": { "tool": "get_event_threshold", "args": {}, "widget": null },
+    "mcp": true
+  },
+  {
+    "id": "events-new",
+    "persona": "sales staff",
+    "prompt": "What's new in our sales?",
+    "expect": { "tool": "list_recent_events", "args": {}, "widget": "event-feed" },
+    "mcp": true
+  }
+]

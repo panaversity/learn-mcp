@@ -1,0 +1,55 @@
+# CI for step 17: runs the Worker tests and the architecture check on every push.
+#
+# The tests run in the Workers runtime and read their bindings from .dev.vars,
+# so add this repository secret first (Settings -> Secrets and variables ->
+# Actions): DEV_VARS = the contents of your step-17-testing-and-observability/.dev.vars.
+# Never commit .dev.vars itself.
+name: Step 17 CI
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: step-17-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-17-testing-and-observability
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-17-testing-and-observability/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Write .dev.vars from the DEV_VARS secret
+        env:
+          DEV_VARS: ${{ secrets.DEV_VARS }}
+        run: |
+          if [ -z "$DEV_VARS" ]; then
+            echo "::error::Add a repository secret named DEV_VARS with the contents of step-17-testing-and-observability/.dev.vars"
+            exit 1
+          fi
+          printf '%s\n' "$DEV_VARS" > .dev.vars
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Tests
+        run: npm test
+
+      - name: Architecture check
+        run: bash scripts/check-architecture.sh
