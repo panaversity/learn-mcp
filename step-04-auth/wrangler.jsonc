@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-04",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "alias": {
+    "zod/v4": "zod"
+  },
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-04.asmaserver.workers.dev"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      "id": "e4ebbaf0b70f404c9fb4ad94023438d2"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "06e9687d-b1ce-4873-9f7a-f454696f9d7f"
+    }
+  ]
+}
