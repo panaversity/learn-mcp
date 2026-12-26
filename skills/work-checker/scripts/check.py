@@ -326,7 +326,8 @@ def run_findings(step, n):
     pkg = json.loads(read(os.path.join(step, "package.json")) or "{}")
     for s in ("typecheck", "test"):
         if s not in pkg.get("scripts", {}): continue
-        cmd = ["npm", "run", s] if s != "test" else ["npm", "test", "--", "--run"]
+        npm = shutil.which("npm") or "npm"
+        cmd = [npm, "run", s] if s != "test" else [npm, "test", "--", "--run"]
         code, text = run_cmd(cmd, step)
         summary = " / ".join(l.strip() for l in tail(text, 40) if re.search(r"(?i)(tests?\s+\d|passed|failed|error TS|Test Files)", l))[:400]
         out.append((code == 0, f"`npm {'run ' if s != 'test' else ''}{s}` passes", f"`npm {s}` exited with code {code}. " + error_lines(text)))
@@ -619,10 +620,10 @@ def cmd_selftest(a):
         c, o = run("secrets", bad)
         case("secrets finds both planted secrets", o.count("looks like") >= 2)
         c, o = run("stepcheck", good, "--save", f"{good}/step-check.md")
-        t = open(os.path.join(root, good, "step-check.md")).read()
+        t = open(os.path.join(root, good, "step-check.md"), encoding="utf-8").read()
         case("a saved report carries a valid seal", sealed_ok(t) is True)
-        open(os.path.join(root, good, "step-check.md"), "w").write(t + "\n## Claude's review\n\nA lead.\n")
-        case("a review below the seal doesn't count as an edit", sealed_ok(open(os.path.join(root, good, "step-check.md")).read()) is True)
+        open(os.path.join(root, good, "step-check.md"), "w", encoding="utf-8").write(t + "\n## Claude's review\n\nA lead.\n")
+        case("a review below the seal doesn't count as an edit", sealed_ok(open(os.path.join(root, good, "step-check.md"), encoding="utf-8").read()) is True)
         case("an edit above the seal is caught", sealed_ok(t.replace("Exceptions", "Exception")) is False)
     finally:
         shutil.rmtree(root, ignore_errors=True)
