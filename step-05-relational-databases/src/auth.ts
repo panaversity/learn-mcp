@@ -198,11 +198,17 @@ const emaOptions: EmaOptions<AuthEnv> = {
 
 export function createAuthServer(env: AuthEnv): OAuthAuthorizationServer<AuthEnv> {
   const options: OAuthAuthorizationServerOptions<AuthEnv> = {
-    issuer: "https://learn-mcp-step-04.sas4211.workers.dev",
+    issuer: "https://learn-mcp-step-05.sas4211.workers.dev",
     scopesSupported: ["mcp:read", "mcp:write", "offline_access"],
     clientIdMetadataDocumentEnabled: true,
-    resources: ["https://learn-mcp-step-04.sas4211.workers.dev/mcp"],
+    resources: ["https://learn-mcp-step-05.sas4211.workers.dev/mcp"],
     enterpriseManagedAuthorization: emaOptions,
+    // Enable client registration endpoint
+    clientRegistrationEndpoint: "/oauth/register",
+    // Allow public clients to register
+    disallowPublicClientRegistration: false,
+    // Allow CIMD URLs - the server will fetch and validate them
+    clientIdMetadataDocumentFallback: true,
   };
 
   const server = new OAuthAuthorizationServer(options);

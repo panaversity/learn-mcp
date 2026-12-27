@@ -1,6 +1,8 @@
 import { McpServer } from "@modelcontextprotocol/server";
+import { OAuthProvider, getOAuthApi } from "@cloudflare/workers-oauth-provider";
 import { createMcpHandler, fromJsonSchema } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import { createAuthServer } from "./auth";
 
 const BUSINESS_QUESTIONS = [
   "monthly_revenue",
@@ -309,55 +311,104 @@ function createServer(env: any) {
 const ISSUER = "https://learn-mcp-step-05.sas4211.workers.dev";
 
 export default {
-  async fetch(request: Request, env: any, _ctx: any) {
-    const url = new URL(request.url);
-    const pathname = url.pathname;
-
-    console.log("=== REQUEST RECEIVED ===", { pathname, url: request.url });
-
-    if (pathname === "/test") {
-      return new Response("OK - routing works!", { headers: { "Content-Type": "text/plain" } });
-    }
-
-    if (pathname === "/__debug") {
-      return new Response(JSON.stringify({
-        ok: true,
-        pathname,
-        method: request.method,
-        url: request.url,
-        env: {
-          NEON_DB_URL: env.NEON_DB_URL ? "SET" : "NOT_SET",
-          NOTES: env.NOTES ? "SET" : "NOT_SET",
-          AUTH_DB: env.AUTH_DB ? "SET" : "NOT_SET"
-        }
-      }, null, 2), { headers: { "Content-Type": "application/json" } });
-    }
-
-    if (pathname === "/.well-known/oauth-authorization-server") {
-      return new Response(JSON.stringify({
-        issuer: ISSUER,
-        authorization_endpoint: "/authorize",
-        token_endpoint: "/oauth/token",
-        registration_endpoint: "/oauth/register",
-        scopes_supported: ["mcp:read", "mcp:write", "offline_access"],
-        response_types_supported: ["code"],
-        grant_types_supported: ["authorization_code", "refresh_token"],
-        code_challenge_methods_supported: ["S256"],
-        client_id_metadata_document_supported: true,
-        token_endpoint_auth_methods_supported: ["client_secret_basic", "client_secret_post", "none"],
-      }), { headers: { "Content-Type": "application/json" } });
-    }
-
-    if (pathname === "/.well-known/oauth-protected-resource") {
-      return new Response(JSON.stringify({
-        resource: `${ISSUER}/mcp`,
-        authorization_servers: [ISSUER],
-        scopes_supported: ["mcp:read", "mcp:write"],
+  async fetch(request: Request, env: any, ctx: any) {
+    const mcpHandler = createMcpHandler(() => createServer(env));
+    const oauthProvider = new OAuthProvider({
+      authorizeEndpoint: "/authorize",
+      tokenEndpoint: "/oauth/token",
+      clientRegistrationEndpoint: "/oauth/register",
+      resourceMetadata: {
+        resource: "https://learn-mcp-step-05.sas4211.workers.dev/mcp",
+        authorization_servers: ["https://learn-mcp-step-05.sas4211.workers.dev"],
         bearer_methods_supported: ["header"],
-      }), { headers: { "Content-Type": "application/json" } });
-    }
+        scopes_supported: ["mcp:read", "mcp:write"],
+      },
+      apiRoute: "/mcp",
+      apiHandler: {
+        fetch: async (req: Request, envBinding: any, context: any) => {
+          return mcpHandler.fetch(req, {
+            authInfo: {
+              token: 'validated',
+              clientId: 'mcp-client',
+              scopes: ['mcp:read', 'mcp:write'],
+              extra: { props: context?.props || {} }
+            }
+          });
+        }
+      },
+      defaultHandler: {
+        fetch: async (req: Request, envBinding: any, context: any) => {
+          const url = new URL(req.url);
+          const pathname = url.pathname;
+          const ORIGIN = url.origin;
 
-    const mcpHandler = createMcpHandler(createServer);
-    return mcpHandler.fetch(request, env);
-  },
+          if (pathname === "/.well-known/oauth-authorization-server") {
+            return new Response(JSON.stringify({
+              issuer: ORIGIN,
+              authorization_endpoint: `${ORIGIN}/authorize`,
+              token_endpoint: `${ORIGIN}/oauth/token`,
+              registration_endpoint: `${ORIGIN}/oauth/register`,
+              response_types_supported: ["code"],
+              grant_types_supported: ["authorization_code", "refresh_token"],
+              code_challenge_methods_supported: ["S256"],
+              client_id_metadata_document_supported: true,
+              token_endpoint_auth_methods_supported: ["client_secret_basic", "client_secret_post", "none"]
+            }), { headers: { "Content-Type": "application/json" } });
+          }
+
+          if (pathname === "/.well-known/oauth-protected-resource" ||
+              pathname === "/.well-known/oauth-protected-resource/mcp") {
+            return new Response(JSON.stringify({
+              resource: `${ORIGIN}/mcp`,
+              authorization_servers: [ORIGIN],
+              bearer_methods_supported: ["header"],
+              scopes_supported: ["mcp:read", "mcp:write"]
+            }), { headers: { "Content-Type": "application/json" } });
+          }
+
+          if (pathname === "/authorize") {
+            if (req.method === "GET") {
+              try {
+                const options = {
+                  authorizeEndpoint: "/authorize",
+                  tokenEndpoint: "/oauth/token",
+                  clientRegistrationEndpoint: "/oauth/register",
+                  apiRoute: "/mcp",
+                  apiHandler: { fetch: async () => new Response() },
+                  resourceMetadata: {
+                    resource: "https://learn-mcp-step-05.sas4211.workers.dev/mcp",
+                    authorization_servers: ["https://learn-mcp-step-05.sas4211.workers.dev"],
+                    bearer_methods_supported: ["header"],
+                    scopes_supported: ["mcp:read", "mcp:write"],
+                  },
+                  defaultHandler: { fetch: async () => new Response() },
+                };
+                const oauthApi = getOAuthApi(options, envBinding);
+                const authRequest = await oauthApi.parseAuthRequest(req);
+                const { redirectTo } = await oauthApi.completeAuthorization({
+                  request: authRequest,
+                  userId: "test-user",
+                  metadata: { label: "Approved" },
+                  scope: authRequest.scope,
+                  props: {
+                    userId: "test-user",
+                    organizationId: "org_001",
+                    role: "member"
+                  }
+                });
+                return Response.redirect(redirectTo, 302);
+              } catch (e: any) {
+                return new Response(`Authorize error: ${e?.message || e}\nStack: ${e?.stack || 'none'}`, { status: 400 });
+              }
+            }
+            return new Response("Method Not Allowed", { status: 405 });
+          }
+
+          return new Response("Not Found", { status: 404 });
+        }
+      },
+    });
+
+    return oauthProvider.fetch(request, env, ctx);
+  }
 };
