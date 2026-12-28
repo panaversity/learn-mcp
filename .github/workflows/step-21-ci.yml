@@ -1,0 +1,47 @@
+name: Step 21 Stockroom CI
+
+on:
+  push:
+    branches:
+      - feat/step-21-stockroom-rebuild
+    paths:
+      - "step-21-capstone-mcp-app/**"
+      - ".github/workflows/step-21-ci.yml"
+  pull_request:
+    paths:
+      - "step-21-capstone-mcp-app/**"
+      - ".github/workflows/step-21-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-21-capstone-mcp-app
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Generate Better Auth D1 schema
+        run: npm run auth:generate
+      - name: Verify generated D1 schema
+        run: test -s d1/migrations/0001_auth_schema.sql
+      - name: Upload generated D1 schema
+        uses: actions/upload-artifact@v4
+        with:
+          name: stockroom-d1-auth-schema
+          path: step-21-capstone-mcp-app/d1/migrations/0001_auth_schema.sql
+          if-no-files-found: error
+      - name: TypeScript check
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test

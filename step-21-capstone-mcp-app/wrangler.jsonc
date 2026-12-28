@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "stockroom-inventory",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-29",
+  "compatibility_flags": ["nodejs_compat"],
+  "rules": [
+    { "type": "Text", "globs": ["**/*.txt"], "fallthrough": true }
+  ],
+  "observability": { "enabled": true },
+  "kv_namespaces": [
+    { "binding": "SUPPLIER_CACHE", "id": "3db4bc99c7224a36969a294f6ef2a688" }
+  ],
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "stockroom-auth-staging",
+      "database_id": "bc9ee827-20d7-4942-89d3-ebb84f0cefb4",
+      "migrations_dir": "d1/migrations"
+    }
+  ]
+}
