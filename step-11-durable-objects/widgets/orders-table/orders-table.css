@@ -1,0 +1,15 @@
+.orders { padding: 0; overflow: hidden; }
+.orders-scroll { max-height: 420px; overflow: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+caption { text-align: left; padding: 10px 12px; color: var(--sr-text-muted); font-size: 13px; }
+th, td { padding: 8px 12px; text-align: left; border-top: 1px solid var(--sr-border); vertical-align: top; }
+thead th { position: sticky; top: 0; background: var(--sr-bg-muted); font-weight: 600; font-size: 13px; }
+tbody th { font-weight: 500; white-space: nowrap; }
+.num { text-align: right; white-space: nowrap; }
+.email { display: block; font-size: 12px; }
+.link { all: unset; cursor: pointer; color: var(--sr-accent); text-decoration: underline; text-underline-offset: 2px; }
+.link:focus-visible, .more:focus-visible { outline: 2px solid var(--sr-accent); outline-offset: 2px; }
+.more { margin: 10px 12px 12px; padding: 6px 12px; border: 1px solid var(--sr-border); border-radius: var(--sr-radius);
+  background: var(--sr-bg-muted); color: var(--sr-text); font: inherit; cursor: pointer; }
+.more:disabled { opacity: 0.6; cursor: progress; }
+.orders > .sr-error, .orders > .sr-muted { margin: 10px 12px; }

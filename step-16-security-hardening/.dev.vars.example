@@ -1,0 +1,9 @@
+# Copy this file to .dev.vars and fill in your own values. Never commit .dev.vars.
+# These are the Worker's own local settings. From step 6 the Worker has no
+# database secret: it reaches Neon through the HYPERDRIVE binding (see .env.example).
+BETTER_AUTH_URL=http://localhost:8787
+# Generate one with: node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
+BETTER_AUTH_SECRET=replace-with-a-long-random-secret
+# Step 16: the HMAC key that seals confirmations of destructive tools (at least 32 bytes).
+# Generate it the same way, and use a different value from BETTER_AUTH_SECRET.
+CONFIRM_STATE_KEY=replace-with-another-long-random-secret

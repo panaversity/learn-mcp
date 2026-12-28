@@ -1,0 +1,24 @@
+.status { display: grid; gap: 12px; }
+.status-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.status-head h1 { font-size: 15px; font-weight: 600; margin: 0; }
+.badge { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--sr-border); white-space: nowrap; }
+.badge[data-tone="busy"] { color: var(--sr-accent); border-color: var(--sr-accent); }
+.badge[data-tone="ask"] { color: var(--sr-accent); border-color: var(--sr-accent); background: var(--sr-bg-muted); }
+.badge[data-tone="bad"] { color: var(--sr-danger); border-color: var(--sr-danger); }
+.progress { display: grid; gap: 4px; }
+.progress .track { height: 8px; background: var(--sr-bg-muted); border-radius: 4px; overflow: hidden; }
+.progress .fill { height: 100%; background: var(--sr-accent); border-radius: 4px; transition: width 0.4s ease; }
+/* No total yet: a slow pulse instead of a made-up percentage. */
+.progress .fill.unknown { width: 30%; animation: pulse 1.4s ease-in-out infinite alternate; }
+@keyframes pulse { from { opacity: 0.35; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .progress .fill { transition: none; } .progress .fill.unknown { animation: none; } }
+.big { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.lists h2 { font-size: 13px; font-weight: 600; margin: 0 0 6px; }
+.ranked { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ranked .row { display: flex; justify-content: space-between; gap: 12px; }
+.ranked .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ranked .value { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ranked .track { height: 6px; background: var(--sr-bg-muted); border-radius: 3px; margin-top: 3px; }
+.ranked .fill { height: 100%; background: var(--sr-accent); border-radius: 3px; min-width: 2px; }
+.note { margin: 0; font-size: 13px; }

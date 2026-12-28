@@ -1,0 +1,5 @@
+{
+  "_about": "Step 18's release gate (npm run evals -- --gate). The scores from the last accepted run on 2026-12-04 (step 17, run 3: 29/30 right tool, 11/11 live). CI blocks a production release if either drops below these. Raise them when the tools improve; never lower them to let a failing release through.",
+  "choice_right_tool": 29,
+  "live_right_tool_and_ran": 11
+}

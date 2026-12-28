@@ -1,0 +1,23 @@
+.form { display: grid; gap: 12px; }
+.field { display: grid; gap: 4px; }
+.field > span, legend { font-weight: 600; font-size: 13px; }
+fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+legend { padding: 0; margin-bottom: 4px; }
+.line { display: grid; grid-template-columns: 1fr 90px 32px; gap: 8px; }
+select, input { font: inherit; color: var(--sr-text); background: var(--sr-bg); border: 1px solid var(--sr-border);
+  border-radius: var(--sr-radius); padding: 6px 8px; min-width: 0; }
+input[type="number"] { text-align: right; font-variant-numeric: tabular-nums; }
+button { font: inherit; border-radius: var(--sr-radius); padding: 6px 12px; cursor: pointer; }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--sr-accent); outline-offset: 1px; }
+.primary { background: var(--sr-accent); color: var(--sr-bg); border: 1px solid var(--sr-accent); font-weight: 600; }
+.secondary { background: var(--sr-bg-muted); color: var(--sr-text); border: 1px solid var(--sr-border); justify-self: start; }
+.icon { background: transparent; color: var(--sr-text-muted); border: 1px solid var(--sr-border); padding: 0; }
+.actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  border-top: 1px solid var(--sr-border); padding-top: 12px; }
+.estimate strong { font-variant-numeric: tabular-nums; }
+.small { font-size: 12px; }
+.form p { margin: 0; }
+.done { font-size: 15px; }
+.summary { margin: 0; padding-left: 18px; }
+.total { font-weight: 600; }

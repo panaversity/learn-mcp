@@ -1,0 +1,18 @@
+# Copy this file to .dev.vars and fill in your own values. Never commit .dev.vars.
+# These are the Worker's own local settings. From step 6 the Worker has no
+# database secret: it reaches Neon through the HYPERDRIVE binding (see .env.example).
+BETTER_AUTH_URL=http://localhost:8787
+# Generate one with: node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
+BETTER_AUTH_SECRET=replace-with-a-long-random-secret
+# Step 16: the HMAC key that seals confirmations of destructive tools (at least 32 bytes).
+# Generate it the same way, and use a different value from BETTER_AUTH_SECRET.
+CONFIRM_STATE_KEY=replace-with-another-long-random-secret
+# Step 17: the tool-selection eval (npm run evals). Optional: without a key,
+# do the full manual pass instead (evals/manual-pass.md).
+# Your Claude API key. Each run costs about $1 to $2.
+ANTHROPIC_API_KEY=
+# The deployed staging server the eval signs in to and calls (never localhost).
+EVAL_SERVER_URL=https://learn-mcp-step-18.<your-subdomain>.workers.dev
+# A dedicated eval account on that server, never your own.
+EVAL_EMAIL=
+EVAL_PASSWORD=

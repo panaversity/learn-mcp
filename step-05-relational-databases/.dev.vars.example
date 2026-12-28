@@ -1,0 +1,8 @@
+# Copy this file to .dev.vars and fill in your own values. Never commit .dev.vars.
+BETTER_AUTH_URL=http://localhost:8787
+# Generate one with: node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
+BETTER_AUTH_SECRET=replace-with-a-long-random-secret
+# Your Neon DEV branch (step-05-dev), from the Neon console's Connect dialog.
+# The pooled host (with -pooler) is right for the Worker; the migration script
+# switches to the direct host itself. Use sslmode=verify-full.
+DATABASE_URL=postgresql://USER:PASSWORD@ep-example-123456-pooler.REGION.aws.neon.tech/neondb?sslmode=verify-full

@@ -1,0 +1,43 @@
+{
+  "_about": "Step 17: 30 realistic requests from Stockroom users (a sales manager and sales staff), each with the tool the model should choose, the arguments it should pass and the widget the user should see. `args` is a partial match: a string matches if the chosen value contains it (any case), a number or boolean must be equal, and arguments not listed are not checked. `also_ok` lists other tools that are a reasonable first choice. `live: true` marks read-only prompts that also run through the MCP connector against the real server (never a write tool). Today is 2026-12-04 in these prompts.",
+  "today": "2026-12-04",
+  "widgets": {
+    "list_orders": "ui://stockroom/orders-table.html",
+    "get_sales_summary": "ui://stockroom/sales-chart.html",
+    "open_order_form": "ui://stockroom/order-form.html",
+    "generate_sales_report": "ui://stockroom/task-status.html",
+    "start_sales_report": "ui://stockroom/task-status.html"
+  },
+  "prompts": [
+    { "id": "P01", "role": "manager", "prompt": "How are sales going this year? Show me month by month.", "expect": { "tool": "get_sales_summary", "args": { "group_by": "month", "from": "2026-01" } }, "live": true },
+    { "id": "P02", "role": "manager", "prompt": "Who were our top 5 customers in 2026?", "expect": { "tool": "get_sales_summary", "args": { "group_by": "customer", "limit": 5 } }, "live": true },
+    { "id": "P03", "role": "manager", "prompt": "Approve report 4f0c2a8e-61b3-4f7e-9d2a-0c5b7e1f9a33, the numbers look right to me.", "expect": { "tool": "approve_report", "args": { "report_id": "4f0c2a8e-61b3-4f7e-9d2a-0c5b7e1f9a33" } } },
+    { "id": "P04", "role": "staff", "prompt": "Show me last week's orders.", "expect": { "tool": "list_orders", "args": { "from": "2026-11" } }, "live": true },
+    { "id": "P05", "role": "staff", "prompt": "Find the orders from Harbor Street Mart.", "expect": { "tool": "list_orders", "args": { "customer": "harbor" } }, "live": true },
+    { "id": "P06", "role": "staff", "prompt": "Did anyone order barcode scanners in November?", "expect": { "tool": "list_orders", "args": { "product": "barcode", "from": "2026-11-01" } } },
+    { "id": "P07", "role": "staff", "prompt": "I need to enter a new order for Hill Country Supply.", "expect": { "tool": "open_order_form", "args": { "customer": "hill country" } } },
+    { "id": "P08", "role": "staff", "prompt": "How is my order import going? I uploaded the November file a few minutes ago.", "expect": { "tool": "get_import_status", "args": {} }, "live": true },
+    { "id": "P09", "role": "staff", "prompt": "Place this order now: Harbor Street Mart, 2 Barcode Scanners, dated today.", "expect": { "tool": "create_order", "args": { "customer": "harbor" } }, "also_ok": ["open_order_form"] },
+    { "id": "P10", "role": "staff", "prompt": "Start an order for Metro Campus Store with 3 power banks. I'll add more items later.", "expect": { "tool": "add_to_draft", "args": { "customer": "metro" } } },
+    { "id": "P11", "role": "staff", "prompt": "What's in my draft order so far?", "expect": { "tool": "view_draft", "args": {} }, "live": true },
+    { "id": "P12", "role": "staff", "prompt": "Throw away my draft order, the customer cancelled.", "expect": { "tool": "clear_draft", "args": {} } },
+    { "id": "P13", "role": "staff", "prompt": "OK, the draft is complete. Submit it.", "expect": { "tool": "submit_draft", "args": {} }, "also_ok": ["view_draft"] },
+    { "id": "P14", "role": "staff", "prompt": "What's our policy on returning opened items?", "expect": { "tool": "search_sales_policy", "args": { "question": "return" } }, "live": true },
+    { "id": "P15", "role": "staff", "prompt": "A customer wants something to listen to music without wires. What do we sell?", "expect": { "tool": "find_products", "args": {} }, "live": true },
+    { "id": "P16", "role": "manager", "prompt": "What's our average order value?", "expect": { "tool": "answer_business_question", "args": { "question": "average_order_value" } }, "live": true },
+    { "id": "P17", "role": "manager", "prompt": "Compare the spreadsheet design with our database design for revenue by category. Do they give the same answer?", "expect": { "tool": "compare_designs", "args": { "comparison": "revenue_by_category" } } },
+    { "id": "P18", "role": "manager", "prompt": "Add to our sales playbook: any order over $5,000 needs the sales director's sign-off.", "expect": { "tool": "update_company_playbook", "args": {} } },
+    { "id": "P19", "role": "manager", "prompt": "What tables and columns does our sales database have?", "expect": { "tool": "describe_schema", "args": {} }, "live": true },
+    { "id": "P20", "role": "staff", "prompt": "Which account am I signed in with, and what's my role?", "expect": { "tool": "get_current_user", "args": {} }, "live": true },
+    { "id": "P21", "role": "manager", "prompt": "Which companies can I switch between?", "expect": { "tool": "list_my_companies", "args": {} } },
+    { "id": "P22", "role": "manager", "prompt": "Who is on our team in Stockroom?", "expect": { "tool": "list_company_members", "args": {} } },
+    { "id": "P23", "role": "manager", "prompt": "Invite ana.lopez@example.com to our company as a member.", "expect": { "tool": "invite_member", "args": { "email": "ana.lopez@example.com", "role": "member" } } },
+    { "id": "P24", "role": "manager", "prompt": "Ben (ben.okafor@example.com) has left. Remove him from the company.", "expect": { "tool": "remove_member", "args": { "email": "ben.okafor@example.com" } } },
+    { "id": "P25", "role": "manager", "prompt": "Set our monthly sales target to $50,000.", "expect": { "tool": "update_company_settings", "args": { "monthly_sales_target": 50000 } } },
+    { "id": "P26", "role": "manager", "prompt": "What currency and fiscal year start are we set up with?", "expect": { "tool": "get_company_settings", "args": {} } },
+    { "id": "P27", "role": "manager", "prompt": "Generate the full sales report for 2025. It can take a while.", "expect": { "tool": "generate_sales_report", "args": { "year": 2025 } }, "also_ok": ["start_sales_report"] },
+    { "id": "P28", "role": "manager", "prompt": "Is report 9b1d6c40-2e7a-4c3f-8f51-7a2d9e0b4c18 finished yet?", "expect": { "tool": "get_report_status", "args": { "report_id": "9b1d6c40-2e7a-4c3f-8f51-7a2d9e0b4c18" } } },
+    { "id": "P29", "role": "staff", "prompt": "Import these orders:\norder_ref,order_date,customer_email,product,quantity\nIMP-001,2026-12-01,buying@harborstreetmart.example,Barcode Scanner,2\nIMP-002,2026-12-02,orders@hillcountrysupply.example,USB-C Cable 1m,20", "expect": { "tool": "bulk_import_orders", "args": { "csv": "IMP-001" } } },
+    { "id": "P30", "role": "manager", "prompt": "What's new since yesterday?", "expect": { "tool": "list_recent_events", "args": {} } }
+  ]
+}
