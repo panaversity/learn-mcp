@@ -1,0 +1,27 @@
+{
+  "note": "Step-17-style CHOICE-ONLY eval set. Each prompt has the expected tool (and widget, for manual/widget checks). No results are recorded here; scripts/evals.mjs produces a fresh results table per run. Requires ANTHROPIC_API_KEY.",
+  "questions": [
+    { "prompt": "Which orders did Acme place last week?", "expected_tool": "list_orders", "expected_widget": "ui://orders-table" },
+    { "prompt": "Show me a list of my recent orders.", "expected_tool": "list_orders", "expected_widget": "ui://orders-table" },
+    { "prompt": "What were total sales by month this year?", "expected_tool": "get_sales_summary", "expected_widget": "ui://sales-chart" },
+    { "prompt": "Give me a sales chart for Q3.", "expected_tool": "get_sales_summary", "expected_widget": "ui://sales-chart" },
+    { "prompt": "Create an order for customer C-100: 2 units of P-9 at 19.99.", "expected_tool": "create_order", "expected_widget": "ui://order-form" },
+    { "prompt": "What tables and columns can I query?", "expected_tool": "describe_schema", "expected_widget": null },
+    { "prompt": "How many customers are in my company?", "expected_tool": "answer_business_question", "expected_widget": null },
+    { "prompt": "Compare design A vs design B for the new layout.", "expected_tool": "compare_designs", "expected_widget": null },
+    { "prompt": "What does our sales policy say about refunds?", "expected_tool": "search_sales_policy", "expected_widget": null },
+    { "prompt": "Find products matching 'ergonomic keyboard'.", "expected_tool": "find_products", "expected_widget": null },
+    { "prompt": "Add this document to my sales policy.", "expected_tool": "add_policy_document", "expected_widget": null },
+    { "prompt": "Which companies am I a member of?", "expected_tool": "list_my_companies", "expected_widget": null },
+    { "prompt": "Who are the members of my company?", "expected_tool": "list_company_members", "expected_widget": null },
+    { "prompt": "Show my company settings.", "expected_tool": "get_company_settings", "expected_widget": null },
+    { "prompt": "Update my company's timezone to UTC.", "expected_tool": "update_company_settings", "expected_widget": null },
+    { "prompt": "Invite alice@example.com as a member.", "expected_tool": "invite_member", "expected_widget": null },
+    { "prompt": "Remove bob@example.com from my company.", "expected_tool": "remove_member", "expected_widget": null },
+    { "prompt": "Add 'widget X' to my current order draft.", "expected_tool": "add_to_draft", "expected_widget": null },
+    { "prompt": "What's in my draft order?", "expected_tool": "view_draft", "expected_widget": null },
+    { "prompt": "Clear my order draft.", "expected_tool": "clear_draft", "expected_widget": null },
+    { "prompt": "Submit my draft order.", "expected_tool": "submit_draft", "expected_widget": null },
+    { "prompt": "Update my company playbook for handling refunds.", "expected_tool": "update_company_playbook", "expected_widget": null }
+  ]
+}

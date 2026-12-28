@@ -1,0 +1,28 @@
+=== step-06 (br-late-heart-bd2ttp7z) ===
+skip 0001_staging_flat_sales.sql (already applied)
+skip 0002_1nf_order_items.sql (already applied)
+skip 0003_2nf_customers_products.sql (already applied)
+skip 0004_3nf_orders_order_items.sql (already applied)
+skip 0005_seed_demo.sql (already applied)
+skip 0006_row_level_security.sql (already applied)
+applied 0007_revoke_connector_default_table_privileges.sql
+migrations complete: 7 file(s)
+=== step-06-dev (br-young-boat-bd0no6qh) ===
+skip 0001_staging_flat_sales.sql (already applied)
+skip 0002_1nf_order_items.sql (already applied)
+skip 0003_2nf_customers_products.sql (already applied)
+skip 0004_3nf_orders_order_items.sql (already applied)
+skip 0005_seed_demo.sql (already applied)
+applied 0006_row_level_security.sql
+applied 0007_revoke_connector_default_table_privileges.sql
+migrations complete: 7 file(s)
+
+Checked with a read-only audit query afterwards (owner connection, credentials from neonctl, never printed):
+  applied migrations on step-06: 0001...0007
+  stockroom_owner     super=false bypassrls=false
+  stockroom_connector super=false bypassrls=false
+  connector TRUNCATE grants: 0
+  default ACLs: only the Neon platform defaults remain; no stockroom_connector entry on future tables
+  RLS on public.categories, public.customers, public.order_items, public.orders, public.products and
+  staging.flat_sales: enabled=true forced=true policies=1
+  (public.schema_migrations and public.order_items_1nf are not business tables and carry no policy)

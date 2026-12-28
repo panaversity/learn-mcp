@@ -1,0 +1,86 @@
+src/auth/auth.ts(5,12): error TS2304: Cannot find name 'D1Database'.
+src/auth/auth.ts(11,41): error TS2304: Cannot find name 'D1Database'.
+src/auth/caller.ts(1,21): error TS2307: Cannot find module 'cloudflare:workers' or its corresponding type declarations.
+src/auth/client-allowlist.ts(12,57): error TS2552: Cannot find name 'RequestInfo'. Did you mean 'RequestInit'?
+src/durable-objects.ts(15,49): error TS2304: Cannot find name 'DurableObjectNamespace'.
+src/durable-objects.ts(15,93): error TS2304: Cannot find name 'D1Database'.
+src/durable-objects.ts(28,63): error TS2304: Cannot find name 'DurableObjectStub'.
+src/durable-objects.ts(151,99): error TS7006: Parameter 'i' implicitly has an 'any' type.
+src/events/consumer.ts(90,45): error TS2304: Cannot find name 'D1Database'.
+src/events/webhook.ts(100,65): error TS2304: Cannot find name 'BufferSource'.
+src/index.ts(47,16): error TS2304: Cannot find name 'KVNamespace'.
+src/index.ts(49,19): error TS2304: Cannot find name 'DurableObjectNamespace'.
+src/index.ts(128,59): error TS2304: Cannot find name 'ExecutionContext'.
+src/orders/order-import-membership.ts(14,54): error TS2304: Cannot find name 'D1Database'.
+src/orders/order-imports.ts(40,11): error TS2304: Cannot find name 'D1Database'.
+src/sales/sales.ts(658,5): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type 'ZodObject<{ customer_id: ZodOptional<ZodString>; product_id: ZodOptional<ZodString>; from: ZodOptional<ZodString>; to: ZodOptional<...>; limit: ZodDefault<...>; cursor: ZodOptional<...>; }, $strict>' is not assignable to type 'ZodRawShape | (StandardSchemaWithJSON<unknown, unknown> & ZodRawShape) | undefined'.
+      Type 'ZodObject<{ customer_id: ZodOptional<ZodString>; product_id: ZodOptional<ZodString>; from: ZodOptional<ZodString>; to: ZodOptional<...>; limit: ZodDefault<...>; cursor: ZodOptional<...>; }, $strict>' is not assignable to type 'StandardSchemaWithJSON<unknown, unknown> & ZodRawShape'.
+        Type 'ZodObject<{ customer_id: ZodOptional<ZodString>; product_id: ZodOptional<ZodString>; from: ZodOptional<ZodString>; to: ZodOptional<...>; limit: ZodDefault<...>; cursor: ZodOptional<...>; }, $strict>' is not assignable to type 'ZodRawShape'.
+          Index signature for type 'string' is missing in type 'ZodObject<{ customer_id: ZodOptional<ZodString>; product_id: ZodOptional<ZodString>; from: ZodOptional<ZodString>; to: ZodOptional<...>; limit: ZodDefault<...>; cursor: ZodOptional<...>; }, $strict>'.
+src/sales/sales.ts(683,5): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type 'ZodObject<{ group_by: ZodEnum<{ customer: "customer"; month: "month"; product: "product"; }>; from: ZodOptional<ZodString>; to: ZodOptional<ZodString>; limit: ZodDefault<...>; }, $strict>' is not assignable to type 'ZodRawShape | (StandardSchemaWithJSON<unknown, unknown> & ZodRawShape) | undefined'.
+      Type 'ZodObject<{ group_by: ZodEnum<{ customer: "customer"; month: "month"; product: "product"; }>; from: ZodOptional<ZodString>; to: ZodOptional<ZodString>; limit: ZodDefault<...>; }, $strict>' is not assignable to type 'StandardSchemaWithJSON<unknown, unknown> & ZodRawShape'.
+        Type 'ZodObject<{ group_by: ZodEnum<{ customer: "customer"; month: "month"; product: "product"; }>; from: ZodOptional<ZodString>; to: ZodOptional<ZodString>; limit: ZodDefault<...>; }, $strict>' is not assignable to type 'ZodRawShape'.
+          Index signature for type 'string' is missing in type 'ZodObject<{ group_by: ZodEnum<{ customer: "customer"; month: "month"; product: "product"; }>; from: ZodOptional<ZodString>; to: ZodOptional<ZodString>; limit: ZodDefault<...>; }, $strict>'.
+src/sales/sales.ts(700,5): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type 'ZodObject<{ customer_id: ZodString; items: ZodArray<ZodObject<{ product_id: ZodString; quantity: ZodNumber; }, $strict>>; }, $strict>' is not assignable to type 'ZodRawShape | (StandardSchemaWithJSON<unknown, unknown> & ZodRawShape) | undefined'.
+      Type 'ZodObject<{ customer_id: ZodString; items: ZodArray<ZodObject<{ product_id: ZodString; quantity: ZodNumber; }, $strict>>; }, $strict>' is not assignable to type 'StandardSchemaWithJSON<unknown, unknown> & ZodRawShape'.
+        Type 'ZodObject<{ customer_id: ZodString; items: ZodArray<ZodObject<{ product_id: ZodString; quantity: ZodNumber; }, $strict>>; }, $strict>' is not assignable to type 'ZodRawShape'.
+          Index signature for type 'string' is missing in type 'ZodObject<{ customer_id: ZodString; items: ZodArray<ZodObject<{ product_id: ZodString; quantity: ZodNumber; }, $strict>>; }, $strict>'.
+src/security/scopes.ts(70,24): error TS2556: A spread argument must either have a tuple type or be passed to a rest parameter.
+src/skills.ts(81,130): error TS2304: Cannot find name 'D1Database'.
+src/tenant/tenant.ts(29,44): error TS2304: Cannot find name 'D1Database'.
+src/tools/company.ts(54,40): error TS2304: Cannot find name 'D1Database'.
+src/tools/company.ts(77,37): error TS2304: Cannot find name 'D1Database'.
+src/tools/company.ts(84,65): error TS2304: Cannot find name 'D1Database'.
+src/tools/company.ts(84,81): error TS2304: Cannot find name 'KVNamespace'.
+src/tools/list-company-members.ts(37,46): error TS2304: Cannot find name 'D1Database'.
+src/tools/list-company-members.ts(55,30): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/tools/list-company-members.ts(66,67): error TS2304: Cannot find name 'D1Database'.
+src/user-state.ts(3,31): error TS2307: Cannot find module 'cloudflare:workers' or its corresponding type declarations.
+src/user-state.ts(20,20): error TS2304: Cannot find name 'DurableObjectState'.
+src/user-state.ts(25,30): error TS2339: Property 'ctx' does not exist on type 'UserState'.
+src/user-state.ts(36,17): error TS2339: Property 'ctx' does not exist on type 'UserState'.
+src/user-state.ts(37,32): error TS2339: Property 'ctx' does not exist on type 'UserState'.
+src/user-state.ts(44,18): error TS2339: Property 'ctx' does not exist on type 'UserState'.
+src/user-state.ts(51,16): error TS2339: Property 'ctx' does not exist on type 'UserState'.
+src/user-state.ts(52,18): error TS2339: Property 'ctx' does not exist on type 'UserState'.
+src/user-state.ts(53,18): error TS2339: Property 'ctx' does not exist on type 'UserState'.
+src/user-state.ts(59,17): error TS2339: Property 'ctx' does not exist on type 'UserState'.
+src/user-state.ts(60,32): error TS2339: Property 'ctx' does not exist on type 'UserState'.
+src/user-state.ts(67,18): error TS2339: Property 'ctx' does not exist on type 'UserState'.
+src/user-state.ts(74,30): error TS2339: Property 'ctx' does not exist on type 'UserState'.
+src/user-state.ts(78,18): error TS2339: Property 'ctx' does not exist on type 'UserState'.
+src/user-state.ts(79,18): error TS2339: Property 'ctx' does not exist on type 'UserState'.
+src/user-state.ts(86,16): error TS2339: Property 'ctx' does not exist on type 'UserState'.
+src/user-state.ts(96,24): error TS2339: Property 'ctx' does not exist on type 'UserState'.
+src/user-state.ts(100,17): error TS2339: Property 'ctx' does not exist on type 'UserState'.
+src/user-state.ts(101,32): error TS2339: Property 'ctx' does not exist on type 'UserState'.
+src/user-state.ts(102,37): error TS7006: Parameter 's' implicitly has an 'any' type.
+src/user-state.ts(103,18): error TS2339: Property 'ctx' does not exist on type 'UserState'.
+src/user-state.ts(109,17): error TS2339: Property 'ctx' does not exist on type 'UserState'.
+src/user-state.ts(110,32): error TS2339: Property 'ctx' does not exist on type 'UserState'.
+src/user-state.ts(111,33): error TS7006: Parameter 's' implicitly has an 'any' type.
+src/user-state.ts(112,18): error TS2339: Property 'ctx' does not exist on type 'UserState'.
+src/user-state.ts(118,24): error TS2339: Property 'ctx' does not exist on type 'UserState'.
+src/user-state.ts(122,16): error TS2339: Property 'ctx' does not exist on type 'UserState'.
+test/apply-migrations.ts(1,21): error TS2307: Cannot find module 'cloudflare:workers' or its corresponding type declarations.
+test/auth.test.ts(1,21): error TS2307: Cannot find module 'cloudflare:workers' or its corresponding type declarations.
+test/authorization.node.test.ts(17,116): error TS2304: Cannot find name 'D1Database'.
+test/authorization.node.test.ts(40,19): error TS2304: Cannot find name 'D1Database'.
+test/authorization.node.test.ts(88,21): error TS2304: Cannot find name 'D1Database'.
+test/cimd.test.ts(17,44): error TS2552: Cannot find name 'RequestInfo'. Did you mean 'RequestInit'?
+test/client-allowlist.node.test.ts(14,44): error TS2552: Cannot find name 'RequestInfo'. Did you mean 'RequestInit'?
+test/client-allowlist.node.test.ts(25,44): error TS2552: Cannot find name 'RequestInfo'. Did you mean 'RequestInit'?
+test/evidence-transcript.node.test.ts(17,40): error TS2741: Property 'userId' is missing in type '{ orgId: string; }' but required in type 'SalesCaller'.
+test/query-check.node.test.ts(30,43): error TS2741: Property 'userId' is missing in type '{ orgId: string; }' but required in type 'SalesCaller'.
+test/tenancy/tenancy.node.test.ts(111,102): error TS2304: Cannot find name 'D1Database'.
+test/tenancy/tenancy.node.test.ts(123,21): error TS2304: Cannot find name 'D1Database'.
+test/unauthorized-writes.node.test.ts(28,43): error TS2741: Property 'userId' is missing in type '{ orgId: string; }' but required in type 'SalesCaller'.
+test/unauthorized-writes.node.test.ts(46,43): error TS2741: Property 'userId' is missing in type '{ orgId: string; }' but required in type 'SalesCaller'.
+test/user-state.workers.test.ts(8,30): error TS2304: Cannot find name 'DurableObjectStub'.
+test/user-state.workers.test.ts(36,37): error TS7006: Parameter 'r' implicitly has an 'any' type.

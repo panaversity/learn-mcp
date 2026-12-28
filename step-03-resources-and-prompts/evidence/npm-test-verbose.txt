@@ -1,0 +1,38 @@
+
+ RUN  v4.1.12 C:/Users/pc/Desktop/learn-mcp/learn-mcp-fn/step-03-resources-and-prompts
+
+ ✓ test/notes.test.ts > Step 02 notes tools > list_notes returns empty list and then persistent notes without memory-only state 269ms
+ ✓ test/notes.test.ts > Step 02 notes tools > create_note trims title/tags, creates UUID, timestamps, structured output and KV record 66ms
+ ✓ test/notes.test.ts > Step 02 notes tools > get_note returns structured note for existing note and recoverable NOTE_NOT_FOUND for missing note 96ms
+ ✓ test/resources-prompts.test.ts > Step 03 resources: note://{id} > resources/list is empty before creation and lists a note resource afterwards 349ms
+ ✓ test/notes.test.ts > Step 02 notes tools > delete_note removes KV record, returns structured output and recoverable missing error 163ms
+ ✓ test/resources-prompts.test.ts > Step 03 resources: note://{id} > resources/list removes a note after successful delete 146ms
+ ✓ test/resources-prompts.test.ts > Step 03 resources: note://{id} > resource URI is exactly note://{note_id} 121ms
+ ✓ test/resources-prompts.test.ts > Step 03 resources: note://{id} > resources/read returns the note text as text/plain 99ms
+ ✓ test/resources-prompts.test.ts > Step 03 resources: note://{id} > resources/read returns note text, not title/tags wrapper 53ms
+ ✓ test/notes.test.ts > Step 02 notes tools > list_notes supports limit and cursor without duplicating persistent KV notes 155ms
+ ✓ test/resources-prompts.test.ts > Step 03 resources: note://{id} > unknown note id -> recoverable error, no crash, no KV change 70ms
+ ✓ test/notes.test.ts > Step 02 notes tools > rejects invalid create_note inputs without crashing Worker 221ms
+ ✓ test/notes.test.ts > Step 02 notes tools > rejects invalid note_id and list arguments recoverably 97ms
+ ✓ test/notes.test.ts > Step 02 notes tools > does not accept tenant identity in tool input 22ms
+ ✓ test/resources-prompts.test.ts > Step 03 resources: note://{id} > malformed resource URIs -> recoverable error, no crash, no KV change 268ms
+ ✓ test/resources-prompts.test.ts > Step 03 resources: note://{id} > resources are read-only: no KV mutation from list/read 92ms
+ ✓ test/resources-prompts.test.ts > Step 03 resource template: note://{id} > resources/templates/list returns the note://{id} template 17ms
+ ✓ test/resources-prompts.test.ts > Step 03 resource template: note://{id} > template lists notes (template list callback) and reads matching URIs 48ms
+ ✓ test/resources-prompts.test.ts > Step 03 prompt: summarize_notes > prompts/list includes summarize_notes with optional tag argument 21ms
+ ✓ test/resources-prompts.test.ts > Step 03 prompt: summarize_notes > prompts/get summarize_notes without tag -> instructions to use notes tools + resources; no side effects 50ms
+ ✓ test/resources-prompts.test.ts > Step 03 prompt: summarize_notes > prompts/get summarize_notes with optional tag -> filters to that tag; no side effects 42ms
+ ✓ test/resources-prompts.test.ts > Step 03 prompt: summarize_notes > prompts/get also works with no arguments field 17ms
+ ✓ test/resources-prompts.test.ts > Step 03 prompt: summarize_notes > invalid tag (empty) and unknown extra args are rejected safely; no side effects 31ms
+ ✓ test/resources-prompts.test.ts > Step 03 prompt: summarize_notes > prompt does not create/modify notes 14ms
+ ✓ test/resources-prompts.test.ts > Step 03 resource list-changed notifications > emits notifications/resources/list_changed (mcp.notify.resourcesChanged) after successful create_note only 96ms
+ ✓ test/resources-prompts.test.ts > Step 03 resource list-changed notifications > emits on successful delete_note only (not on missing note) 94ms
+ ✓ test/resources-prompts.test.ts > Step 03 resource list-changed notifications > does not emit on failed or invalid create_note 62ms
+ ✓ test/resources-prompts.test.ts > Step 03 resource list-changed notifications > no notification on read operations 60ms
+ ✓ test/resources-prompts.test.ts > Step 03 preserves Step 02 tools > all four Step 02 tools remain available 38ms
+
+ Test Files  2 passed (2)
+      Tests  29 passed (29)
+   Start at  13:15:31
+   Duration  7.80s (transform 3.67s, setup 0ms, import 7.38s, tests 2.89s, environment 1ms)
+

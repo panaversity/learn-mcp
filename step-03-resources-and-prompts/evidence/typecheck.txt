@@ -1,0 +1,31 @@
+
+> learn-mcp-step-03@0.0.0 typecheck
+> wrangler types && tsc
+
+
+ ⛅️ wrangler 4.169.0 (update available 4.169.1)
+───────────────────────────────────────────────
+Generating project types...
+
+interface __BaseEnv_Env {
+	NOTES: KVNamespace;
+}
+declare namespace Cloudflare {
+	interface GlobalProps {
+		mainModule: typeof import("./src/index");
+	}
+	interface Env extends __BaseEnv_Env {}
+}
+interface Env extends __BaseEnv_Env {}
+
+Generating runtime types...
+
+Runtime types generated.
+
+
+✨ Types written to worker-configuration.d.ts
+
+📖 Read about runtime types
+https://developers.cloudflare.com/workers/languages/typescript/#generate-types
+📣 Remember to rerun 'wrangler types' after you change your wrangler.jsonc file.
+

@@ -1,0 +1,11 @@
+initialize request WITHOUT modern MCP-Protocol-Version header (legacy-compatible lane):
+HTTP 200, content-type text/event-stream
+event: message
+data: {"result":{"protocolVersion":"2025-11-25","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"stockroom-inventory-step-02","version":"0.0.0"}},"jsonrpc":"2.0","id":"init-legacy-1"}
+
+Modern MCP 2026-07-28 initialization/discovery:
+POST server/discover, MCP-Protocol-Version: 2026-07-28, Mcp-Method: server/discover
+HTTP 200
+{"result":{"supportedVersions":["2026-07-28"],"capabilities":{"tools":{"listChanged":true}},"resultType":"complete","ttlMs":0,"cacheScope":"private","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"stockroom-inventory-step-02","version":"0.0.0"}}},"jsonrpc":"2.0","id":"discover-1"}
+
+Note: initialize WITH modern MCP-Protocol-Version: 2026-07-28 was rejected HTTP 400 -32020 legacy handshake sent with modern header. Official Step 02 uses modern MCP 2026-07-28 no initialize handshake; use server/discover. This evidence distinguishes actual legacy initialize from modern discovery.

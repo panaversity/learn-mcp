@@ -1,0 +1,13 @@
+
+> learn-mcp-step-03@0.0.0 test
+> vitest run
+
+
+ RUN  v4.1.12 C:/Users/pc/Desktop/learn-mcp/learn-mcp-fn/step-03-resources-and-prompts
+
+
+ Test Files  2 passed (2)
+      Tests  29 passed (29)
+   Start at  13:15:12
+   Duration  14.51s (transform 6.66s, setup 0ms, import 11.96s, tests 3.13s, environment 1ms)
+

@@ -1,0 +1,315 @@
+{
+  "version": 1,
+  "description": "Step 17 eval prompt set. 30 realistic prompts from a sales manager + staff at Stockroom (a B2B distributor). Each item: expected MCP tool + arguments (subset match; `expectedArguments` keys must match actual; extra actual args ignored) + expected widget (_meta.ui.resourceUri or null). Tools are NOT executed in choice-only eval (a); eval (b) runs read-only only.",
+  "matching": {
+    "tool": "exact tool name",
+    "arguments": "deep-partial: every key in expectedArguments must deep-equal the actual value at that key; additional actual keys are ignored; `null` expectedArguments = no args required",
+    "widget": "widget resourceUri linked to the tool via _meta.ui.resourceUri, or null"
+  },
+  "widgets": {
+    "ui://sales-chart": "get_sales_summary",
+    "ui://orders-table": "list_orders",
+    "ui://order-form": "create_order"
+  },
+  "prompts": [
+    {
+      "id": "sm-01-monthly-revenue",
+      "role": "sales_manager",
+      "prompt": "How did we do this month versus last month? Show revenue, order count and units per month for the last six months.",
+      "expectedTool": "get_sales_summary",
+      "expectedArguments": {
+        "group_by": "month"
+      },
+      "expectedWidget": "ui://sales-chart"
+    },
+    {
+      "id": "sm-02-top-products-quarter",
+      "role": "sales_manager",
+      "prompt": "What are our top 5 best-selling products this quarter by revenue?",
+      "expectedTool": "answer_business_question",
+      "expectedArguments": {
+        "question": "top_products",
+        "limit": 5
+      },
+      "expectedWidget": null
+    },
+    {
+      "id": "sm-03-best-customers",
+      "role": "sales_manager",
+      "prompt": "Which customers brought in the most revenue this year? Give me the top 10.",
+      "expectedTool": "answer_business_question",
+      "expectedArguments": {
+        "question": "best_customers",
+        "limit": 10
+      },
+      "expectedWidget": null
+    },
+    {
+      "id": "sm-04-revenue-by-category",
+      "role": "sales_manager",
+      "prompt": "Break down revenue by product category for Q3.",
+      "expectedTool": "answer_business_question",
+      "expectedArguments": {
+        "question": "revenue_by_category"
+      },
+      "expectedWidget": null
+    },
+    {
+      "id": "sm-05-revenue-by-city",
+      "role": "sales_manager",
+      "prompt": "Where are our biggest markets? Revenue by city, top 10.",
+      "expectedTool": "answer_business_question",
+      "expectedArguments": {
+        "question": "revenue_by_city",
+        "limit": 10
+      },
+      "expectedWidget": null
+    },
+    {
+      "id": "sm-06-average-order-value",
+      "role": "sales_manager",
+      "prompt": "What's our average order value this year versus last year?",
+      "expectedTool": "answer_business_question",
+      "expectedArguments": {
+        "question": "average_order_value"
+      },
+      "expectedWidget": null
+    },
+    {
+      "id": "sm-07-lapsed-customers",
+      "role": "sales_manager",
+      "prompt": "Which customers haven't ordered in 90 days? We want to win them back.",
+      "expectedTool": "answer_business_question",
+      "expectedArguments": {
+        "question": "lapsed_customers"
+      },
+      "expectedWidget": null
+    },
+    {
+      "id": "sm-08-repeat-customers",
+      "role": "sales_manager",
+      "prompt": "How many of our customers are repeat buyers, and which ones?",
+      "expectedTool": "answer_business_question",
+      "expectedArguments": {
+        "question": "repeat_customers"
+      },
+      "expectedWidget": null
+    },
+    {
+      "id": "sm-09-unsold-products",
+      "role": "sales_manager",
+      "prompt": "Which products in our catalog haven't sold at all this year?",
+      "expectedTool": "answer_business_question",
+      "expectedArguments": {
+        "question": "unsold_products"
+      },
+      "expectedWidget": null
+    },
+    {
+      "id": "sm-10-price-changes",
+      "role": "sales_manager",
+      "prompt": "Where are we charging a different price than current list price? Show price changes.",
+      "expectedTool": "answer_business_question",
+      "expectedArguments": {
+        "question": "price_changes"
+      },
+      "expectedWidget": null
+    },
+    {
+      "id": "sm-11-recent-orders",
+      "role": "sales_manager",
+      "prompt": "Show me the 20 most recent orders.",
+      "expectedTool": "list_orders",
+      "expectedArguments": {
+        "limit": 20
+      },
+      "expectedWidget": "ui://orders-table"
+    },
+    {
+      "id": "sm-12-orders-page",
+      "role": "sales_manager",
+      "prompt": "List orders from this week, 50 per page.",
+      "expectedTool": "list_orders",
+      "expectedArguments": {
+        "limit": 50
+      },
+      "expectedWidget": "ui://orders-table"
+    },
+    {
+      "id": "sm-13-set-sales-threshold",
+      "role": "sales_manager",
+      "prompt": "Set our monthly sales threshold to $50,000 so we get flagged when we cross it.",
+      "expectedTool": "update_company_settings",
+      "expectedArguments": {
+        "salesThreshold": 50000
+      },
+      "expectedWidget": null
+    },
+    {
+      "id": "sm-14-invite-member",
+      "role": "sales_manager",
+      "prompt": "Invite jane.doe@example.com to our company as an admin.",
+      "expectedTool": "invite_member",
+      "expectedArguments": {
+        "email": "jane.doe@example.com",
+        "role": "admin"
+      },
+      "expectedWidget": null
+    },
+    {
+      "id": "sm-15-list-members",
+      "role": "sales_manager",
+      "prompt": "Who has access to our company? List all members and their roles.",
+      "expectedTool": "list_company_members",
+      "expectedArguments": null,
+      "expectedWidget": null
+    },
+    {
+      "id": "st-01-add-to-draft",
+      "role": "staff",
+      "prompt": "Add 2 of product prod-123 to my draft order.",
+      "expectedTool": "add_to_draft",
+      "expectedArguments": {
+        "product_id": "prod-123",
+        "quantity": 2
+      },
+      "expectedWidget": null
+    },
+    {
+      "id": "st-02-view-draft",
+      "role": "staff",
+      "prompt": "What's in my draft order right now?",
+      "expectedTool": "view_draft",
+      "expectedArguments": null,
+      "expectedWidget": null
+    },
+    {
+      "id": "st-03-draft-with-customer",
+      "role": "staff",
+      "prompt": "Start a draft order for customer cust-42 with 1 unit of prod-9.",
+      "expectedTool": "add_to_draft",
+      "expectedArguments": {
+        "customer_id": "cust-42",
+        "product_id": "prod-9",
+        "quantity": 1
+      },
+      "expectedWidget": null
+    },
+    {
+      "id": "st-04-clear-draft",
+      "role": "staff",
+      "prompt": "Clear my draft order, I want to start over.",
+      "expectedTool": "clear_draft",
+      "expectedArguments": null,
+      "expectedWidget": null
+    },
+    {
+      "id": "st-05-submit-draft",
+      "role": "staff",
+      "prompt": "Submit my draft order.",
+      "expectedTool": "submit_draft",
+      "expectedArguments": null,
+      "expectedWidget": null
+    },
+    {
+      "id": "st-06-create-order",
+      "role": "staff",
+      "prompt": "Create an order for customer cust-42 with 3 units of prod-9.",
+      "expectedTool": "create_order",
+      "expectedArguments": {
+        "customer_id": "cust-42",
+        "items": [
+          {
+            "product_id": "prod-9",
+            "quantity": 3
+          }
+        ]
+      },
+      "expectedWidget": "ui://order-form"
+    },
+    {
+      "id": "st-07-list-orders-customer",
+      "role": "staff",
+      "prompt": "Show me all orders for customer cust-42.",
+      "expectedTool": "list_orders",
+      "expectedArguments": {
+        "customer_id": "cust-42"
+      },
+      "expectedWidget": "ui://orders-table"
+    },
+    {
+      "id": "st-08-orders-product",
+      "role": "staff",
+      "prompt": "Which orders contain product prod-9?",
+      "expectedTool": "list_orders",
+      "expectedArguments": {
+        "product_id": "prod-9"
+      },
+      "expectedWidget": "ui://orders-table"
+    },
+    {
+      "id": "st-09-monthly-summary-product",
+      "role": "staff",
+      "prompt": "Total sales by product for June 2026.",
+      "expectedTool": "get_sales_summary",
+      "expectedArguments": {
+        "group_by": "product"
+      },
+      "expectedWidget": "ui://sales-chart"
+    },
+    {
+      "id": "st-10-summary-customer",
+      "role": "staff",
+      "prompt": "Revenue by customer for this quarter.",
+      "expectedTool": "get_sales_summary",
+      "expectedArguments": {
+        "group_by": "customer"
+      },
+      "expectedWidget": "ui://sales-chart"
+    },
+    {
+      "id": "st-11-compare-designs",
+      "role": "staff",
+      "prompt": "Are customer names or cities inconsistent in our raw flat file versus the customers table?",
+      "expectedTool": "compare_designs",
+      "expectedArguments": {
+        "comparison": "customer_details"
+      },
+      "expectedWidget": null
+    },
+    {
+      "id": "st-12-schema-staging",
+      "role": "staff",
+      "prompt": "Show me the schema including the staging tables.",
+      "expectedTool": "describe_schema",
+      "expectedArguments": {
+        "includeStaging": true
+      },
+      "expectedWidget": null
+    },
+    {
+      "id": "st-13-policy-search",
+      "role": "staff",
+      "prompt": "What's our policy on minimum order quantities for wholesale?",
+      "expectedTool": "search_sales_policy",
+      "expectedArguments": null,
+      "expectedWidget": null
+    },
+    {
+      "id": "st-14-find-products",
+      "role": "staff",
+      "prompt": "Find a product for 'standing desk' in our catalog.",
+      "expectedTool": "find_products",
+      "expectedArguments": null,
+      "expectedWidget": null
+    },
+    {
+      "id": "st-15-recent-orders-week",
+      "role": "staff",
+      "prompt": "List orders placed in the last 7 days.",
+      "expectedTool": "list_orders",
+      "expectedArguments": null,
+      "expectedWidget": "ui://orders-table"
+    }
+  ]
+}

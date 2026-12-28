@@ -1,0 +1,5 @@
+POST tools/call create_note HTTP 200
+input={"title":"Evidence note","content":"Created by read-only verifier; local KV only","tags":["evidence"]}
+result.content[0].text=Created note 371767b8-aa3a-42be-9819-16ce2a3ace01: Evidence note
+structuredContent.note={"note_id":"371767b8-aa3a-42be-9819-16ce2a3ace01","title":"Evidence note","content":"Created by read-only verifier; local KV only","tags":["evidence"],"created_at":"2026-11-29T09:58:04.867Z","updated_at":"2026-11-29T09:58:04.867Z"}
+resultType=complete isError absent. Local KV only.

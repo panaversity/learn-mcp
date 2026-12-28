@@ -1,0 +1,30 @@
+{
+  "description": "Expected tool and screen choices for inventory requests. These are evaluation targets only; no model or client runs are claimed.",
+  "cases": [
+    { "id": "stock-01", "prompt": "How many units of each item do we have?", "expected_tool": "list_inventory", "expected_screen": "ui://inventory/stock" },
+    { "id": "stock-02", "prompt": "Show me the current stock list.", "expected_tool": "list_inventory", "expected_screen": "ui://inventory/stock" },
+    { "id": "stock-03", "prompt": "Find SKU STK-001.", "expected_tool": "list_inventory", "expected_screen": "ui://inventory/stock" },
+    { "id": "stock-04", "prompt": "Search inventory for cartons.", "expected_tool": "list_inventory", "expected_screen": "ui://inventory/stock" },
+    { "id": "stock-05", "prompt": "Which products have fewer than their reorder point?", "expected_tool": "list_inventory", "expected_screen": "ui://inventory/stock" },
+    { "id": "stock-06", "prompt": "Show only items that need reordering.", "expected_tool": "list_inventory", "expected_screen": "ui://inventory/stock" },
+    { "id": "stock-07", "prompt": "Look up product STK-001 and its on-hand count.", "expected_tool": "list_inventory", "expected_screen": "ui://inventory/stock" },
+    { "id": "stock-08", "prompt": "Do we have any low stock today?", "expected_tool": "list_inventory", "expected_screen": "ui://inventory/stock" },
+    { "id": "stock-09", "prompt": "Give me the catalog with reorder levels.", "expected_tool": "list_inventory", "expected_screen": "ui://inventory/stock" },
+    { "id": "stock-10", "prompt": "Find the stock record for Demo carton.", "expected_tool": "list_inventory", "expected_screen": "ui://inventory/stock" },
+    { "id": "kpi-01", "prompt": "Summarize our inventory health.", "expected_tool": "inventory_kpis", "expected_screen": "ui://inventory/kpis" },
+    { "id": "kpi-02", "prompt": "How many products and units are in stock?", "expected_tool": "inventory_kpis", "expected_screen": "ui://inventory/kpis" },
+    { "id": "kpi-03", "prompt": "Give me the inventory dashboard numbers.", "expected_tool": "inventory_kpis", "expected_screen": "ui://inventory/kpis" },
+    { "id": "kpi-04", "prompt": "How many items are below reorder point?", "expected_tool": "inventory_kpis", "expected_screen": "ui://inventory/kpis" },
+    { "id": "kpi-05", "prompt": "What is our total on-hand quantity?", "expected_tool": "inventory_kpis", "expected_screen": "ui://inventory/kpis" },
+    { "id": "supplier-01", "prompt": "List our active suppliers.", "expected_tool": "list_suppliers", "expected_screen": null },
+    { "id": "supplier-02", "prompt": "Who supplies our products?", "expected_tool": "list_suppliers", "expected_screen": null },
+    { "id": "supplier-03", "prompt": "Show supplier payment terms.", "expected_tool": "list_suppliers", "expected_screen": null },
+    { "id": "po-01", "prompt": "Show the latest purchase orders and their status.", "expected_tool": "list_purchase_orders", "expected_screen": "ui://inventory/purchase-order" },
+    { "id": "po-02", "prompt": "Which supplier is on our newest draft order?", "expected_tool": "list_purchase_orders", "expected_screen": "ui://inventory/purchase-order" },
+    { "id": "po-03", "prompt": "List purchase orders with their line items.", "expected_tool": "list_purchase_orders", "expected_screen": "ui://inventory/purchase-order" },
+    { "id": "po-04", "prompt": "Create a draft order for supplier 10000000-0000-4000-8000-000000000001 with two units of product 10000000-0000-4000-8000-000000000002 at 1.50 each.", "expected_tool": "create_purchase_order", "expected_screen": "ui://inventory/purchase-order" },
+    { "id": "po-05", "prompt": "Prepare a purchase order for these selected products and quantities.", "expected_tool": "create_purchase_order", "expected_screen": "ui://inventory/purchase-order" },
+    { "id": "stock-write-01", "prompt": "Record that we counted one extra unit of product 10000000-0000-4000-8000-000000000002 because of a recount.", "expected_tool": "adjust_stock", "expected_screen": "ui://inventory/reorder" },
+    { "id": "stock-write-02", "prompt": "Remove three damaged units from product 10000000-0000-4000-8000-000000000002 and record the reason.", "expected_tool": "adjust_stock", "expected_screen": "ui://inventory/reorder" }
+  ]
+}

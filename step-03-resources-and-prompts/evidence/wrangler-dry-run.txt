@@ -1,0 +1,9 @@
+
+ ⛅️ wrangler 4.169.0 (update available 4.169.1)
+───────────────────────────────────────────────
+Total Upload: 1252.80 KiB / gzip: 217.86 KiB
+Your Worker has access to the following bindings:
+Binding                                           Resource          
+env.NOTES (58dcb5ef66c4447baf17d4d3a9631c0d)      KV Namespace      
+
+--dry-run: exiting now.

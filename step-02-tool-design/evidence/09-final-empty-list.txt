@@ -1,0 +1,3 @@
+POST tools/call list_notes HTTP 200 after delete_note
+structuredContent={"notes":[],"count":0,"next_cursor":null,"list_complete":true}
+result.content[0].text=Found 0 note(s). resultType=complete. Final empty list on local KV only.

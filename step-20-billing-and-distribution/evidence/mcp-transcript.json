@@ -1,0 +1,189 @@
+{
+  "note": "GENUINE local run; real PostgreSQL 17 connector role; tenant org-demo; not a deployed/Claude/ChatGPT screenshot.",
+  "server": {
+    "name": "stockroom-inventory-step-06",
+    "version": "0.0.0",
+    "transport": "streamable-http /mcp (auth required in production)"
+  },
+  "tools/list": [
+    {
+      "name": "describe_schema",
+      "title": "Describe sales schema",
+      "description": "Read-only: tables, columns, primary/foreign keys, unique + check constraints, row counts for the caller's company. No org/user IDs; no SQL.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "answer_business_question",
+      "title": "Answer business question",
+      "description": "Read-only: one of 10 fixed, parameterized, org-scoped questions. No arbitrary SQL. No org/user IDs accepted.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "compare_designs",
+      "title": "Compare flat vs normalized",
+      "description": "Read-only: same question against staging.flat_sales vs normalized tables; shows anomalies. No org/user IDs; no SQL.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_orders",
+      "title": "List orders",
+      "description": "Read-only: list the caller's orders, newest first, with per-order line counts and totals. Filters: customer_id, product_id, from/to (ordered_at range). Cursor pagination: pass `cursor` from a previous `next_cursor`; `limit` 1-100 (default 20). No org/user IDs accepted; tenant comes only from the verified token.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_sales_summary",
+      "title": "Sales summary",
+      "description": "Read-only: aggregate sales totals for the caller's company. group_by = month | product | customer; optional from/to date range; returns totals + per-group revenue/orders/units (not individual orders) to fit context. No org/user IDs accepted.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create_order",
+      "title": "Create order",
+      "description": "Create one order for the caller's company in a single all-or-nothing transaction. Required: customer_id (existing customer) and items[] (product_id + positive integer quantity). The current product price is copied into unit_price. Unknown customer/product or invalid quantity -> clear recoverable error and NOTHING is written. No org/user IDs accepted; tenant comes only from the verified token.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    }
+  ],
+  "tools/call list_orders": {
+    "content": [
+      {
+        "type": "text",
+        "text": "5 order(s); more available (use next_cursor)."
+      }
+    ],
+    "structuredContent": {
+      "orders": [
+        {
+          "order_id": "ord_8801b046-a218-4433-b099-651bc09bb905",
+          "customer_id": "cust-1",
+          "ordered_at": "2026-12-10T13:55:42.639Z",
+          "line_count": 1,
+          "total_quantity": 1,
+          "order_total": 39.99
+        },
+        {
+          "order_id": "ord_94e62d1c-b981-47b7-9a9d-17299bd6384c",
+          "customer_id": "cust-1",
+          "ordered_at": "2026-12-10T13:55:40.285Z",
+          "line_count": 1,
+          "total_quantity": 1,
+          "order_total": 39.99
+        },
+        {
+          "order_id": "ordA-1796910924163-0044",
+          "customer_id": "cust-p",
+          "ordered_at": "2026-06-01T00:00:44.000Z",
+          "line_count": 1,
+          "total_quantity": 1,
+          "order_total": 1
+        },
+        {
+          "order_id": "ordA-1796910924163-0043",
+          "customer_id": "cust-p",
+          "ordered_at": "2026-06-01T00:00:43.000Z",
+          "line_count": 1,
+          "total_quantity": 1,
+          "order_total": 1
+        },
+        {
+          "order_id": "ordA-1796910924163-0042",
+          "customer_id": "cust-p",
+          "ordered_at": "2026-06-01T00:00:42.000Z",
+          "line_count": 1,
+          "total_quantity": 1,
+          "order_total": 1
+        }
+      ],
+      "next_cursor": "eyJ0IjoiMjAyNi0wNi0wMVQwMDowMDo0Mi4wMDBaIiwibyI6Im9yZEEtMTc5NjkxMDkyNDE2My0wMDQyIn0",
+      "limit": 5,
+      "scopedToOrg": "org-demo"
+    }
+  },
+  "tools/call get_sales_summary": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Summary by customer: 2 group(s)."
+      }
+    ],
+    "structuredContent": {
+      "group_by": "customer",
+      "totals": {
+        "orders": 48,
+        "units": 49,
+        "revenue": 254.47
+      },
+      "groups": [
+        {
+          "key": "cust-1",
+          "label": "Ada Lovelace",
+          "orders": 3,
+          "units": 4,
+          "revenue": 209.47
+        },
+        {
+          "key": "cust-p",
+          "label": "P",
+          "orders": 45,
+          "units": 45,
+          "revenue": 45
+        }
+      ],
+      "scopedToOrg": "org-demo"
+    }
+  },
+  "tools/call create_order": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Created order ord_9d9a0e04-86a7-4e09-8767-84bbfd8ece2d (1 line(s), total 39.99)."
+      }
+    ],
+    "structuredContent": {
+      "order_id": "ord_9d9a0e04-86a7-4e09-8767-84bbfd8ece2d",
+      "customer_id": "cust-1",
+      "ordered_at": "2026-12-10T13:55:59.421Z",
+      "org_id": "org-demo",
+      "line_count": 1,
+      "total_quantity": 1,
+      "order_total": 39.99,
+      "items": [
+        {
+          "line_no": 1,
+          "product_id": "prod-1",
+          "quantity": 1,
+          "unit_price": 39.99
+        }
+      ]
+    }
+  }
+}

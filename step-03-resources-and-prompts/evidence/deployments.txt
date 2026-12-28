@@ -1,0 +1,11 @@
+
+ ⛅️ wrangler 4.169.0 (update available 4.169.1)
+───────────────────────────────────────────────
+Created:     2026-12-01T07:38:52.111Z
+Author:      faqehanoor022@gmail.com
+Source:      Upload
+Message:     Automatic deployment on upload.
+Version(s):  (100%) 1e72601d-c06b-46af-ab11-739e69c760a6
+                 Created:  2026-12-01T07:38:52.111Z
+                     Tag:  -
+                 Message:  -

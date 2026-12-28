@@ -1,0 +1,4 @@
+POST tools/call delete_note HTTP 200
+input={"note_id":"371767b8-aa3a-42be-9819-16ce2a3ace01"}
+structuredContent={"deleted":true,"note_id":"371767b8-aa3a-42be-9819-16ce2a3ace01"}
+result.content[0].text=Deleted note 371767b8-aa3a-42be-9819-16ce2a3ace01. resultType=complete isError absent. Local KV only.

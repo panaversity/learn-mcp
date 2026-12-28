@@ -1,0 +1,6 @@
+POST tools/list HTTP 200
+name=list_notes title=List notes readOnlyHint=true destructiveHint=false idempotentHint=true openWorldHint=false
+name=get_note title=Get note readOnlyHint=true destructiveHint=false idempotentHint=true openWorldHint=false
+name=create_note title=Create note readOnlyHint=false destructiveHint=false idempotentHint=false openWorldHint=false
+name=delete_note title=Delete note readOnlyHint=false destructiveHint=true idempotentHint=true openWorldHint=false
+Exactly four tools. resultType=complete cacheScope=private serverInfo=stockroom-inventory-step-02@0.0.0.

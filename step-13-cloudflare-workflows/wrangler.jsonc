@@ -1,0 +1,40 @@
+{
+    "$schema":  "node_modules/wrangler/config-schema.json",
+    "name":  "learn-mcp-step-13",
+    "main":  "src/index.ts",
+    "compatibility_date":  "2026-12-03",
+    "d1_databases":  [
+                         {
+                             "binding":  "AUTH_DB",
+                             "database_name":  "learn-mcp-step-13-auth",
+                             "database_id":  "15aa2622-97b1-49e7-9108-45d528f871ae",
+                             "migrations_dir":  "migrations"
+                         }
+                     ],
+    // Cloudflare Hyperdrive in front of Neon. Query caching is OFF on the Hyperdrive config
+    // (a cache that does not see app.tenant_id could hand one company another's rows).
+    // The `id` is filled in after `wrangler hyperdrive create` (see NOTES.md); it is NOT a secret,
+    // but the Neon connection string is NOT stored here. Local `wrangler dev` uses
+    // CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE (git-ignored .dev.vars / env), which MUST include the password.
+    "hyperdrive":  [
+                       {
+                           "binding":  "HYPERDRIVE",
+                           "id":  "6c99998982604aa5951f8232fdf4f720"
+                       }
+                   ],
+    "ai": { "binding": "AI" },
+    // Step 13: per-user Durable Object; name = org:<orgId>:user:<userId>; no tool input for identity.
+    "durable_objects": { "bindings": [ { "name": "DURABLE_OBJECT", "class_name": "UserState" } ] },
+    "migrations": [ { "tag": "step-13-v1", "new_sqlite_classes": [ "UserState" ] } ],
+    // Avoid two copies of Zod in the workerd bundle (ZodLazy is not a constructor, code 10021);
+    // same fix as steps 4, 7, 10, 11 and 12.
+    "alias": { "zod/v4": "zod" },
+    // Step 13: durable jobs. Workflow + class defined in THIS Worker (src/workflows/generate-sales-report.ts).
+    "workflows": [ { "name": "learn-mcp-step-13-generate-sales-report", "binding": "REPORT_WORKFLOW", "class_name": "GenerateSalesReport" } ],
+    "kv_namespaces":  [ { "binding": "SETTINGS_KV", "id": "f9fc482f96d446818e3a40f6216df0e2" } ],
+    "observability":  {
+                          "enabled":  true
+                      }
+}
+
+

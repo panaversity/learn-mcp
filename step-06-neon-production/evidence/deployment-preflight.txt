@@ -1,0 +1,8 @@
+=== readiness/preflight (genuine; read-only) ===
+
+Cloudflare: 'wrangler whoami' -> logged in (OAuth), account 13afc103a67fcef092f496100a1fcbaa. NO CLOUDFLARE_API_TOKEN env.
+Cloudflare D1: only learn-mcp-step-05-auth exists; NO learn-mcp-step-06-auth. No Hyperdrive configs.
+Neon: 'neonctl auth whoami' -> NOT logged in; no NEON_API_KEY. Cannot create Neon branch/step-06/step-06-dev, roles, or read Neon connection string.
+No secrets in env; none committed; .dev.vars absent.
+'wrangler deploy --dry-run' -> OK (would upload; NOT published); bindings AUTH_DB + HYPERDRIVE; HYPERDRIVE id = REPLACE_WITH_YOUR_HYPERDRIVE_CONFIG_ID; AUTH_DB id = REPLACE_WITH_YOUR_D1_DATABASE_ID.
+'wrangler deploy' NOT run. NOTHING created. NOTHING deployed.
