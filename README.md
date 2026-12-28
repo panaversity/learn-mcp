@@ -1,35 +1,42 @@
-# Build and Sell MCP Apps: The CCDV-F Bootcamp Part I
+# mcp-worker
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.png">
-  <img src="assets/hero-light.png" alt="Build and Sell MCP Apps, the CCDV-F Bootcamp Part I: Claude and ChatGPT connect to your multi-tenant MCP server on Cloudflare Workers, backed by Neon with row-level security, pgvector, Durable Objects, Queues and Workflows" width="100%">
-</picture>
+Minimal remote MCP server on Cloudflare Workers. Streamable HTTP at `/mcp`, no auth.
 
-Welcome, readers of [The AI Agent Factory](https://agentfactory.panaversity.org/)! If you have finished your study for [PCAO-F](https://agentfactory.panaversity.org/appendices/exams/associate-foundations/overview/) (Panaversity Certified Associate: Foundations), congratulations: you already know how to work with AI agents and manage the work they do. Now it's time to build. This bootcamp is your hands-on preparation for **CCDV-F** (Claude Certified Developer: Foundations), Anthropic's developer exam, and for **PCDV-F** (Panaversity Certified Developer: Foundations), the Panaversity exam that mirrors it. Just as important, it teaches you to monetize these skills in the international market: building MCP apps for paying clients as a **Forward Deployed Engineer (FDE)** or for your own startup.
+- Stateless `createMcpHandler` from `agents/mcp/server` (not `McpAgent`)
+- MCP SDK v2: `@modelcontextprotocol/server@2.4.0`, the exact peer dependency of `agents@0.34.1`
+- The handler is created once at module level (`src/index.ts`). `createServer()` (`src/server.ts`) builds a new `McpServer` and registers tools on every request. Keep request data out of module scope.
 
+<<<<<<< HEAD
 > [!NOTE]
 > **🏆 Pakistan's First FDE Hackathon: Build and Sell MCP Apps.** Complete this bootcamp in your fork and submit it by **Sunday 17 January 2027, 11:59 PM (PKT)** for a chance to work with Zia Khan and his team on Business MCP Apps for the international market. Open to everyone in Pakistan, free to enter. **[Read the hackathon announcement](docs/fde-hackathon.md)**, and see who has finished so far in the **[Official All Pakistan FDE and AI-Native Startup Founders Ranking](RANKING.md)**.
+=======
+## Run locally
+>>>>>>> 1f0db4b38401ab53e9093bef63006f5b91f077ea
 
-> [!TIP]
-> **💰 On a budget?** Start with our student guide **[Affordable Agentic AI Development](docs/affordable-agentic-ai.md)**: which AI tools are free, what is worth paying for, and how to compare costs before you buy. Then read **[The Quratulain Zero-Cost AI Workflow](docs/quratulain-zero-cost-ai-workflow.md)**, how the first learner to complete this bootcamp did it for $0 of new spending. See also [What it costs](#what-it-costs) for this bootcamp.
+    npm install
+    npm run dev          # http://127.0.0.1:8787/mcp
 
+<<<<<<< HEAD
 > **🎓 Taking this bootcamp in a class?** Two pages, two jobs. At the start of the semester, set up with the **[Student Guide](docs/student-guide.md#start-here-at-the-start-of-the-semester)**: what you need, Step 00 and the two bootcamp skills, how classes work, the free route, grading and the rules. Every week after that, work from **[Your class, week by week](docs/classes/README.md)** and the class's workspace: the reading before class, a 3-hour plan, today's prompts copied from the steps, and the home work. The [semester edition](docs/semester-edition.md) has the timetable of the 15 classes. In a class you submit after each milestone; on your own or in the hackathon, you submit once at the end.
 
 MCP turns two! Anthropic released the Model Context Protocol in November 2024. What started as a way to connect AI apps to tools and data is now becoming the standard for how agents communicate and orchestrate work. MCP also standardizes interactive apps that render inside the chat, through the MCP Apps extension.
+=======
+Test with MCP Inspector (`npx @modelcontextprotocol/inspector`, transport: Streamable HTTP) or curl:
+>>>>>>> 1f0db4b38401ab53e9093bef63006f5b91f077ea
 
-MCP's second year was about agents. The [2026-07-28 spec](https://modelcontextprotocol.io/specification/2026-07-28/changelog) made the protocol stateless, with no sessions, so a server runs behind any load balancer, and new features now arrive as optional extensions that clients adopt one at a time. On MCP's second birthday (November 24, 2026), Anthropic made Tasks and Elicitation generally available in Claude, put Skills over MCP into public beta, and announced file uploads. The maintainers' own [two-year look back](https://blog.modelcontextprotocol.io/posts/mcp-turns-two/) counts more than 2,500 contributors and over 5 billion SDK downloads, most of them in the past year, and since December 2025 MCP has been governed by the vendor-neutral Agentic AI Foundation under the Linux Foundation. The next spec release is planned for March 2027. In this bootcamp we learn to build **remote MCP servers** that use these capabilities, one small, incremental step at a time.
+    curl -s -X POST http://127.0.0.1:8787/mcp \
+      -H 'Content-Type: application/json' \
+      -H 'Accept: application/json, text/event-stream' \
+      -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/diagram-mcp-timeline-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/diagram-mcp-timeline-light.png">
-  <img src="assets/diagram-mcp-timeline-light.png" alt="Two years of MCP: spec releases from 2024-11-05 to 2026-07-28, project milestones, and the official extensions MCP Apps, Enterprise-Managed Authorization, Skills over MCP beta and Events beta. This bootcamp targets spec 2026-07-28." width="100%">
-</picture>
+## Deploy
 
-Our north star is **Generative UI + MCP**: AI-native apps built around intent rather than navigation. The model decides what interface to show at runtime, and MCP supplies the tools, data and context behind it. MCP Apps is the open standard that carries that UI into the chat, in both Claude and ChatGPT. ([Generative UI + MCP: The New Stack for AI-Native Applications](https://odsc.medium.com/generative-ui-mcp-the-new-stack-for-ai-native-applications-b62af183f2aa), ODSC, 2026)
+    npx wrangler login
+    npm run deploy
 
-This bootcamp is the hands-on companion to the book [The AI Agent Factory, Second Edition](https://agentfactory.panaversity.org/). **You learn by building.** The book teaches the concepts, and this bootcamp is where you practise them: every step ends with something you build, deploy and test yourself in Claude and ChatGPT. Each step's README starts with a **Learn first** section that links the book lessons to study before you build that step. Those lessons all come from **chapters 12 to 20** of the book. Steps 5 to 8 follow chapter 19 (Postgres, row-level security and pgvector on Neon) closely. Where those chapters don't cover a technology yet (Durable Objects, Queues, Workflows and the Events extension), the step says so and links the official docs instead. The book's [Practise in a bootcamp](https://agentfactory.panaversity.org/how-to-use-this-book/#practise-in-a-bootcamp) section explains why a bootcamp is worth your time and where this one fits beside the book.
+Your endpoint is `https://mcp-worker.<your-subdomain>.workers.dev/mcp`.
 
+<<<<<<< HEAD
 ## Career Guide 2027: where this bootcamp can take you
 
 <a href="https://agentfactory.panaversity.org/career-guide/"><img src="assets/career-guide-2027.jpg" alt="Cover of the Career Guide 2027, Powerful Combinations for the AI Era: AI plus your field plus experience. An experienced professional, a young person with a laptop, and a parent with a child stand on a road that leads to a city at sunrise" width="720"></a>
@@ -494,3 +501,12 @@ Most AI courses teach you to build agents. *The AI Agent Factory* teaches you to
 ## License
 
 MIT. See [LICENSE](LICENSE).
+=======
+## Notes
+
+- Only `/mcp` is served; other paths return 404.
+- Default Host/Origin checks allow localhost and `workers.dev`. For a custom domain or browser clients on other origins, set `allowedHostnames` / `allowedOriginHostnames` in the `createMcpHandler` options.
+- There is no auth. Anyone with the URL can call the tools. Add auth before exposing anything sensitive.
+- To add a tool, create `src/tools/<name>.ts` exporting a `register...(server)` function and call it from `createServer()`.
+- Upgrading: when you bump `agents`, re-check `npm view agents peerDependencies` and pin `@modelcontextprotocol/server` to match.
+>>>>>>> 1f0db4b38401ab53e9093bef63006f5b91f077ea
