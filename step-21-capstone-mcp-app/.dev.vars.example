@@ -1,0 +1,34 @@
+# Development values. For another environment create .dev.vars.staging or
+# .dev.vars.production (gitignored) with that environment's values; the config
+# reads only that mode's file, never this one.
+#
+# Step 21 is a fresh product (Stockroom Inventory) with its own D1 sign-in
+# database, Neon project, Hyperdrive config and settings KV namespace.
+BETTER_AUTH_URL=https://learn-mcp-step-21.<YOUR-SUBDOMAIN>.workers.dev/mcp
+BETTER_AUTH_SECRET=replace-with-a-random-secret-of-at-least-32-characters
+
+# HMAC key that seals confirmation requestState (at least 32 characters).
+CONFIRMATION_SECRET=replace-with-a-random-secret-of-at-least-32-characters
+
+# D1 auth database for this step.
+D1_AUTH_DB_ID=replace-with-step-21-d1-id
+
+# Stockroom Inventory's Neon project. Owner role used by migration scripts only.
+DATABASE_URL=postgresql://OWNER_USER:OWNER_PASSWORD@INVENTORY_HOST.neon.tech/neondb?sslmode=require
+CONNECTOR_DB_PASSWORD=replace-with-a-strong-connector-password
+
+# Workers KV namespace for private, tenant-scoped company settings cache.
+SETTINGS_KV_ID=replace-with-step-21-settings-kv-id
+
+# Shared Hyperdrive (query caching off) pointing at the inventory Neon project.
+HYPERDRIVE_ID=replace-with-step-21-hyperdrive-id
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://stockroom_connector:CONNECTOR_PASSWORD@INVENTORY_HOST.neon.tech/neondb?sslmode=require
+
+# Workers AI token for local embedding scripts (used by search by meaning).
+WORKERS_AI_API_TOKEN=replace-with-a-workers-ai-api-token
+
+# Stripe test-mode billing. Use only test keys and test price IDs.
+STRIPE_SECRET_KEY=sk_test_replace-with-a-test-secret
+STRIPE_WEBHOOK_SECRET=whsec_replace-with-a-test-webhook-secret
+STRIPE_PRICE_PRO=price_replace-with-pro-test-price
+STRIPE_PRICE_TEAM=price_replace-with-team-test-price

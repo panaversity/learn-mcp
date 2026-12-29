@@ -1,0 +1,116 @@
+[
+  {
+    "id": "supplier-damaged-goods",
+    "company": "stockroom-demo-a",
+    "query": "What did we agree on for damaged goods with Acme Parts?",
+    "expected": { "shouldAbstain": false, "source": "supplier_terms", "citationContains": "Acme Parts Co" }
+  },
+  {
+    "id": "supplier-return-window",
+    "company": "stockroom-demo-b",
+    "query": "How long do we have to return items to North Supply?",
+    "expected": { "shouldAbstain": false, "source": "supplier_terms", "citationContains": "North Supply" }
+  },
+  {
+    "id": "product-match-cable",
+    "company": "stockroom-demo-a",
+    "query": "Do we stock a cable for charging USB-C devices?",
+    "expected": { "shouldAbstain": false, "source": "product_description", "citationContains": "USB-C Cable 1m" }
+  },
+  {
+    "id": "product-match-gloves",
+    "company": "stockroom-demo-b",
+    "query": "What gloves do we have for warehouse safety?",
+    "expected": { "shouldAbstain": false, "source": "product_description", "citationContains": "Work Gloves Medium" }
+  },
+  {
+    "id": "abstain-unrelated",
+    "company": "stockroom-demo-a",
+    "query": "What is the company's vacation policy?",
+    "expected": { "shouldAbstain": true }
+  },
+  {
+    "id": "acme-payment",
+    "company": "stockroom-demo-a",
+    "query": "Acme payment terms Net 30",
+    "expected": { "shouldAbstain": false, "source": "supplier_terms", "citationContains": "Acme Parts Co", "lineStart": 1 }
+  },
+  {
+    "id": "acme-defective",
+    "company": "stockroom-demo-a",
+    "query": "Acme defective goods replaced free",
+    "expected": { "shouldAbstain": false, "source": "supplier_terms", "citationContains": "Acme Parts Co", "lineStart": 2 }
+  },
+  {
+    "id": "acme-catalog-cable",
+    "company": "stockroom-demo-a",
+    "query": "Acme catalog USB-C Cable 1m",
+    "expected": { "shouldAbstain": false, "source": "supplier_terms", "citationContains": "Acme Parts Co", "lineStart": 1 }
+  },
+  {
+    "id": "north-return-window",
+    "company": "stockroom-demo-b",
+    "query": "North return items within 30",
+    "expected": { "shouldAbstain": false, "source": "supplier_terms", "citationContains": "North Supply", "lineStart": 1 }
+  },
+  {
+    "id": "north-credit",
+    "company": "stockroom-demo-b",
+    "query": "North credit within 14 days",
+    "expected": { "shouldAbstain": false, "source": "supplier_terms", "citationContains": "North Supply", "lineStart": 3 }
+  },
+  {
+    "id": "product-wall-charger",
+    "company": "stockroom-demo-a",
+    "query": "Do we stock a wall charger for laptops and phones?",
+    "expected": { "shouldAbstain": false, "source": "product_description", "citationContains": "65W USB-C Charger" }
+  },
+  {
+    "id": "product-tape",
+    "company": "stockroom-demo-b",
+    "query": "What product is Packing Tape Clear?",
+    "expected": { "shouldAbstain": false, "source": "product_description", "citationContains": "Packing Tape Clear" }
+  },
+  {
+    "id": "abstain-payroll",
+    "company": "stockroom-demo-a",
+    "query": "When are payroll taxes filed for the company?",
+    "expected": { "shouldAbstain": true }
+  },
+  {
+    "id": "abstain-db-backup",
+    "company": "stockroom-demo-b",
+    "query": "What is the database backup schedule?",
+    "expected": { "shouldAbstain": true }
+  },
+  {
+    "id": "trap-north-return",
+    "company": "stockroom-demo-a",
+    "query": "How many days do we have to return items to North Supply?",
+    "expected": { "shouldAbstain": true }
+  },
+  {
+    "id": "trap-north-payment",
+    "company": "stockroom-demo-a",
+    "query": "What is the Net 14 payment window with North Supply?",
+    "expected": { "shouldAbstain": true }
+  },
+  {
+    "id": "trap-north-catalog",
+    "company": "stockroom-demo-a",
+    "query": "Which catalog lists the Work Gloves Medium?",
+    "expected": { "shouldAbstain": true }
+  },
+  {
+    "id": "trap-north-packaging",
+    "company": "stockroom-demo-a",
+    "query": "What does the North return policy say about original packaging?",
+    "expected": { "shouldAbstain": true }
+  },
+  {
+    "id": "abstain-travel",
+    "company": "stockroom-demo-a",
+    "query": "What is the travel itinerary policy?",
+    "expected": { "shouldAbstain": true }
+  }
+]
