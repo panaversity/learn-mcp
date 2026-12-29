@@ -11,12 +11,10 @@ export default {
     },
     entrypoint,
     env: {
-      // KV for notes (per-company, org-prefixed keys)
       NOTES: { type: "kv", id: "5efe4732e84145d28330406608c46664" },
-      // D1 for auth data only (users, sessions, OAuth clients)
       AUTH_DB: { type: "d1", id: "a328acaa-279b-41f0-aeb6-8e5545aad8d5", name: "learn-mcp-step-05-auth" },
-      // Neon connection string (set via cf workers secrets update)
-      NEON_DB_URL: { type: "secret" },
+      OAUTH_KV: { type: "kv", id: "5efe4732e84145d28330406608c46664" }, // Reusing NOTES KV for OAuth state (in production, use separate KV)
+      OAUTH_CLIENT_SECRET: { type: "secret" },
     },
   }
 } satisfies CloudflareConfig;

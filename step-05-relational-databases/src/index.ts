@@ -1,9 +1,30 @@
+// Notes + Resources + Prompts MCP server for step 04-auth
+// Uses Cloudflare's createMcpHandler with MCP SDK v2
+// Features: notes tools (list_notes, get_note, create_note, delete_note)
+// Adds: notes as resources (note://{id}) and summarize_notes prompt
+// Notes stored in Workers KV (NOTES binding), not in Worker memory
+// Server is stateless - factory builds fresh McpServer per request
+// Sends listChanged notifications when notes list changes
+// MCP auth: Cloudflare workers-oauth-provider with D1 for user/session storage
+// Multi-tenancy: every user belongs to a company (tenant) with a role
+// D1: Cloudflare D1 for user/session storage
+
 import { McpServer } from "@modelcontextprotocol/server";
 import { OAuthProvider, getOAuthApi } from "@cloudflare/workers-oauth-provider";
 import { createMcpHandler, fromJsonSchema } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { createAuthServer } from "./auth";
+import { getPool, withTenant } from "./db";
 
+// OAuth identity helper
+function getIdentityFromCtx(extra: any, env: any) {
+  const props = extra?.authInfo?.extra?.props || {};
+  return {
+    userId: props.userId || props.sub || env.USER_ID || "unknown",
+    orgId: props.organizationId || env.ORG_ID || "personal",
+  };
+}
+
+// Business questions for answer_business_question tool
 const BUSINESS_QUESTIONS = [
   "monthly_revenue",
   "top_products",
@@ -17,49 +38,7 @@ const BUSINESS_QUESTIONS = [
   "monthly_customers",
 ] as const;
 
-type EnvWithAuth = {
-  AUTH_DB: unknown;
-  NOTES?: unknown;
-  NEON_DB_URL?: string;
-  ORG_ID?: string;
-};
-
-function validateOAuthToken(authHeader: string): { valid: boolean; userId?: string; organizationId?: string; role?: string } | null {
-  if (!authHeader || !authHeader.startsWith('Bearer ')) return null
-
-  const token = authHeader.substring(7)
-  // Simple token validation - in production use proper JWT validation
-  if (!token || token.length <= 10) return null
-
-  // Return validated user info
-  return {
-    valid: true,
-    userId: 'validated',
-    organizationId: 'personal',
-    role: 'member'
-  }
-}
-
-function getOrgId(extra: any, env: EnvWithAuth): string {
-  return extra?.authInfo?.props?.organizationId || env.ORG_ID || "personal";
-}
-
-function jsonText(value: unknown): string {
-  return typeof value === "string" ? value : JSON.stringify(value, null, 2);
-}
-
-async function getPool(env: EnvWithAuth) {
-  if (!env.NEON_DB_URL) {
-    throw new Error("NEON_DB_URL is not set. Run: cf workers secrets update NEON_DB_URL");
-  }
-  const { Pool } = require("@neondatabase/serverless");
-  const pool = new Pool({ connectionString: env.NEON_DB_URL });
-  pool.on("error", (err: Error) => {
-    console.error("Unhandled pg client error (logged, not crashing):", err);
-  });
-  return pool;
-}
-
+// SQL for answer_business_question tool (parameterized with org_id)
 const QUESTION_SQL: Record<string, string> = {
   monthly_revenue: `
     SELECT DATE_TRUNC('month', o.order_date) AS month,
@@ -124,6 +103,7 @@ const QUESTION_SQL: Record<string, string> = {
     FROM orders WHERE org_id = $1 GROUP BY 1 ORDER BY 1`,
 };
 
+// SQL for compare_designs tool (flat vs normalized)
 const COMPARE_SQL: Record<string, { flat: string; normalized: string }> = {
   monthly_revenue: {
     flat: `SELECT DATE_TRUNC('month', order_date) AS month,
@@ -150,12 +130,44 @@ const COMPARE_SQL: Record<string, { flat: string; normalized: string }> = {
   },
 };
 
+// Helper for formatted tool output
+function jsonText(value: unknown): string {
+  return typeof value === "string" ? value : JSON.stringify(value, null, 2);
+}
+
+// Ensure default test user exists in D1 database
+async function ensureUserExists(env: any) {
+  if (!env.AUTH_DB) return;
+  try {
+    const existing = await env.AUTH_DB.prepare("SELECT id FROM users WHERE id = ?").bind("test-user").first();
+    if (!existing) {
+      await env.AUTH_DB.prepare(
+        "INSERT INTO users (id, email, name, role, organization_id, password_hash) VALUES (?, ?, ?, ?, ?, ?)"
+      ).bind("test-user", "test@example.com", "Test User", "member", "org_001", "demo123").run();
+    }
+  } catch (err) {
+    console.warn("Error ensuring user exists:", err);
+  }
+}
+
+// Type for AUTH_DB environment binding
+interface AuthEnv {
+  AUTH_DB: any;
+  OAUTH_KV: any;
+  OAUTH_SECRET: string;
+  NEON_DB_URL?: string;
+  ORG_ID?: string;
+  USER_ID?: string;
+  USER_ROLE?: string;
+}
+
 function createServer(env: any) {
   const server = new McpServer({
-    name: "learn-mcp-step-05",
-    version: "2026-07-28",
-  });
+    name: 'learn-mcp-step-05',
+    version: '2026-07-28',
+  })
 
+  // Tool 1: describe_schema
   server.registerTool(
     "describe_schema",
     {
@@ -168,17 +180,17 @@ function createServer(env: any) {
       annotations: { readOnlyHint: true },
     },
     async (_args: any, extra: any) => {
-      const orgId = getOrgId(extra, env as EnvWithAuth);
-      const pool = await getPool(env as EnvWithAuth);
-      try {
-        const cols = await pool.query(
+      const { orgId } = getIdentityFromCtx(extra, env);
+      const pool = getPool(env);
+      return withTenant(pool, orgId, async (client) => {
+        const cols = await client.query(
           `SELECT table_name, column_name, data_type
            FROM information_schema.columns
            WHERE table_schema = 'public'
              AND table_name IN ('customers','categories','products','orders','order_items')
            ORDER BY table_name, ordinal_position`
         );
-        const fks = await pool.query(
+        const fks = await client.query(
           `SELECT tc.table_name AS from_table, kcu.column_name AS from_column,
                   ccu.table_name AS to_table, ccu.column_name AS to_column
            FROM information_schema.table_constraints tc
@@ -204,17 +216,16 @@ function createServer(env: any) {
           content: [{ type: "text" as const, text: `Schema for org ${orgId}:\n\nTables:\n${lines}\n\nForeign keys:\n${fkLines}` }],
           structuredContent: { tables, foreignKeys },
         };
-      } finally {
-        await pool.end();
-      }
+      }).finally(() => pool.end());
     }
   );
 
+  // Tool 2: answer_business_question
   server.registerTool(
     "answer_business_question",
     {
       title: "Answer business question",
-      description: "Answer one fixed, parameterized sales question for the signed-in company. Questions: monthly_revenue, top_products, best_customers, revenue_by_category, orders_by_month, average_order_value, city_sales, repeat_customers, product_revenue, monthly_customers.",
+      description: "Answer one fixed, parameterized sales question for the signed-in company. Use this to get sales metrics like revenue, top products, or customer behavior.",
       inputSchema: fromJsonSchema({
         type: 'object',
         properties: {
@@ -225,30 +236,29 @@ function createServer(env: any) {
       annotations: { readOnlyHint: true },
     },
     async (args: any, extra: any) => {
-      const orgId = getOrgId(extra, env as EnvWithAuth);
+      const { orgId } = getIdentityFromCtx(extra, env);
       const question = String(args.question);
       const sql = QUESTION_SQL[question];
       if (!sql) {
         return { content: [{ type: "text" as const, text: `Unknown business question: ${question}` }], isError: true };
       }
-      const pool = await getPool(env as EnvWithAuth);
-      try {
-        const result = await pool.query(sql, [orgId]);
+      const pool = getPool(env);
+      return withTenant(pool, orgId, async (client) => {
+        const result = await client.query(sql, [orgId]);
         return {
           content: [{ type: "text" as const, text: `Result for "${question}" (org ${orgId}):\n${jsonText(result.rows)}` }],
           structuredContent: { question, orgId, rows: result.rows, rowCount: result.rowCount ?? result.rows.length },
         };
-      } finally {
-        await pool.end();
-      }
+      }).finally(() => pool.end());
     }
   );
 
+  // Tool 3: compare_designs
   server.registerTool(
     "compare_designs",
     {
       title: "Compare designs",
-      description: "Compare a fixed question on staging.flat_sales versus the normalized tables, and report flat-spreadsheet anomalies (especially customers with more than one city). Supported questions: monthly_revenue, top_products, best_customers.",
+      description: "Compare a fixed question on staging.flat_sales versus the normalized tables to see how normalization fixed spreadsheet anomalies like customers with more than one city. Supported questions: monthly_revenue, top_products, best_customers.",
       inputSchema: fromJsonSchema({
         type: 'object',
         properties: {
@@ -259,14 +269,14 @@ function createServer(env: any) {
       annotations: { readOnlyHint: true },
     },
     async (args: any, extra: any) => {
-      const orgId = getOrgId(extra, env as EnvWithAuth);
+      const { orgId } = getIdentityFromCtx(extra, env);
       const question = String(args.question);
       const pair = COMPARE_SQL[question];
-      const pool = await getPool(env as EnvWithAuth);
-      try {
-        const flat = await pool.query(pair.flat, [orgId]);
-        const normalized = await pool.query(pair.normalized, [orgId]);
-        const anomalyRows = await pool.query(
+      const pool = getPool(env);
+      return withTenant(pool, orgId, async (client) => {
+        const flat = await client.query(pair.flat, [orgId]);
+        const normalized = await client.query(pair.normalized, [orgId]);
+        const anomalyRows = await client.query(
           `SELECT customer_name, COUNT(DISTINCT customer_city) AS cities,
                   STRING_AGG(DISTINCT customer_city, ', ') AS city_list
            FROM staging.flat_sales WHERE org_id = $1
@@ -281,12 +291,11 @@ function createServer(env: any) {
           content: [{ type: "text" as const, text }],
           structuredContent: { question, orgId, flatResult: flat.rows, normalizedResult: normalized.rows, anomalies },
         };
-      } finally {
-        await pool.end();
-      }
+      }).finally(() => pool.end());
     }
   );
 
+  // Prompt: explain_schema
   server.registerPrompt(
     "explain_schema",
     {
@@ -305,11 +314,10 @@ function createServer(env: any) {
     })
   );
 
-  return server;
+  return server
 }
 
-const ISSUER = "https://learn-mcp-step-05.sas4211.workers.dev";
-
+// Export the fetch handler
 export default {
   async fetch(request: Request, env: any, ctx: any) {
     const mcpHandler = createMcpHandler(() => createServer(env));
@@ -317,6 +325,10 @@ export default {
       authorizeEndpoint: "/authorize",
       tokenEndpoint: "/oauth/token",
       clientRegistrationEndpoint: "/oauth/register",
+      // Accept URL-formatted client_ids (ChatGPT CIMD); fetched as metadata documents.
+      // Requires the 'global_fetch_strictly_public' compatibility flag (set in cloudflare.config.ts).
+      clientIdMetadataDocumentEnabled: true,
+      clientIdMetadataDocumentFallback: true,
       resourceMetadata: {
         resource: "https://learn-mcp-step-05.sas4211.workers.dev/mcp",
         authorization_servers: ["https://learn-mcp-step-05.sas4211.workers.dev"],
@@ -342,6 +354,7 @@ export default {
           const pathname = url.pathname;
           const ORIGIN = url.origin;
 
+          // Serve OAuth 2.1 Authorization Server Metadata (RFC 8414)
           if (pathname === "/.well-known/oauth-authorization-server") {
             return new Response(JSON.stringify({
               issuer: ORIGIN,
@@ -356,6 +369,7 @@ export default {
             }), { headers: { "Content-Type": "application/json" } });
           }
 
+          // Serve OAuth 2.1 Protected Resource Metadata (RFC 9728)
           if (pathname === "/.well-known/oauth-protected-resource" ||
               pathname === "/.well-known/oauth-protected-resource/mcp") {
             return new Response(JSON.stringify({
@@ -366,6 +380,7 @@ export default {
             }), { headers: { "Content-Type": "application/json" } });
           }
 
+          // Handle /authorize - auto-approve for demo
           if (pathname === "/authorize") {
             if (req.method === "GET") {
               try {
@@ -373,6 +388,8 @@ export default {
                   authorizeEndpoint: "/authorize",
                   tokenEndpoint: "/oauth/token",
                   clientRegistrationEndpoint: "/oauth/register",
+                  clientIdMetadataDocumentEnabled: true,
+                  clientIdMetadataDocumentFallback: true,
                   apiRoute: "/mcp",
                   apiHandler: { fetch: async () => new Response() },
                   resourceMetadata: {
@@ -384,6 +401,7 @@ export default {
                   defaultHandler: { fetch: async () => new Response() },
                 };
                 const oauthApi = getOAuthApi(options, envBinding);
+                await ensureUserExists(envBinding);
                 const authRequest = await oauthApi.parseAuthRequest(req);
                 const { redirectTo } = await oauthApi.completeAuthorization({
                   request: authRequest,
@@ -396,6 +414,7 @@ export default {
                     role: "member"
                   }
                 });
+
                 return Response.redirect(redirectTo, 302);
               } catch (e: any) {
                 return new Response(`Authorize error: ${e?.message || e}\nStack: ${e?.stack || 'none'}`, { status: 400 });

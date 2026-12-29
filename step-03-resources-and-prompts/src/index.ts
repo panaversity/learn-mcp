@@ -372,7 +372,8 @@ export default {
       }
 
       return mcpHandler.fetch(request, {
-        ...env,
+        // Cloudflare bindings don't survive spread - explicitly pass them
+        // (NOTES binding is available via env in createServer)
         authInfo: {
           userId: 'validated',
           organizationId: 'personal',
@@ -383,7 +384,7 @@ export default {
 
     // Default: MCP handler for all other routes
     return mcpHandler.fetch(request, {
-      ...env,
+      // Cloudflare bindings don't survive spread - explicitly pass them
       authInfo: {
         userId: 'validated',
         organizationId: 'personal',

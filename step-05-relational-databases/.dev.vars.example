@@ -1,17 +1,13 @@
 # Copy to .dev.vars and fill in your values
 # Run: cp .dev.vars.example .dev.vars
 
-# Workers KV namespace binding for notes (created with: npx cf kv namespaces create learn-mcp-step-04-notes)
+# Workers KV namespace binding for notes (created with: npx cf kv namespaces create learn-mcp-step-05-notes)
 # The ID will be shown after creation - put it in cloudflare.config.ts
 # For local development, KV is simulated in-memory
 
 # OAuth secret (generate with: openssl rand -base64 32)
 OAUTH_SECRET="your-secret-here"
 
-# Neon Postgres connection string for step-05 (from Neon console, step-05 branch)
-# Production: cf workers secrets update NEON_DB_URL  (run yourself, paste at prompt)
-NEON_DB_URL="postgresql://user:password@ep-example.aws.neon.tech/neondb?sslmode=require"
-
-# D1 database ID for auth (created with: npx cf d1 create learn-mcp-step-04-auth)
+# D1 database ID for auth (created with: npx cf d1 create learn-mcp-step-05-auth)
 # Put the database_id in cloudflare.config.ts under d1_databases
 # For local development, use --local flag with cf d1 migrations apply

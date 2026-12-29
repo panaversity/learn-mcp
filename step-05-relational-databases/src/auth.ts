@@ -5,7 +5,6 @@ export interface AuthEnv {
   OAUTH_KV: KVNamespace;
   AUTH_DB: D1Database;
   OAUTH_SECRET: string;
-  NEON_DB_URL?: string;
 }
 
 export interface AuthProps {
@@ -203,12 +202,6 @@ export function createAuthServer(env: AuthEnv): OAuthAuthorizationServer<AuthEnv
     clientIdMetadataDocumentEnabled: true,
     resources: ["https://learn-mcp-step-05.sas4211.workers.dev/mcp"],
     enterpriseManagedAuthorization: emaOptions,
-    // Enable client registration endpoint
-    clientRegistrationEndpoint: "/oauth/register",
-    // Allow public clients to register
-    disallowPublicClientRegistration: false,
-    // Allow CIMD URLs - the server will fetch and validate them
-    clientIdMetadataDocumentFallback: true,
   };
 
   const server = new OAuthAuthorizationServer(options);

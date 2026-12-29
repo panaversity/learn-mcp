@@ -1,18 +1,21 @@
 # Copy to .dev.vars and fill in your values
 # Run: cp .dev.vars.example .dev.vars
 
-# Workers KV namespace binding for notes (created with: npx cf kv namespaces create --title learn-mcp-step-06)
+# Workers KV namespace binding for notes (created with: npx cf kv namespaces create learn-mcp-step-06-notes)
 # The ID will be shown after creation - put it in cloudflare.config.ts
 # For local development, KV is simulated in-memory
 
 # OAuth secret (generate with: openssl rand -base64 32)
 OAUTH_SECRET="your-secret-here"
 
-# Neon Postgres connection string for step-06 DEV branch (from Neon console, step-06-dev branch)
-# Production uses Hyperdrive (bound in cloudflare.config.ts)
-# For local development, use this connection string directly
-NEON_DB_URL="postgresql://neondb_owner:npg_HndmgjRt9e4T@ep-polished-forest-be08dudn-pooler.c-9.us-east-2.aws.neon.tech/neondb?channel_binding=require&sslmode=require"
-
 # D1 database ID for auth (created with: npx cf d1 create learn-mcp-step-06-auth)
 # Put the database_id in cloudflare.config.ts under d1_databases
 # For local development, use --local flag with cf d1 migrations apply
+
+# Neon Postgres connection string for step-06 DEV branch (from Neon console, step-06-dev branch)
+# Production uses Hyperdrive (bound in cloudflare.config.ts)
+# For local development, use this connection string directly
+NEON_DB_URL="postgresql://..."
+
+# OAuth client secret (from the deployed Worker's secret)
+OAUTH_CLIENT_SECRET="your-oauth-client-secret-here"

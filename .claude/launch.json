@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "step-07-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--prefix", "step-07-multi-tenancy"],
+      "port": 8787
+    },
+    {
+      "name": "mcp-inspector",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["@modelcontextprotocol/inspector", "--web", "--port", "6274"],
+      "port": 6274
+    }
+  ]
+}

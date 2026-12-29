@@ -9,10 +9,43 @@
 // Multi-tenancy: every user belongs to a company (tenant) with a role
 // D1: Cloudflare D1 for user/session storage
 
-import { OAuthAuthorizationServer } from "@cloudflare/workers-oauth-provider";
 import { McpServer } from "@modelcontextprotocol/server";
+import { OAuthProvider, getOAuthApi } from "@cloudflare/workers-oauth-provider";
 import { createMcpHandler, fromJsonSchema } from "@modelcontextprotocol/server";
 import { z } from "zod";
+
+// OAuth identity helper
+function getIdentityFromCtx(extra: any, env: any) {
+  const props = extra?.authInfo?.extra?.props || {};
+  return {
+    userId: props.userId || props.sub || env.USER_ID || "unknown",
+    orgId: props.organizationId || env.ORG_ID || "personal",
+  };
+}
+
+// Ensure default test user exists in D1 database
+async function ensureUserExists(env: any) {
+  if (!env.AUTH_DB) return;
+  try {
+    const existing = await env.AUTH_DB.prepare("SELECT id FROM users WHERE id = ?").bind("test-user").first();
+    if (!existing) {
+      await env.AUTH_DB.prepare(
+        "INSERT INTO users (id, email, name, role, organization_id, password_hash) VALUES (?, ?, ?, ?, ?, ?)"
+      ).bind("test-user", "test@example.com", "Test User", "member", "org_001", "demo123").run();
+    }
+  } catch (err) {
+    console.warn("Error ensuring user exists:", err);
+  }
+}
+
+// Type for AUTH_DB environment binding
+interface AuthEnv {
+  AUTH_DB: any;
+  OAUTH_KV: any;
+  OAUTH_SECRET: string;
+  NEON_DB_URL?: string;
+  NOTES?: any;
+}
 
 // KV key prefix for notes
 const NOTE_PREFIX = 'org:USER:note:';
@@ -41,9 +74,7 @@ function createServer(env: any) {
     async (args: any, extra: any) => {
       const limit = args.limit || 20
       const cursor = args.cursor
-      const auth = (extra as any)?.authInfo?.props;
-      const orgId = auth?.organizationId || env.ORG_ID || 'personal'
-      const userId = auth?.userId || env.USER_ID || 'unknown'
+      const { userId, orgId } = getIdentityFromCtx(extra, env)
       const prefixedPrefix = `org:${orgId}:user:${userId}:note:`
       const listOptions = { prefix: prefixedPrefix, limit: limit + 1, cursor: cursor }
       const kvList = await env.NOTES.list(listOptions)
@@ -52,7 +83,6 @@ function createServer(env: any) {
       let nextCursor = undefined
       for (let i = 0; i < Math.min(keys.length, limit); i++) {
         const key = keys[i].name
-        const noteId = key.replace(`org:${orgId}:user:${userId}:note:`, '')
         const noteData = await env.NOTES.get(key, { type: 'json' })
         if (noteData) notes.push({ id: noteData.id, title: noteData.title, createdAt: noteData.createdAt })
       }
@@ -77,9 +107,7 @@ function createServer(env: any) {
       annotations: { readOnlyHint: true },
     },
     async (args: any, extra: any) => {
-      const auth = (extra as any)?.authInfo?.props;
-      const orgId = auth?.organizationId || env.ORG_ID || 'personal'
-      const userId = auth?.userId || env.USER_ID || 'unknown'
+      const { userId, orgId } = getIdentityFromCtx(extra, env)
       const key = `org:${orgId}:user:${userId}:note:${args.id}`
       const noteData = await env.NOTES.get(key, { type: 'json' })
       if (!noteData) return { content: [{ type: 'text', text: `Note not found: ${args.id}` }], isError: true }
@@ -105,9 +133,7 @@ function createServer(env: any) {
       annotations: { destructiveHint: false },
     },
     async (args: any, extra: any) => {
-      const auth = (extra as any)?.authInfo?.props;
-      const orgId = auth?.organizationId || env.ORG_ID || 'personal'
-      const userId = auth?.userId || env.USER_ID || 'unknown'
+      const { userId, orgId } = getIdentityFromCtx(extra, env)
       const id = crypto.randomUUID()
       const now = new Date().toISOString()
       const noteData = { id, title: args.title, content: args.content, tags: args.tags || [], createdAt: now, updatedAt: now }
@@ -134,9 +160,7 @@ function createServer(env: any) {
       annotations: { destructiveHint: true },
     },
     async (args: any, extra: any) => {
-      const auth = (extra as any)?.authInfo?.props;
-      const orgId = auth?.organizationId || env.ORG_ID || 'personal'
-      const userId = auth?.userId || env.USER_ID || 'unknown'
+      const { userId, orgId } = getIdentityFromCtx(extra, env)
       const key = `org:${orgId}:user:${userId}:note:${args.id}`
       const noteData = await env.NOTES.get(key, { type: 'json' })
       if (!noteData) return { content: [{ type: 'text', text: `Note not found: ${args.id}` }], isError: true }
@@ -159,7 +183,7 @@ function createServer(env: any) {
       annotations: { readOnlyHint: true },
     },
     async (args: any, extra: any) => {
-      const auth = (extra as any)?.authInfo?.props;
+      const auth = (extra as any)?.props;
       const userRole = auth?.role || env.USER_ROLE || "member"
       if (userRole !== "admin") return { content: [{ type: 'text', text: `Forbidden: Only admins can list company members. Role: ${userRole}.` }], isError: true }
       return { content: [{ type: 'text', text: `Company members: 0` }], structuredContent: { members: [], admin: true } }
@@ -176,9 +200,7 @@ function createServer(env: any) {
       mimeType: 'text/markdown',
     },
     async (uri: any, extra: any) => {
-      const auth = (extra as any)?.authInfo?.props;
-      const orgId = auth?.organizationId || env.ORG_ID || 'personal'
-      const userId = auth?.userId || env.USER_ID || 'unknown'
+      const { userId, orgId } = getIdentityFromCtx(extra, env)
       const uriStr = uri.href || uri.toString()
       const match = uriStr.match(/^note:\/\/(.+)$/)
       if (!match) return { contents: [{ uri: uriStr, text: `Invalid resource URI: ${uriStr}` }] }
@@ -205,9 +227,7 @@ function createServer(env: any) {
     },
     async (args: any, extra: any) => {
       const tag = args?.tag
-      const auth = (extra as any)?.authInfo?.props;
-      const orgId = auth?.organizationId || env.ORG_ID || 'personal'
-      const userId = auth?.userId || env.USER_ID || 'unknown'
+      const { userId, orgId } = getIdentityFromCtx(extra, env)
       const prefixedPrefix = `org:${orgId}:user:${userId}:note:`
       const kvList = await env.NOTES.list({ prefix: prefixedPrefix, limit: 200 })
       const keys = kvList.keys
@@ -224,89 +244,111 @@ function createServer(env: any) {
   return server
 }
 
-function validateOAuthToken(authHeader: string): { valid: boolean; userId?: string; organizationId?: string; role?: string } | null {
-  if (!authHeader || !authHeader.startsWith('Bearer ')) return null
-
-  const token = authHeader.substring(7)
-  // Simple token validation - in production use proper JWT validation
-  if (!token || token.length <= 10) return null
-
-  // Return validated user info
-  return {
-    valid: true,
-    userId: 'validated',
-    organizationId: 'personal',
-    role: 'member'
-  }
-}
-
-const mcpHandler = createMcpHandler(createServer);
-
 // Export the fetch handler
 export default {
   async fetch(request: Request, env: any, ctx: any) {
-    const url = new URL(request.url);
-    const pathname = url.pathname;
-
-    // Serve OAuth 2.1 Authorization Server Metadata (RFC 8414)
-    if (pathname === "/.well-known/oauth-authorization-server") {
-      return new Response(JSON.stringify({
-        issuer: "https://learn-mcp-step-04.sas4211.workers.dev",
-        authorization_endpoint: "/authorize",
-        token_endpoint: "/oauth/token",
-        registration_endpoint: "/oauth/register",
-        scopes_supported: ["mcp:read", "mcp:write", "offline_access"],
-        response_types_supported: ["code"],
-        grant_types_supported: ["authorization_code", "refresh_token"],
-        code_challenge_methods_supported: ["S256"],
-        client_id_metadata_document_supported: true,
-        token_endpoint_auth_methods_supported: ["client_secret_basic", "client_secret_post", "none"]
-      }), {
-        headers: { "Content-Type": "application/json" }
-      });
-    }
-
-    // Serve OAuth 2.1 Protected Resource Metadata (RFC 9728)
-    if (pathname === "/.well-known/oauth-protected-resource") {
-      return new Response(JSON.stringify({
+    const mcpHandler = createMcpHandler(() => createServer(env));
+    const oauthProvider = new OAuthProvider({
+      authorizeEndpoint: "/authorize",
+      tokenEndpoint: "/oauth/token",
+      clientRegistrationEndpoint: "/oauth/register",
+      resourceMetadata: {
         resource: "https://learn-mcp-step-04.sas4211.workers.dev/mcp",
         authorization_servers: ["https://learn-mcp-step-04.sas4211.workers.dev"],
+        bearer_methods_supported: ["header"],
         scopes_supported: ["mcp:read", "mcp:write"],
-        bearer_methods_supported: ["header"]
-      }), {
-        headers: { "Content-Type": "application/json" }
-      });
-    }
-
-    // Handle MCP endpoint with token validation
-    if (pathname === "/mcp") {
-      const authHeader = request.headers.get("authorization");
-      if (!authHeader || !authHeader.startsWith("Bearer ")) {
-        return new Response("Unauthorized - valid OAuth 2.1 token required", {
-          status: 401,
-          headers: { "WWW-Authenticate": 'Bearer realm="MCP Server", scope="mcp:read mcp:write"' }
-        });
-      }
-
-      // Validate the token
-      const tokenValidation = validateOAuthToken(authHeader);
-      if (!tokenValidation?.valid) {
-        return new Response("Unauthorized - invalid or expired token", {
-          status: 401,
-          headers: { "WWW-Authenticate": 'Bearer realm="MCP Server", scope="mcp:read mcp:write"' }
-        });
-      }
-
-      return mcpHandler.fetch(request, {
-        authInfo: {
-          token: 'validated',
-          clientId: 'mcp-client',
-          scopes: ['mcp:read', 'mcp:write']
+      },
+      apiRoute: "/mcp",
+      apiHandler: {
+        fetch: async (req: Request, envBinding: any, context: any) => {
+          return mcpHandler.fetch(req, {
+            authInfo: {
+              token: 'validated',
+              clientId: 'mcp-client',
+              scopes: ['mcp:read', 'mcp:write'],
+              extra: { props: context?.props || {} }
+            }
+          });
         }
-      });
-    }
+      },
+      defaultHandler: {
+        fetch: async (req: Request, envBinding: any, context: any) => {
+          const url = new URL(req.url);
+          const pathname = url.pathname;
+          const ORIGIN = url.origin;
 
-    // Default: MCP handler for all other routes
-    return mcpHandler.fetch(request);
+          // Serve OAuth 2.1 Authorization Server Metadata (RFC 8414)
+          if (pathname === "/.well-known/oauth-authorization-server") {
+            return new Response(JSON.stringify({
+              issuer: ORIGIN,
+              authorization_endpoint: `${ORIGIN}/authorize`,
+              token_endpoint: `${ORIGIN}/oauth/token`,
+              registration_endpoint: `${ORIGIN}/oauth/register`,
+              response_types_supported: ["code"],
+              grant_types_supported: ["authorization_code", "refresh_token"],
+              code_challenge_methods_supported: ["S256"],
+              client_id_metadata_document_supported: true,
+              token_endpoint_auth_methods_supported: ["client_secret_basic", "client_secret_post", "none"]
+            }), { headers: { "Content-Type": "application/json" } });
+          }
+
+          // Serve OAuth 2.1 Protected Resource Metadata (RFC 9728)
+          if (pathname === "/.well-known/oauth-protected-resource" ||
+              pathname === "/.well-known/oauth-protected-resource/mcp") {
+            return new Response(JSON.stringify({
+              resource: `${ORIGIN}/mcp`,
+              authorization_servers: [ORIGIN],
+              bearer_methods_supported: ["header"],
+              scopes_supported: ["mcp:read", "mcp:write"]
+            }), { headers: { "Content-Type": "application/json" } });
+          }
+
+          // Handle /authorize - auto-approve for demo
+          if (pathname === "/authorize") {
+            if (req.method === "GET") {
+              try {
+                const options = {
+                  authorizeEndpoint: "/authorize",
+                  tokenEndpoint: "/oauth/token",
+                  clientRegistrationEndpoint: "/oauth/register",
+                  apiRoute: "/mcp",
+                  apiHandler: { fetch: async () => new Response() },
+                  resourceMetadata: {
+                    resource: "https://learn-mcp-step-04.sas4211.workers.dev/mcp",
+                    authorization_servers: ["https://learn-mcp-step-04.sas4211.workers.dev"],
+                    bearer_methods_supported: ["header"],
+                    scopes_supported: ["mcp:read", "mcp:write"],
+                  },
+                  defaultHandler: { fetch: async () => new Response() },
+                };
+                const oauthApi = getOAuthApi(options, envBinding);
+                await ensureUserExists(envBinding);
+                const authRequest = await oauthApi.parseAuthRequest(req);
+                const { redirectTo } = await oauthApi.completeAuthorization({
+                  request: authRequest,
+                  userId: "test-user",
+                  metadata: { label: "Approved" },
+                  scope: authRequest.scope,
+                  props: {
+                    userId: "test-user",
+                    organizationId: "org_001",
+                    role: "member"
+                  }
+                });
+
+                return Response.redirect(redirectTo, 302);
+              } catch (e: any) {
+                return new Response(`Authorize error: ${e?.message || e}\nStack: ${e?.stack || 'none'}`, { status: 400 });
+              }
+            }
+            return new Response("Method Not Allowed", { status: 405 });
+          }
+
+          return new Response("Not Found", { status: 404 });
+        }
+      },
+    });
+
+    return oauthProvider.fetch(request, env, ctx);
   }
 };

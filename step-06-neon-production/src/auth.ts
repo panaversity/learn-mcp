@@ -5,7 +5,6 @@ export interface AuthEnv {
   OAUTH_KV: KVNamespace;
   AUTH_DB: D1Database;
   OAUTH_SECRET: string;
-  NEON_DB_URL?: string;
 }
 
 export interface AuthProps {

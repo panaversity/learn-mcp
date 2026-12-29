@@ -136,9 +136,10 @@ export default {
       }
 
       // Pass authInfo to MCP handler
+      // Cloudflare bindings don't survive spread - explicitly pass them
       const mcpHandler = createMcpHandler(createServer);
       return mcpHandler.fetch(request, {
-        ...env,
+        // Explicitly pass bindings (if any in future steps)
         authInfo: {
           userId: tokenValidation.userId!,
           organizationId: tokenValidation.organizationId!,

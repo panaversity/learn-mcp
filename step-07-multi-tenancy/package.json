@@ -1,0 +1,34 @@
+{
+  "name": "learn-mcp-step-07",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "cf dev",
+    "test": "vitest run",
+    "typecheck": "cf workers types && tsc --noEmit",
+    "build": "cf workers typecheck",
+    "deploy": "cf deploy",
+    "db:migrate": "node scripts/migrate.mjs",
+    "db:migrate:test": "TEST_DATABASE_URL=$TEST_DATABASE_URL node scripts/migrate.mjs",
+    "db:migrate:all": "node scripts/migrate-all.mjs"
+  },
+  "dependencies": {
+    "@cloudflare/agents": "^0.0.16",
+    "@cloudflare/workers-oauth-provider": "^1.5.0",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "agents": "^0.38.1",
+    "pg": "^8.13.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0",
+    "@cloudflare/vitest-plugin": "^1.0.0",
+    "@types/node": "20.19.43",
+    "@types/pg": "^8.11.0",
+    "cf": "^1.1.0",
+    "typescript": "^5.5.0",
+    "vite": "^8.4.2",
+    "vitest": "4.1.12"
+  }
+}
