@@ -12,13 +12,14 @@ export default defineConfig({
 
             NOTES: bindings.kv({
                 // Dedicated KV namespace for Step 04 notes.
-                id: "2245f22b84e14c52827832b7a6418f99",
+                id: "56fae813d612475fb6d87b010b87b754",
             }),
 
             DB: bindings.d1({
                 // Dedicated D1 database for Better Auth.
-                id: "9180b9e6-f6a0-436c-8de7-6b1729bb509e",
+                id: "db255001-f43f-4ce1-a32d-0aa861e794cd",
                 name: "learn-mcp-step-04-auth",
+                dev: { remote: true },
             }),
         },
     },

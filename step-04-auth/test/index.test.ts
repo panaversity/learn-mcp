@@ -172,7 +172,7 @@ beforeEach(async () => {
         `Member organization activation failed: ${activateMemberOrganization.status} ${activateBody}`,
     ).toBe(true);
 
-    const resource = "https://learn-mcp-step-04.fakihumar33.workers.dev/mcp";
+    const resource = "https://learn-mcp-step-04.umerfakih.workers.dev/mcp";
     const redirectUri = "http://127.0.0.1/callback";
 
     const registration = await SELF.fetch("http://localhost/api/auth/oauth2/register", {

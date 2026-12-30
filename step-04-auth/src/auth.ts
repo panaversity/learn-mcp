@@ -5,7 +5,7 @@ import { extendOAuthProvider } from "@better-auth/oauth-provider";
 import { jwt, organization } from "better-auth/plugins";
 import { getOrgAdapter } from "better-auth/plugins/organization";
 
-const BASE_URL = "https://learn-mcp-step-04.fakihumar33.workers.dev";
+const BASE_URL = "https://learn-mcp-step-04.umerfakih.workers.dev";
 
 export function createAuth(env: Env & { BETTER_AUTH_SECRET: string }) {
     const secret = env.BETTER_AUTH_SECRET;

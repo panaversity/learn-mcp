@@ -556,9 +556,10 @@ export default {
                 }
 
                 if (
-    url.pathname.startsWith("/api/auth/") ||
-    url.pathname.startsWith("/oauth2/")
-) {
+                        url.pathname.startsWith("/api/auth/") ||
+                        url.pathname.startsWith("/oauth2/") ||
+                        url.pathname.startsWith("/.well-known/")
+                ) {
                         const auth = createAuth(
                                 env as Env & { BETTER_AUTH_SECRET: string },
                         );
@@ -630,7 +631,7 @@ export default {
                                 });
                         },
                         {
-                                resource: "https://learn-mcp-step-04.fakihumar33.workers.dev/mcp",
+                                resource: "https://learn-mcp-step-04.umerfakih.workers.dev/mcp",
                         },
                 );
 
