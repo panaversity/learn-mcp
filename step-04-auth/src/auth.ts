@@ -18,6 +18,7 @@ export function createAuth(env: Env & { BETTER_AUTH_SECRET: string }) {
         appName: "Learn MCP Step 04",
         baseURL: BASE_URL,
         trustedOrigins: [
+            BASE_URL,
             "http://localhost",
             "http://127.0.0.1",
         ],
@@ -76,6 +77,7 @@ export function createAuth(env: Env & { BETTER_AUTH_SECRET: string }) {
                 consentPage: "/consent",
                 resource: `${BASE_URL}/mcp`,
                 allowDynamicClientRegistration: true,
+                allowUnauthenticatedClientRegistration: true,
             }),
             {
                 id: "organization-access-token-claims",

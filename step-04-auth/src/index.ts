@@ -9,6 +9,7 @@ import { z } from "zod";
 import { createAuth } from "./auth";
 import { getMigrations } from "better-auth/db/migration";
 import { requireMcpAuth } from "@better-auth/mcp";
+import { handleAuthPage } from "./auth-pages";
 
 const noteSchema = z.object({
         id: z.string(),
@@ -529,7 +530,14 @@ let mcpHandler: StatelessMcpHandler | undefined;
 export default {
         async fetch(request: Request, env: Env, ctx: ExecutionContext) {
                 const url = new URL(request.url);
-
+if (url.pathname === "/api/auth/oauth2/authorize") {
+    console.log("OAuth diagnostic:", {
+        method: request.method,
+        hasClientId: url.searchParams.has("client_id"),
+        hasRequestUri: url.searchParams.has("request_uri"),
+        hasResponseType: url.searchParams.has("response_type"),
+    });
+}
                 if (url.pathname === "/__local-migrate") {
                         const localEnv = env as Env & {
                                 BETTER_AUTH_SECRET: string;
@@ -555,6 +563,11 @@ export default {
                         });
                 }
 
+                const authPage = handleAuthPage(request);
+                if (authPage) {
+                        return authPage;
+                }
+
                 if (
                         url.pathname.startsWith("/api/auth/") ||
                         url.pathname.startsWith("/oauth2/") ||
@@ -578,7 +591,7 @@ export default {
                                 const clientId = claims.azp;
                                 const token = authenticatedRequest.headers
                                         .get("authorization")
-                                        ?.replace(/^Bearer\\s+/i, "");
+                                        ?.replace(/^Bearer\s+/i, "");
 
                                 if (
                                         typeof userId !== "string" || !userId ||
