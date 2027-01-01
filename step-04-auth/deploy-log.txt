@@ -1,0 +1,49 @@
+===== deploy =====
+
+> step-04@1.0.0 deploy
+> wrangler deploy
+
+
+ ⛅️ wrangler 4.171.0
+────────────────────
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mYour auth token has expired and could not be refreshed because the Cloudflare auth server could not be reached. This is usually a network problem (connectivity, proxy, or IPv6), not an invalid login: your stored credentials were left unchanged. Check your connection and try again.[0m
+
+
+🪵  Logs were written to "C:\Users\Adi\AppData\Roaming\xdg.config\.wrangler\logs\wrangler-2026-12-13_09-42-53_376.log"
+===== secret (paste the NEW secret when asked) =====
+
+ ⛅️ wrangler 4.171.0
+────────────────────
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mYour auth token has expired and could not be refreshed because the Cloudflare auth server could not be reached. This is usually a network problem (connectivity, proxy, or IPv6), not an invalid login: your stored credentials were left unchanged. Check your connection and try again.[0m
+
+
+🪵  Logs were written to "C:\Users\Adi\AppData\Roaming\xdg.config\.wrangler\logs\wrangler-2026-12-13_09-43-09_498.log"
+===== export local schema =====
+
+ ⛅️ wrangler 4.171.0
+────────────────────
+Resource location: local 
+
+Use --remote if you want to access the remote instance.
+
+🌀 Exporting local database learn-mcp-step-04-auth (06e9687d-b1ce-4873-9f7a-f454696f9d7f) from .wrangler\state\v3\d1:
+🌀 To export your remote database, add a --remote flag to your wrangler command.
+🌀 Exporting SQL to schema.sql...
+Done!
+===== apply schema to remote D1 =====
+
+ ⛅️ wrangler 4.171.0
+────────────────────
+Resource location: remote 
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1m⚠️ This process may take some time, during which your D1 database will be unavailable to serve queries.[0m
+
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mYour auth token has expired and could not be refreshed because the Cloudflare auth server could not be reached. This is usually a network problem (connectivity, proxy, or IPv6), not an invalid login: your stored credentials were left unchanged. Check your connection and try again.[0m
+
+
+🪵  Logs were written to "C:\Users\Adi\AppData\Roaming\xdg.config\.wrangler\logs\wrangler-2026-12-13_09-43-43_329.log"
+===== done =====
